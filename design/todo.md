@@ -196,3 +196,21 @@ Design: "the café line shows the short address only, with no distance or visit 
 - **Now**: Add a bag's label candidates (`src/components/LabelBar.js`, Design Turn 38) use React Native's `InputAccessoryView`. RN 0.88 marks it deprecated: it still works, with a development warning. One bar per field, looking the same, because the new architecture attaches an accessory view to the first `TextInput` with its `nativeID` only (accepted, planner 2026-11-27).
 - **Trigger**: re-check at the next React Native upgrade. If it is removed, move the bar to its replacement (or a keyboard-tracking view) before upgrading.
 - **Re-check after**: the bar shows on both Bean name and Roaster, nothing when there are no candidates, and a tap fills the focused field.
+
+## T-20. The tab pager's ScrollView: its role (recorded 2026-11-28, planner)
+
+- **Now**: `AppShell.js` keeps the three tab pages in a horizontal ScrollView with scrolling off. Since the Footer cross-dissolve (2026-11-28, `motion.tabSwitch`, `tabFade.js`) it only keeps the pages mounted and placed side by side; the active mark and the dissolve no longer read its offset.
+- **Target**: decide whether the pages become a plain stack (absolutely placed, opacity only) and the ScrollView goes. A refactor, not a transition change: the dissolve's look stays as it is.
+- **Re-check after**: scroll positions and collapse states kept across tabs; the dissolve, rapid taps, the active mark; Records' search closing and Home's reload after the dissolve.
+
+## T-21. Reduce Motion: one hook, and the five things that slide (recorded 2026-11-28, planner) — before 12/10
+
+- **Now**: only the lift (`BagLift.js`'s own `useReduceMotion`) and the notice (`Notice.js`, asked each time) follow Reduce Motion.
+- **Target**: one shared hook (move BagLift's), then the five that **move**: the push transition, the Record sheet, its steps, every BottomSheet, and the in-page tabs' sliding active bar (Home's shelf, Records' search). Each falls back to a **fade**. Reduce Motion is about movement, not opacity: what already fades (the Required bar, 5c, Try next, the shelf count, the camera button) and the three height changes stay as they are. The Footer dissolve needs nothing.
+- Independent of the Footer transition.
+
+## T-22. `src/screens/ProfileScreen.js` is dead code (recorded 2026-11-28, planner)
+
+- **Now**: unreferenced and out of the bundle; `src/screens/index.js` keeps the retired screens on disk "as the record of what the old screens did". It still holds a JS-thread scroll animation.
+- **Decide**: delete it (and the other retired screens that note lists), or keep the record. No effect on the app either way.
+

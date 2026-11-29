@@ -31,7 +31,7 @@ import {
   onCupsChanged,
   onShelfChanged,
 } from '../data/repository';
-import { requestPush, requestSortSheet } from '../navigation';
+import { onTabTop, requestPush, requestSortSheet } from '../navigation';
 import { color, icon, layout, motion, shape, size, space, spacing, state } from '../theme/tokens';
 import Button from './base/Button';
 import FilterToken from './base/FilterToken';
@@ -131,6 +131,8 @@ export default function RecordsSearch({ onOpenCup, onCancel, filter: startFilter
   const query = text.trim();
   const mode = filter ? 'filter' : !query ? 'start' : submitted ? 'results' : 'typing';
   const toTop = () => scroll.current?.scrollTo({ y: 0, animated: false });
+  // While search is open, a double tap on Records' footer icon brings its results to the top.
+  useEffect(() => onTabTop((t) => t === 'records' && scroll.current?.scrollTo({ y: 0, animated: true })), []);
 
   const changeText = (next) => {
     // Typing replaces a block with the text (18x).

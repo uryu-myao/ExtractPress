@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Linking, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import Badge from '../components/base/Badge';
 import DashedRule from '../components/base/DashedRule';
@@ -15,7 +15,7 @@ import { stepWordOf, TASTE_AXES } from '../constants/tasteAxes';
 import { useDatabase } from '../data/DatabaseProvider';
 import { shareBackup, shareCupsCsv } from '../data/export';
 import { OPEN_BAG_LIMIT, countGear, countOpenBags, countOwnRecords, countStaleBags, loadDnaPage, loadProfile, onCupsChanged, onShelfChanged, resetSetupForDev } from '../data/repository';
-import { requestFirstSetup, requestPush, requestResetDna, requestRestore } from '../navigation';
+import { onTabTop, requestFirstSetup, requestPush, requestResetDna, requestRestore } from '../navigation';
 import { color, dashed, layout, shape, space, spacing, state } from '../theme/tokens';
 import ScreenFrame from './ScreenFrame';
 import { cupsLabel, dnaSummary, shiftedLabel } from './TasteDnaScreen';
@@ -228,6 +228,9 @@ function Section({ title, caption, children }) {
 }
 
 export default function ProfileTabScreen() {
+  // A double tap on the footer icon: back to the top (iOS's convention).
+  const scrollRef = useRef(null);
+  useEffect(() => onTabTop((tab) => tab === 'profile' && scrollRef.current?.scrollTo({ y: 0, animated: true })), []);
   const db = useDatabase();
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -262,7 +265,7 @@ export default function ProfileTabScreen() {
   };
 
   return (
-    <ScreenFrame scroll eyebrow="Extract Press" title="My profile">
+    <ScreenFrame scroll scrollRef={scrollRef} eyebrow="Extract Press" title="My profile">
       {data ? (
         <View style={styles.body}>
           <PersonalCard profile={data.profile} now={data.now} />

@@ -146,6 +146,22 @@ export function onTabReset(listener) {
 }
 
 /**
+ * A tab's icon tapped twice quickly (iOS's convention; Uryu, 2026-11-29):
+ * the tab's page scrolls back to its top, animated. Home, Records (its list,
+ * or its search while open) and Profile listen.
+ */
+const tabTopListeners = new Set();
+
+export function requestTabTop(tab) {
+  tabTopListeners.forEach((l) => l(tab));
+}
+
+export function onTabTop(listener) {
+  tabTopListeners.add(listener);
+  return () => tabTopListeners.delete(listener);
+}
+
+/**
  * Another tab was chosen: `tab` is the one being left. Records closes its
  * search then, so coming back shows the list (Uryu, 2026-10-28). Sent as
  * the switch happens, so the page is back to its list before it shows again.

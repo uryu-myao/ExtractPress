@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Button from '../components/base/Button';
 import ArchiveRow from '../components/base/ArchiveRow';
@@ -22,7 +22,7 @@ import {
   onShelfChanged,
   undoDismissTryNext,
 } from '../data/repository';
-import { onTabLeave, requestDnaInfo, requestOpenCup, requestPush, requestShell } from '../navigation';
+import { onTabLeave, onTabTop, requestDnaInfo, requestOpenCup, requestPush, requestShell } from '../navigation';
 import { component, layout, space, spacing } from '../theme/tokens';
 import BellButton from '../components/BellButton';
 import ScreenFrame from './ScreenFrame';
@@ -74,6 +74,9 @@ function greetingAt(date) {
 const dayFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 
 export default function HomeTabScreen() {
+  // A double tap on the footer icon: back to the top (iOS's convention).
+  const scrollRef = useRef(null);
+  useEffect(() => onTabTop((tab) => tab === 'home' && scrollRef.current?.scrollTo({ y: 0, animated: true })), []);
   const db = useDatabase();
   const [data, setData] = useState(null);
   // A Try next suggestion just dismissed: its hidden line stays until Home is left.
@@ -136,7 +139,7 @@ export default function HomeTabScreen() {
   const greeting = greetingAt(new Date(data?.now ?? Date.now()));
   return (
     <View style={styles.screen}>
-      <ScreenFrame scroll title={greeting} eyebrow="Extract Press" trailing={<BellButton />}>
+      <ScreenFrame scroll scrollRef={scrollRef} title={greeting} eyebrow="Extract Press" trailing={<BellButton />}>
         {data ? (
           <View style={styles.body}>
             <HomeStats total={data.total} monthCupTimes={data.month} bags={data.bags} cafes={data.cafes} now={data.now} />

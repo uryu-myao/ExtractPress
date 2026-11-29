@@ -1,11 +1,13 @@
 import * as Haptics from 'expo-haptics';
 import { useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TABS } from '../constants/navigation';
 import { color, component, layout, motion, shadow, shape, size, space, spacing, state } from '../theme/tokens';
 import HardShadow from './base/HardShadow';
 import Text from './base/Text';
+import { shownOf } from './tabFade';
 import { AddCoffeeIcon, HomeIcon, ProfileIcon, RecordsIcon } from './icons/TabBarIcons';
 
 const ICONS = { home: HomeIcon, records: RecordsIcon, profile: ProfileIcon };
@@ -71,7 +73,7 @@ export function useFooterHeight() {
   return space[12] + size.tabBar.height + bottomGap(insets);
 }
 
-export default function FooterNav({ activeTab, position, hidden, onTabPress, onAddPress }) {
+export default function FooterNav({ activeTab, fade, progress, hidden, onTabPress, onAddPress }) {
   const insets = useSafeAreaInsets();
   // hidden: 0 → in place, 1 → its whole height below the screen edge.
   const bandHeight = useFooterHeight();
@@ -86,8 +88,8 @@ export default function FooterNav({ activeTab, position, hidden, onTabPress, onA
             const page = TABS.findIndex((t) => t.key === key);
             return (
               <Tab key={key} label={label} selected={key === activeTab} onPress={() => onTabPress(key)}>
-                {position ? (
-                  <PagerTab Icon={Icon} label={label} page={page} position={position} />
+                {fade ? (
+                  <PagerTab Icon={Icon} label={label} page={page} fade={fade} progress={progress} />
                 ) : (
                   <TabContent Icon={Icon} label={label} isActive={key === activeTab} />
                 )}
@@ -122,25 +124,21 @@ function TabContent({ Icon, label, isActive = false }) {
 }
 
 /**
- * The active state follows the pager continuously, not only on settle: the
- * active glyph and name are laid over the inactive ones and their opacity
- * tracks the pager position (1 on its page, 0 one page away). Native driver,
- * so it moves on the UI thread with the drag. Opacity here is a crossfade
- * between two states, not press feedback, so the §1 no-opacity rule for
- * pressed does not apply.
+ * The active state dissolves with the pages, from the same state (tabFade.js,
+ * AppShell; was the pager's scroll position until 2026-11-28): the active
+ * glyph and name are laid over the inactive ones at the opacity their page
+ * is shown at, on the UI thread. Opacity here is a crossfade between two
+ * states, not press feedback, so the §1 no-opacity rule for pressed does
+ * not apply.
  */
-function PagerTab({ Icon, label, page, position }) {
-  const opacity = position.interpolate({
-    inputRange: [page - 1, page, page + 1],
-    outputRange: [0, 1, 0],
-    extrapolate: 'clamp',
-  });
+function PagerTab({ Icon, label, page, fade, progress }) {
+  const shown = useAnimatedStyle(() => ({ opacity: shownOf(page, fade, progress) }));
   return (
     <View>
       <TabContent Icon={Icon} label={label} />
-      <Animated.View style={[StyleSheet.absoluteFill, { opacity }]}>
+      <Reanimated.View style={[StyleSheet.absoluteFill, shown]}>
         <TabContent Icon={Icon} label={label} isActive />
-      </Animated.View>
+      </Reanimated.View>
     </View>
   );
 }

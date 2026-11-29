@@ -697,11 +697,18 @@ export const dashed = {
  *           one motion, 5a)
  *   press   press feedback only (state.pressed.scale in and out). 340ms reads
  *           as lag under a finger. Same easing as expand.
+ *   tabSwitch  a Footer tab's page dissolving into the next (Planner,
+ *           2026-11-28): half of expand, on its curve, as the shelf count's
+ *           fade. A crossfade, as expand's definition already covers: no
+ *           slide (a push's, one level down; tabs are level), no scale (the
+ *           app's "pressed"). The dots stay put under it. Tap only
  * Do not use press for expansion or expand for press feedback.
  */
+const expand = { duration: 340, controlPoints: [0.22, 0.61, 0.36, 1] as const };
 export const motion = {
-  expand: { duration: 340, controlPoints: [0.22, 0.61, 0.36, 1] as const },
-  press: { duration: 100, controlPoints: [0.22, 0.61, 0.36, 1] as const },
+  expand,
+  press: { duration: 100, controlPoints: expand.controlPoints },
+  tabSwitch: { duration: expand.duration / 2, controlPoints: expand.controlPoints },
   /** 13b's notice: how long it stays between fading in and out (2026-10-13). */
   notice: { hold: 2000 },
 } as const;

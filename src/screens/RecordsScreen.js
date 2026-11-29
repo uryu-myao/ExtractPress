@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Button from '../components/base/Button';
 import Glyph from '../components/base/Glyph';
@@ -12,7 +12,7 @@ import RecordsSearch, { SEARCH_PLACEHOLDER } from '../components/RecordsSearch';
 import { DEFAULT_GROUP, DEFAULT_SORT, arrangeCups, isDefaultOrder, orderPhrase } from '../constants/records';
 import { useDatabase } from '../data/DatabaseProvider';
 import { countOwnRecords, listCups, onCupsChanged, onShelfChanged } from '../data/repository';
-import { onOpenCupRequest, onTabLeave, onTabReset, requestPush, requestShell, requestSortSheet } from '../navigation';
+import { onOpenCupRequest, onTabLeave, onTabReset, onTabTop, requestPush, requestShell, requestSortSheet } from '../navigation';
 import { color, component, dashed, icon, shape, size, space, spacing, state } from '../theme/tokens';
 import ScreenFrame from './ScreenFrame';
 
@@ -65,6 +65,9 @@ const monthFormat = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'n
 const openCup = (id) => requestPush({ name: 'cup', id });
 
 export default function RecordsScreen() {
+  // A double tap on the footer icon: back to the top (iOS's convention).
+  const scrollRef = useRef(null);
+  useEffect(() => onTabTop((tab) => tab === 'records' && scrollRef.current?.scrollTo({ y: 0, animated: true })), []);
   const db = useDatabase();
   const [cups, setCups] = useState(null);
   // Restore is offered only while the app holds nothing at all.
@@ -124,6 +127,7 @@ export default function RecordsScreen() {
       ) : (
         <ScreenFrame
           scroll
+          scrollRef={scrollRef}
           eyebrow="The archive"
           title="Records"
           // 2a's count: numeral over "Cups". Shown once the cups are read.
