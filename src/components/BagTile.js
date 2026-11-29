@@ -44,7 +44,7 @@ const tile = component.bagTile;
  * caption.action under it, outside the tile's own press.
  *
  * Presses by scale (state.pressed.scale over motion.press), having no surface,
- * as the shelf's tabs.
+ * as the shelf's tabs: the object only, the caption stays (Uryu, 2026-11-29).
  *
  * Props: bag (a listShelfBags row), width, height (the tile's, a
  * component.bagTile size), onPress, action (optional node under the caption)
@@ -73,7 +73,8 @@ export default function BagTile({ bag, width, height, onPress, action }) {
  * width × height box clipped to it, then the fixed 66 caption (name, meta,
  * status, each one line, each keeping its height when empty) and an
  * optional action caption.action under it, outside the tile's press.
- * Presses by scale, having no surface.
+ * Presses by scale, having no surface: the object scales, the caption
+ * doesn't (Uryu, 2026-11-29).
  */
 export function ShelfTile({ width, height, onPress, action, accessibilityLabel, name, meta, status, statusColor = 'muted', children }) {
   const scale = useRef(new Animated.Value(1)).current;
@@ -82,20 +83,19 @@ export function ShelfTile({ width, height, onPress, action, accessibilityLabel, 
   return (
     <View style={{ width }}>
       <Pressable onPress={onPress} onPressIn={() => scaleTo(state.pressed.scale)} onPressOut={() => scaleTo(1)} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
-        <Animated.View style={{ transform: [{ scale }] }}>
-          <View style={{ width, height, overflow: 'hidden' }}>{children}</View>
-          <View style={styles.caption}>
-            <Text variant="tileName" truncate="shelf">
-              {name}
-            </Text>
-            <Text variant="tileMeta" color="muted" truncate="meta" style={styles.meta}>
-              {meta || ' '}
-            </Text>
-            <Text variant="tileStatus" color={statusColor} truncate="meta" style={styles.status}>
-              {status || ' '}
-            </Text>
-          </View>
-        </Animated.View>
+        {/* Only the object scales on a press, not its caption (Uryu, 2026-11-29). */}
+        <Animated.View style={{ width, height, overflow: 'hidden', transform: [{ scale }] }}>{children}</Animated.View>
+        <View style={styles.caption}>
+          <Text variant="tileName" truncate="shelf">
+            {name}
+          </Text>
+          <Text variant="tileMeta" color="muted" truncate="meta" style={styles.meta}>
+            {meta || ' '}
+          </Text>
+          <Text variant="tileStatus" color={statusColor} truncate="meta" style={styles.status}>
+            {status || ' '}
+          </Text>
+        </View>
       </Pressable>
       {action ? <View style={styles.action}>{action}</View> : null}
     </View>
