@@ -7,6 +7,7 @@ import Button from './base/Button';
 import DotGround from './base/DotGround';
 import Glyph from './base/Glyph';
 import Text from './base/Text';
+import useReduceMotion from './base/useReduceMotion';
 
 const page = component.bagPage;
 const cfg = component.bagLift;
@@ -286,21 +287,6 @@ export default function BagLift({ width, barLine, height = page.visualHeight, ph
       </View>
     </View>
   );
-}
-
-/** The system's Reduce Motion, read once and followed. */
-function useReduceMotion() {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((on) => alive && setReduce(on), () => {});
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-    return () => {
-      alive = false;
-      sub.remove();
-    };
-  }, []);
-  return reduce;
 }
 
 function haptic() {

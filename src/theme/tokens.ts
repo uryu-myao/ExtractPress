@@ -588,6 +588,8 @@ export const icon = {
   ghost: { size: 22, strokeWidth: 2.2 },
   /** decorative large glyph — stroke widens back */
   xl: { size: 38, strokeWidth: 2.0 },
+  /** 5a's empty rating star: icon.xl's size, a finer line (Uryu, 2026-11-29) */
+  starEmpty: { size: 38, strokeWidth: 1.4 },
   /** 5b's ✕ on a 24 square (30b): 12 at 3, so the cross holds its weight that small */
   clear: { size: 12, strokeWidth: 3 },
   /** the ⓘ inside a status stamp (15a, Design Round 8): 14 at 2.4, lighter than xs */
@@ -989,6 +991,32 @@ export const component = {
    *           failed lift's; `ui` the camera button's fade in
    *   ease    38b's cubic-bezier(.2, .7, .2, 1), the shot and the settle
    */
+  /**
+   * 5a's star rating (components/base/StarRating.js; Uryu, 2026-11-29).
+   *   gap    the five 52 slots sit `gap` apart, centred, so a slide across
+   *          them is short (was spread across the card)
+   *   burst  dots thrown out from the star reached, going up to 3, 4 or 5:
+   *          `count` dots of `size` (round: small parts may be, Uryu) in the
+   *          star's colour, out to `distance` over `duration`, ease-out,
+   *          fading and shrinking to `endScale`. 3 the least, 5 the most;
+   *          each dot jittered (`jitter`). First values, to tune on the phone
+   */
+  starRating: {
+    gap: space[4],
+    burst: {
+      3: { count: 6, distance: 22, size: 4, duration: 450 },
+      4: { count: 9, distance: 30, size: 5, duration: 520 },
+      5: { count: 12, distance: 40, size: 6, duration: 600 },
+      endScale: 0.5,
+      /**
+       * Each dot a little different, at random, so the burst reads natural
+       * (Uryu, 2026-11-29): its angle off its even place by up to `angle`
+       * of the space between two dots, its distance and size scaled within
+       * `distance` / `size`, and it leaves up to `delay` ms after the first
+       */
+      jitter: { angle: 0.45, distance: [0.7, 1.15], size: [0.7, 1.2], delay: 90 },
+    },
+  },
   /**
    * Add a bag's fields under the visual (Design Turn 37, 38a, revised
    * 2026-11-26): the name's line (1.5 border.muted) `nameLine` under the
