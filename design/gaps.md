@@ -717,6 +717,27 @@ So a name stays a candidate for as long as any cup carries it. Removing it means
 
 ---
 
+## 38. Duplicate gear is not prevented (added 2026-12-02; decided: nothing in V1)
+
+**No de-duplication by kind.** Several grinders (a hand grinder for travel, an electric one at home), several drippers (V60 and Kalita), several kettles are ordinary for this app's users. And which one was used today is exactly the variable Taste DNA wants to capture: refusing a second of a kind would erase a real variable.
+
+**No blocking by name either**, for three reasons:
+1. It collides with the app's rule that required fields are always prefilled and never block.
+2. Blocking needs a normalisation rule (case, leading and trailing spaces, "V60" and "V60 02", "Comandante" and "コマンダンテ"). Every rule misfires somewhere, and someone who really owns two of the same (home and work) could get round it only by renaming one.
+3. Gear names are copied onto cups, so deleting the duplicate breaks no history. It is **a mistake easy to make and easy to undo**; a guardrail for it costs more than it saves.
+
+**If anything, suggest, never block.** When a name matches existing gear, a line under the field ("You already have a V60.") with the existing one tappable to pick it. A wrong fuzzy match does no harm, since it is advice. **1.1 at the earliest.**
+
+**Trigger**: two or more obvious duplicates on my gear list or a user's, or the check below finding that Add gear is free entry with no candidates. Then add the suggestion (not a block) and candidates. Still no de-duplication.
+
+**Checked 2026-12-02 (code, `AddGearScreen.js`): partly visible.**
+- **Catalogue gear: visible.** 3a is a checkbox list like Add a product: each tab lists its five catalogue rows (`constants/gear.json`), and a row naming gear already on the shelf (same kind, same name ignoring case and accents) carries an "On your shelf" badge (2026-11-20). It can still be checked, so a duplicate is possible, but only knowingly. Likely nothing to do here, in 1.1 either.
+- **Written-in gear: not visible.** The list is the catalogue plus what was written in **this visit** only. Gear written in on an earlier visit is neither listed nor found by the search. "Not listed — add your own" is a free Name field with no candidates, and its match (`addWritten`) checks the tab's rows, not the shelf. So typing the same own name again adds a second, with nothing on screen to show it is already there.
+- **So if the trigger fires**, the fix is in the written-in path: list (or offer as candidates) the shelf's own written-in gear in its tab, as Bean name / Roaster offer theirs (item 27), and/or the "You already have…" line on the name sheet. Not de-duplication.
+- **A duplicate check already exists; fix its scope, don't build a new one.** `addWritten` matches the name sheet's name against the current tab's rows only (catalogue + this visit's written-in), not the shelf. Before widening it in 1.1, check what a hit does. Today a hit **checks the matching row instead of adding a second**: no line, no choice. Inside the tab that is harmless (the row is the same thing on the same list). Widened to the shelf as it is, it would become a **silent block**: the second V60 could not be added. That is against the decision above. So widening the scope must come with changing the hit to a suggestion, never the scope alone.
+
+---
+
 ## Step 4 device verification — RESOLVED (2026-10-04)
 
 The base component library (Step 4) was checked in the web harness during the build. These items needed a real device and were confirmed on device by the author under Expo SDK 57.
