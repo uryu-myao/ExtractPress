@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import BagTile, { CAPTION_HEIGHT } from './BagTile';
 import GearTile from './GearTile';
 import ShelfTabs, { SIDES } from './ShelfTabs';
@@ -40,7 +41,7 @@ export default function ShelfBlock({ onSeeAll, onAddBag, onAddGear, onOpenBag, o
   const db = useDatabase();
   const [shelf, setShelf] = useState(null);
   const [side, setSide] = useState(SIDES[0]);
-  const progress = useRef(new Animated.Value(0)).current;
+  const progress = useSharedValue(0);
 
   useEffect(() => {
     const load = () =>
@@ -59,7 +60,7 @@ export default function ShelfBlock({ onSeeAll, onAddBag, onAddGear, onOpenBag, o
 
   const select = (next) => {
     setSide(next);
-    Animated.timing(progress, { toValue: SIDES.indexOf(next), duration: motion.expand.duration, easing: tabEasing, useNativeDriver: true }).start();
+    progress.value = withTiming(SIDES.indexOf(next), { duration: motion.expand.duration, easing: tabEasing });
   };
 
   if (!shelf) return null;

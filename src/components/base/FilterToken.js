@@ -1,8 +1,9 @@
-import { useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import { component, motion, size, state } from '../../theme/tokens';
 import Glyph from './Glyph';
 import Text from './Text';
+import usePressScale from './usePressScale';
 
 /**
  * FilterToken (Design Round 15, 18x; new component): a filter held in the
@@ -21,16 +22,13 @@ import Text from './Text';
  * Props: label, onRemove
  */
 const t = component.filterToken;
-const pressEasing = Easing.bezier(...motion.press.controlPoints);
 // The × reaches past the block to the 44 target on every side.
 const SLOP_V = (size.tapTarget - t.height) / 2;
 const SLOP_H = (size.tapTarget - t.close.size) / 2;
 const HIT_SLOP = { top: SLOP_V, bottom: SLOP_V, left: SLOP_H, right: SLOP_H };
 
 export default function FilterToken({ label, onRemove }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const scaleTo = (toValue) =>
-    Animated.timing(scale, { toValue, duration: motion.press.duration, easing: pressEasing, useNativeDriver: true }).start();
+  const press = usePressScale();
   return (
     <View style={styles.token} accessible={false}>
       <Text variant="labelCaps" color={t.label} numberOfLines={1} style={styles.label}>
@@ -38,14 +36,14 @@ export default function FilterToken({ label, onRemove }) {
       </Text>
       <Pressable
         onPress={onRemove}
-        onPressIn={() => scaleTo(state.pressed.scale)}
-        onPressOut={() => scaleTo(1)}
+        onPressIn={press.in}
+        onPressOut={press.out}
         hitSlop={HIT_SLOP}
         accessibilityRole="button"
         accessibilityLabel={`Remove ${label}`}>
-        <Animated.View style={{ transform: [{ scale }] }}>
+        <Reanimated.View style={press.style}>
           <Glyph name="close" token={t.close} color={t.label} />
-        </Animated.View>
+        </Reanimated.View>
       </Pressable>
     </View>
   );

@@ -1,7 +1,8 @@
-import { useRef } from 'react';
-import { Animated, Easing, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import { motion, space, state } from '../../theme/tokens';
 import Text from './Text';
+import usePressScale from './usePressScale';
 
 /**
  * Inline action (2026-10-20): a text-only action set in text.inlineAction
@@ -19,29 +20,26 @@ import Text from './Text';
  * Props: label, onPress, disabled, accessibilityLabel, style (the press
  * area's placement in its row)
  */
-const pressEasing = Easing.bezier(...motion.press.controlPoints);
 const HIT_SLOP = { top: space[16], bottom: space[16], left: space[8], right: space[8] };
 
 export default function InlineAction({ label, onPress, disabled = false, accessibilityLabel, style }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const scaleTo = (toValue) =>
-    Animated.timing(scale, { toValue, duration: motion.press.duration, easing: pressEasing, useNativeDriver: true }).start();
+  const press = usePressScale();
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      onPressIn={disabled ? undefined : () => scaleTo(state.pressed.scale)}
-      onPressOut={disabled ? undefined : () => scaleTo(1)}
+      onPressIn={disabled ? undefined : press.in}
+      onPressOut={disabled ? undefined : press.out}
       hitSlop={HIT_SLOP}
       style={style}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       accessibilityLabel={accessibilityLabel}>
-      <Animated.View style={{ transform: [{ scale }] }}>
+      <Reanimated.View style={press.style}>
         <Text variant={disabled ? 'inlineActionOff' : 'inlineAction'} color={disabled ? 'muted' : 'primary'}>
           {label}
         </Text>
-      </Animated.View>
+      </Reanimated.View>
     </Pressable>
   );
 }

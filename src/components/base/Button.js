@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
-import { useRef } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import { color, component, icon, motion, shadow, shape, size, space, spacing, state } from '../../theme/tokens';
 import Glyph from './Glyph';
 import HardShadow from './HardShadow';
 import Text from './Text';
+import usePressScale from './usePressScale';
 
 /**
  * Button (design-system.md §9 Buttons).
@@ -86,7 +87,6 @@ export default function Button(props) {
   return <FilledButton {...props} />;
 }
 
-const pressEasing = Easing.bezier(...motion.press.controlPoints);
 // Pads the label's line (label.caps, ~13) out to at least size.tapTarget (44).
 const TEXT_HIT_SLOP = { top: space[16], bottom: space[16], left: space[8], right: space[8] };
 // small (the taste axis Clear): meta's 17pt line + 8 + 20 = 45. Most of the
@@ -95,33 +95,31 @@ const TEXT_HIT_SLOP = { top: space[16], bottom: space[16], left: space[8], right
 const SMALL_HIT_SLOP = { top: space[8], bottom: space[20], left: space[8], right: space[8] };
 
 function TextButton({ label, small = false, stacked = false, trailingIcon, disabled = false, destructive = false, onPress, accessibilityLabel }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const scaleTo = (toValue) =>
-    Animated.timing(scale, { toValue, duration: motion.press.duration, easing: pressEasing, useNativeDriver: true }).start();
+  const press = usePressScale();
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      onPressIn={disabled ? undefined : () => scaleTo(state.pressed.scale)}
-      onPressOut={disabled ? undefined : () => scaleTo(1)}
+      onPressIn={disabled ? undefined : press.in}
+      onPressOut={disabled ? undefined : press.out}
       hitSlop={stacked ? undefined : small ? SMALL_HIT_SLOP : TEXT_HIT_SLOP}
       style={stacked && styles.stacked}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}>
       {trailingIcon ? (
-        <Animated.View style={[styles.lead, { transform: [{ scale }] }]}>
+        <Reanimated.View style={[styles.lead, press.style]}>
           <Text variant="labelCaps" color={disabled ? 'muted' : 'secondary'}>
             {label}
           </Text>
           <Glyph name={trailingIcon} token={component.chevron.icon} color={component.chevron.color} />
-        </Animated.View>
+        </Reanimated.View>
       ) : (
-        <Animated.View style={{ transform: [{ scale }] }}>
+        <Reanimated.View style={press.style}>
           <Text variant={small ? 'meta' : 'labelCaps'} color={disabled ? 'muted' : destructive ? 'destructive' : 'primary'} style={styles.underline}>
             {label}
           </Text>
-        </Animated.View>
+        </Reanimated.View>
       )}
     </Pressable>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import BeansList from '../components/BeansList';
 import GearList from '../components/GearList';
 import IconButton from '../components/base/IconButton';
@@ -77,7 +78,7 @@ export default function GearBeansScreen({ side: openOn = SIDES[0], onBack, onAdd
       {data ? (
         <View>
           <ShelfTabs active={side} progress={progress} counts={{ gear: data.gear.length, beans: data.bags.length }} onSelect={select} trailing={<SlotCount {...slot} />} />
-          <Animated.ScrollView
+          <Reanimated.ScrollView
             {...scrollProps}
             horizontal
             pagingEnabled
@@ -91,7 +92,7 @@ export default function GearBeansScreen({ side: openOn = SIDES[0], onBack, onAdd
             <View style={[styles.page, styles.edge, { width }]} onLayout={measure('gear')}>
               <GearList gear={data.gear} onAddGear={onAddGear} onEditGear={onEditGear} />
             </View>
-          </Animated.ScrollView>
+          </Reanimated.ScrollView>
         </View>
       ) : null}
     </ScreenFrame>

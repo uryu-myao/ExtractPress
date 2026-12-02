@@ -1,7 +1,8 @@
-import { useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import { color, motion, shape, size, spacing, state } from '../../theme/tokens';
 import Text from './Text';
+import usePressScale from './usePressScale';
 
 /**
  * Single-choice chip group — the 5a "Who made it?" maker picker
@@ -91,28 +92,25 @@ export default function SegmentedControl({ options, value, onChange, toggle, cle
   );
 }
 
-const pressEasing = Easing.bezier(...motion.press.controlPoints);
 
 /** The selected chip of a clearable set: pressing it clears the answer. */
 function ClearableChip({ label, style, hitSlop, onPress }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const scaleTo = (toValue) =>
-    Animated.timing(scale, { toValue, duration: motion.press.duration, easing: pressEasing, useNativeDriver: true }).start();
+  const press = usePressScale();
   return (
     <Pressable
       onPress={onPress}
-      onPressIn={() => scaleTo(state.pressed.scale)}
-      onPressOut={() => scaleTo(1)}
+      onPressIn={press.in}
+      onPressOut={press.out}
       hitSlop={hitSlop}
       accessibilityRole="radio"
       accessibilityState={{ checked: true }}
       accessibilityHint="Clears it">
       {/* The ink chip is what scales; the touch area stays put. */}
-      <Animated.View style={[style, { transform: [{ scale }] }]}>
+      <Reanimated.View style={[style, press.style]}>
         <Text variant="labelCaps" color={color.badge.fg.selected}>
           {label}
         </Text>
-      </Animated.View>
+      </Reanimated.View>
     </Pressable>
   );
 }

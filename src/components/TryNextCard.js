@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, Linking, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
+import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { flavourFilter } from '../constants/search';
 import { requestPush, requestShell } from '../navigation';
 import { color, icon, motion, shape, size, space, spacing } from '../theme/tokens';
@@ -60,21 +61,22 @@ function act(suggestion) {
 }
 
 export default function TryNextCard({ suggestion, hidden, onDismiss, onUndo }) {
-  const fade = useRef(new Animated.Value(1)).current;
+  const fade = useSharedValue(1);
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
-    fade.setValue(0);
-    Animated.timing(fade, { toValue: 1, duration: motion.expand.duration, easing: expandEasing, useNativeDriver: true }).start();
+    fade.value = 0;
+    fade.value = withTiming(1, { duration: motion.expand.duration, easing: expandEasing });
   }, [hidden, fade]);
 
   const action = act(suggestion);
   return (
     <View style={styles.card}>
-      <Animated.View style={{ opacity: fade }}>
+      <Reanimated.View style={fadeStyle}>
         {hidden ? (
           <View style={styles.hiddenLine}>
             <Text variant="body" color="secondary" style={styles.hiddenText}>
@@ -106,7 +108,7 @@ export default function TryNextCard({ suggestion, hidden, onDismiss, onUndo }) {
             </View>
           </View>
         )}
-      </Animated.View>
+      </Reanimated.View>
     </View>
   );
 }

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import AxisReadout from '../components/base/AxisReadout';
 import Button from '../components/base/Button';
 import Text from '../components/base/Text';
@@ -46,7 +47,8 @@ export default function SavedScreen({ id, onHome, onSeeRecord }) {
   const db = useDatabase();
   const [data, setData] = useState(null);
   const [info, setInfo] = useState(false);
-  const fade = useRef(new Animated.Value(0)).current;
+  const fade = useSharedValue(0);
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
 
   useEffect(() => {
     let alive = true;
@@ -54,7 +56,7 @@ export default function SavedScreen({ id, onHome, onSeeRecord }) {
       ([cup, n, dna]) => alive && setData({ cup, n, dna }),
       (error) => console.error('[5c] could not read the saved cup', error)
     );
-    Animated.timing(fade, { toValue: 1, duration: motion.expand.duration, easing: expandEasing, useNativeDriver: true }).start();
+    fade.value = withTiming(1, { duration: motion.expand.duration, easing: expandEasing });
     return () => {
       alive = false;
     };
@@ -65,7 +67,7 @@ export default function SavedScreen({ id, onHome, onSeeRecord }) {
   const anyBefore = tags.some((t) => t.size);
 
   return (
-    <Animated.View style={[styles.fill, { opacity: fade }]}>
+    <Reanimated.View style={[styles.fill, fadeStyle]}>
       {data ? (
         <ScreenFrame
           scroll
@@ -118,7 +120,7 @@ export default function SavedScreen({ id, onHome, onSeeRecord }) {
         </ScreenFrame>
       ) : null}
       <DnaInfoSheet visible={info} dna={data?.dna} onClose={() => setInfo(false)} />
-    </Animated.View>
+    </Reanimated.View>
   );
 }
 

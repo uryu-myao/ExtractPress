@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Reanimated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, layout, motion, shape, space, spacing } from '../theme/tokens';
 import Button from './base/Button';
@@ -38,29 +39,32 @@ export const changesLabel = (n) => `${n} ${n === 1 ? 'change' : 'changes'}`;
 export default function SaveBar({ changes, onSave, note }) {
   const visible = changes > 0;
   const insets = useSafeAreaInsets();
-  const [height, setHeight] = useState(0);
+  // The panel's own height, measured.
+  const height = useSharedValue(0);
   // The count shown: the last non-zero one, so the bar never reads "0 changes" on its way out.
   const [shownCount, setShownCount] = useState(changes);
   useEffect(() => {
     if (changes > 0) setShownCount(changes);
   }, [changes]);
-  const shown = useRef(new Animated.Value(visible ? 1 : 0)).current;
+  const shown = useSharedValue(visible ? 1 : 0);
   useEffect(() => {
-    // Height is a layout property: the JS driver.
-    Animated.timing(shown, { toValue: visible ? 1 : 0, duration: motion.expand.duration, easing, useNativeDriver: false }).start();
-  }, [shown, visible]);
+    // Height is a layout property: Reanimated lays it out on the UI thread
+    // (RN Animated could only run it on the JS thread).
+    shown.value = withTiming(visible ? 1 : 0, { duration: motion.expand.duration, easing });
+  }, [visible]);
+  const clipStyle = useAnimatedStyle(() => ({ height: shown.value * height.value }));
+  const panelStyle = useAnimatedStyle(() => ({ opacity: interpolate(shown.value, [0, 0.5, 1], [0, 0, 1]) }));
   return (
-    <Animated.View
-      style={[styles.clip, { height: shown.interpolate({ inputRange: [0, 1], outputRange: [0, height] }) }]}
+    <Reanimated.View
+      style={[styles.clip, clipStyle]}
       pointerEvents={visible ? 'auto' : 'none'}
       accessibilityElementsHidden={!visible}
       importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}>
-      <Animated.View
+      <Reanimated.View
         onLayout={(e) => {
-          const h = e.nativeEvent.layout.height;
-          setHeight((prev) => (prev === h ? prev : h));
+          height.value = e.nativeEvent.layout.height;
         }}
-        style={[styles.panel, { paddingBottom: Math.max(insets.bottom, layout.screen.bottom), opacity: shown.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 0, 1] }) }]}>
+        style={[styles.panel, { paddingBottom: Math.max(insets.bottom, layout.screen.bottom) }, panelStyle]}>
         <View style={styles.row}>
           <Text variant="saveCount" color="secondary" accessibilityLiveRegion="polite">
             {changesLabel(shownCount)}
@@ -72,8 +76,8 @@ export default function SaveBar({ changes, onSave, note }) {
             {note}
           </Text>
         ) : null}
-      </Animated.View>
-    </Animated.View>
+      </Reanimated.View>
+    </Reanimated.View>
   );
 }
 

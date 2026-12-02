@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Keyboard, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Keyboard, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Reanimated, { Easing as REasing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import RecordCoffeeScreen from '../screens/RecordCoffeeScreen';
 import AddBagScreen from '../screens/AddBagScreen';
@@ -17,7 +17,6 @@ import { RecordDraftProvider } from './RecordDraft';
 const easing = Easing.bezier(...motion.expand.controlPoints);
 /** A plain function, so the edge swipe's worklet can schedule it (it cannot capture Keyboard itself). */
 const dismissKeyboard = () => Keyboard.dismiss();
-const stepEasing = REasing.bezier(...motion.expand.controlPoints);
 
 /**
  * Swipe back starts only from a strip at the left screen edge — iOS's own
@@ -28,7 +27,9 @@ const stepEasing = REasing.bezier(...motion.expand.controlPoints);
 
 /**
  * The Record sheet, presented over the tabs as a full-screen sheet that slides
- * up (motion.expand). Two steps: Log a cup (5a), then Tasting note (5b) via
+ * up (motion.expand). The slide is Reanimated's (120Hz on ProMotion, where RN
+ * Animated ran at 60) and starts on the sheet's first layout, so 5a's mount
+ * doesn't eat its first frames (2026-12-02). Two steps: Log a cup (5a), then Tasting note (5b) via
  * "Add tasting note".
  *
  * The steps are two pages moved by one UI-thread value (Reanimated): the
@@ -66,7 +67,12 @@ export default function AddCoffeeOverlay({ visible, preset, onClose, onNavigate 
     setSavedId(id);
   }, []);
   const [onNote, setOnNote] = useState(false); // step 2 showing: edge swipe enabled
-  const translateY = useRef(new Animated.Value(height)).current;
+  // The sheet's slide: height (below the screen) → 0.
+  const y = useSharedValue(height);
+  // An opening that waits for the sheet's first layout.
+  const openOnLayout = useRef(false);
+  const mountedNow = useRef(false);
+  mountedNow.current = mounted;
   const pos = useSharedValue(0); // 0 → Log a cup, 1 → Tasting note
   const w = useSharedValue(width);
 
@@ -74,27 +80,35 @@ export default function AddCoffeeOverlay({ visible, preset, onClose, onNavigate 
     w.value = width;
   }, [w, width]);
 
-  const slide = (toValue, done) =>
-    Animated.timing(translateY, { toValue, duration: motion.expand.duration, easing, useNativeDriver: true }).start(done);
+  const slideIn = () => {
+    y.value = withTiming(0, { duration: motion.expand.duration, easing });
+  };
 
   useEffect(() => {
     if (!visible) return;
-    setMounted(true);
     setSecond(null);
     setOnNote(false);
     pos.value = 0;
-    translateY.setValue(height);
-    slide(0);
+    y.value = height;
+    // Already on screen: no new layout to wait for.
+    if (mountedNow.current) slideIn();
+    else {
+      openOnLayout.current = true;
+      setMounted(true);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [height, translateY, visible]);
+  }, [height, visible]);
 
+  const closed = () => {
+    setMounted(false);
+    setSecond(null);
+    setSavedId(null);
+    setOnNote(false);
+    onClose();
+  };
   const dismiss = () => {
-    slide(height, () => {
-      setMounted(false);
-      setSecond(null);
-      setSavedId(null);
-      setOnNote(false);
-      onClose();
+    y.value = withTiming(height, { duration: motion.expand.duration, easing }, (finished) => {
+      if (finished) scheduleOnRN(closed);
     });
   };
   const leaveTo = (target) => {
@@ -104,7 +118,7 @@ export default function AddCoffeeOverlay({ visible, preset, onClose, onNavigate 
 
   const toStep = (to) => {
     'worklet';
-    pos.value = withTiming(to, { duration: motion.expand.duration, easing: stepEasing });
+    pos.value = withTiming(to, { duration: motion.expand.duration, easing });
   };
   const guarded = useSharedValue(false);
   const onBlocked = useRef(null);
@@ -168,6 +182,7 @@ export default function AddCoffeeOverlay({ visible, preset, onClose, onNavigate 
 
   const recordStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -pos.value * w.value }] }));
   const noteStyle = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - pos.value) * w.value }] }));
+  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
 
   if (!mounted) return null;
 
@@ -175,8 +190,14 @@ export default function AddCoffeeOverlay({ visible, preset, onClose, onNavigate 
     // StyleSheet.absoluteFill, not absoluteFillObject: RN 0.86 removed the
     // latter, and spreading it silently drops the positioning (the sheet then
     // lays out at 0 height). react-native-web still ships it, so web hides this.
-    <Animated.View
-      style={[StyleSheet.absoluteFill, styles.overlay, { transform: [{ translateY }] }]}
+    <Reanimated.View
+      style={[StyleSheet.absoluteFill, styles.overlay, sheetStyle]}
+      onLayout={() => {
+        if (openOnLayout.current) {
+          openOnLayout.current = false;
+          slideIn();
+        }
+      }}
       // Debug: log where each touch starts, to place the touches the axis misses.
       onStartShouldSetResponderCapture={
         GESTURE_LOG
@@ -217,7 +238,7 @@ export default function AddCoffeeOverlay({ visible, preset, onClose, onNavigate 
           </View>
         ) : null}
       </RecordDraftProvider>
-    </Animated.View>
+    </Reanimated.View>
   );
 }
 

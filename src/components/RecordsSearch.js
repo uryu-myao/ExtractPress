@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Easing, Keyboard, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { archiveLines } from '../constants/cups';
 import { DEFAULT_GROUP, DEFAULT_SORT, arrangeCups } from '../constants/records';
@@ -329,10 +330,10 @@ function Results({ query, data, tab, onTab, onBag, onGear, onCup }) {
   // The tabs' underline slides to the open tab over motion.expand (TabIndicator).
   const [layouts, onTabLayout] = useTabLayouts(TABS.length);
   const tabIndex = Math.max(0, TABS.findIndex((t) => t.key === tab));
-  const tabPosition = useRef(new Animated.Value(tabIndex)).current;
+  const tabPosition = useSharedValue(tabIndex);
   useEffect(() => {
-    Animated.timing(tabPosition, { toValue: tabIndex, duration: motion.expand.duration, easing: tabEasing, useNativeDriver: true }).start();
-  }, [tabPosition, tabIndex]);
+    tabPosition.value = withTiming(tabIndex, { duration: motion.expand.duration, easing: tabEasing });
+  }, [tabIndex]);
   const total = found.beans.length + found.gear.length + found.words.length + found.cups.length;
   if (!total) {
     return (

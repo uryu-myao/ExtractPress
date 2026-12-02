@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import Reanimated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { onNoticeRequest } from '../navigation';
 import { color, layout, motion, size, space, spacing } from '../theme/tokens';
 import Text from './base/Text';
@@ -33,8 +35,9 @@ export default function Notice() {
   // space.12 above the bar's band (Design Round 23).
   const bottom = useFooterHeight() + space[12];
   const [notice, setNotice] = useState(null); // { name, key }
-  const opacity = useRef(new Animated.Value(0)).current;
-  const lift = useRef(new Animated.Value(0)).current;
+  const opacity = useSharedValue(0);
+  const lift = useSharedValue(0);
+  const shown = useAnimatedStyle(() => ({ opacity: opacity.value, transform: [{ translateY: lift.value }] }));
 
   useEffect(
     () =>
@@ -48,32 +51,37 @@ export default function Notice() {
   useEffect(() => {
     if (!notice) return undefined;
     let alive = true;
-    let run = null;
+    const done = () => alive && setNotice(null);
     AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
       if (!alive) return;
-      opacity.setValue(0);
-      lift.setValue(reduce ? 0 : RISE);
-      const timing = (value, toValue) => Animated.timing(value, { toValue, duration: motion.expand.duration, easing, useNativeDriver: true });
-      run = Animated.sequence([
-        Animated.parallel([timing(opacity, 1), timing(lift, 0)]),
-        Animated.delay(motion.notice.hold),
-        timing(opacity, 0),
-      ]);
-      run.start(({ finished }) => finished && alive && setNotice(null));
+      const timing = { duration: motion.expand.duration, easing };
+      lift.value = reduce ? 0 : RISE;
+      lift.value = withTiming(0, timing);
+      opacity.value = 0;
+      opacity.value = withSequence(
+        withTiming(1, timing),
+        withDelay(
+          motion.notice.hold,
+          withTiming(0, timing, (finished) => {
+            if (finished) scheduleOnRN(done);
+          })
+        )
+      );
     });
     return () => {
       alive = false;
-      run?.stop();
+      cancelAnimation(opacity);
+      cancelAnimation(lift);
     };
-  }, [notice, opacity, lift]);
+  }, [notice]);
 
   if (!notice) return null;
   return (
-    <Animated.View
+    <Reanimated.View
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.notice, { bottom, opacity, transform: [{ translateY: lift }] }]}>
+      style={[styles.notice, { bottom }, shown]}>
       <View style={styles.name}>
         <Text variant="noticeName" color="onInverse" truncate="meta">
           {notice.name}
@@ -82,7 +90,7 @@ export default function Notice() {
       <Text variant="notice" color="onInverse">
         {`${notice.verb}.`}
       </Text>
-    </Animated.View>
+    </Reanimated.View>
   );
 }
 

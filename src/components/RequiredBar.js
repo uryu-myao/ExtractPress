@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { component, icon, motion, space, spacing } from '../theme/tokens';
 import Glyph from './base/Glyph';
 import Text from './base/Text';
@@ -62,37 +64,35 @@ export default function RequiredBar({ note, slots }) {
 
 function CrossfadeNote({ text }) {
   const [shown, setShown] = useState({ current: text, previous: null });
-  const fade = useRef(new Animated.Value(1)).current;
+  const fade = useSharedValue(1);
+  const inStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
+  const outStyle = useAnimatedStyle(() => ({ opacity: 1 - fade.value }));
+  const dropPrevious = () => setShown((s) => ({ ...s, previous: null }));
 
   useEffect(() => {
     if (text === shown.current) return;
     setShown({ current: text, previous: shown.current });
-    fade.setValue(0);
-    Animated.timing(fade, {
-      toValue: 1,
-      duration: motion.expand.duration,
-      easing: expandEasing,
-      useNativeDriver: true,
-    }).start(({ finished }) => {
-      if (finished) setShown((s) => ({ ...s, previous: null }));
+    fade.value = 0;
+    fade.value = withTiming(1, { duration: motion.expand.duration, easing: expandEasing }, (finished) => {
+      if (finished) scheduleOnRN(dropPrevious);
     });
     // shown.current is read, not tracked: only a new text starts a fade.
-  }, [text, fade]);
+  }, [text]);
 
   return (
     <View style={styles.note}>
-      <Animated.View style={{ opacity: fade }}>
+      <Reanimated.View style={inStyle}>
         {/* Keyed by the copy: a new line gets a new text node. */}
         <Text key={shown.current} variant="bodySm" color="secondary" truncate="meta">
           {shown.current}
         </Text>
-      </Animated.View>
+      </Reanimated.View>
       {shown.previous ? (
-        <Animated.View style={[styles.notePrevious, { opacity: fade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
+        <Reanimated.View style={[styles.notePrevious, outStyle]}>
           <Text variant="bodySm" color="secondary" truncate="meta">
             {shown.previous}
           </Text>
-        </Animated.View>
+        </Reanimated.View>
       ) : null}
     </View>
   );

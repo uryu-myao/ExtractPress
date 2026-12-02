@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Keyboard, StyleSheet, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
+import Reanimated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Button from '../components/base/Button';
 import FieldRow from '../components/base/FieldRow';
 import Glyph from '../components/base/Glyph';
@@ -215,7 +216,8 @@ const FIELD_SETS = { made_it: MadeItFields, barista: BaristaFields, packaged: Pa
  * everything below slides rather than jumps.
  */
 function ExpandingBlock({ children }) {
-  const height = useRef(new Animated.Value(0)).current;
+  const height = useSharedValue(0);
+  const heightStyle = useAnimatedStyle(() => ({ height: height.value }));
   const [measured, setMeasured] = useState(false);
   const target = useRef(null);
 
@@ -225,30 +227,26 @@ function ExpandingBlock({ children }) {
     const first = target.current == null;
     target.current = next;
     if (first) {
-      height.setValue(next);
+      height.value = next;
       setMeasured(true);
       return;
     }
-    Animated.timing(height, {
-      toValue: next,
-      duration: motion.expand.duration,
-      easing: expandEasing,
-      useNativeDriver: false,
-    }).start();
+    // On the UI thread (Reanimated), where RN Animated ran it on the JS thread.
+    height.value = withTiming(next, { duration: motion.expand.duration, easing: expandEasing });
   };
 
-  useEffect(() => () => height.stopAnimation(), [height]);
+  useEffect(() => () => cancelAnimation(height), [height]);
 
   // Once measured, the content is laid out absolutely (top / left / right),
   // so it is measured free of the clip's animated height. In the flow it was
   // measured against that height, and a longer line (Barista's intro) was cut
   // to the previous line's single line instead of wrapping (found 2026-10-11).
   return (
-    <Animated.View style={[styles.clip, measured && { height }]}>
+    <Reanimated.View style={[styles.clip, measured && heightStyle]}>
       <View onLayout={onContentLayout} style={measured && styles.clipContent}>
         {children}
       </View>
-    </Animated.View>
+    </Reanimated.View>
   );
 }
 

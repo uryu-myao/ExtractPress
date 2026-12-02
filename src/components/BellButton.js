@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import { NOTICES } from '../constants/notices';
 import { useDatabase } from '../data/DatabaseProvider';
 import { asSqlDb } from '../data/migrate';
 import { countUnreadNotices, onNoticesChanged } from '../data/notices';
 import { requestPush } from '../navigation';
-import { color, icon, motion, shape, size, space, state } from '../theme/tokens';
+import { color, icon, shape, size, space } from '../theme/tokens';
 import Glyph from './base/Glyph';
+import usePressScale from './base/usePressScale';
 
 /**
  * Home's bell, the way into 7a (4a, 23b; Design Round 26 C1, 28c).
@@ -20,7 +22,6 @@ import Glyph from './base/Glyph';
  *   none    the glyph alone; still the way into 7a
  *   a11y    "Notifications, 1 unread" / "Notifications"
  */
-const pressEasing = Easing.bezier(...motion.press.controlPoints);
 const SLOP = (size.tapTarget - icon.lg.size) / 2;
 const DOT = space[8];
 const RING = shape.borderWidth.box;
@@ -28,8 +29,7 @@ const RING = shape.borderWidth.box;
 export default function BellButton() {
   const db = useDatabase();
   const [unread, setUnread] = useState(0);
-  const scale = useRef(new Animated.Value(1)).current;
-  const scaleTo = (toValue) => Animated.timing(scale, { toValue, duration: motion.press.duration, easing: pressEasing, useNativeDriver: true }).start();
+  const press = usePressScale();
 
   useEffect(() => {
     let alive = true;
@@ -45,15 +45,15 @@ export default function BellButton() {
   return (
     <Pressable
       onPress={() => requestPush({ name: 'notifications' })}
-      onPressIn={() => scaleTo(state.pressed.scale)}
-      onPressOut={() => scaleTo(1)}
+      onPressIn={press.in}
+      onPressOut={press.out}
       hitSlop={SLOP}
       accessibilityRole="button"
       accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
-      <Animated.View style={{ transform: [{ scale }] }}>
+      <Reanimated.View style={press.style}>
         <Glyph name="bell" token={icon.lg} color={color.text.primary} />
         {unread ? <View style={styles.dot} /> : null}
-      </Animated.View>
+      </Reanimated.View>
     </Pressable>
   );
 }

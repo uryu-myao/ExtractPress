@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
+import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import DashedRule from '../components/base/DashedRule';
 import Glyph from '../components/base/Glyph';
 import IconButton from '../components/base/IconButton';
@@ -86,12 +87,13 @@ function TipRow({ tip, price, paid, disabled, onPress }) {
 export default function TipScreen({ onBack }) {
   const { available, prices, loading, busy, outcome, buy } = useTips();
   const [more, setMore] = useState(false);
-  const open = useRef(new Animated.Value(0)).current;
-  const [moreHeight, setMoreHeight] = useState(0);
+  const open = useSharedValue(0);
+  const moreHeight = useSharedValue(0);
 
   useEffect(() => {
-    Animated.timing(open, { toValue: more ? 1 : 0, duration: motion.expand.duration, easing: expandEasing, useNativeDriver: false }).start();
-  }, [more, open]);
+    open.value = withTiming(more ? 1 : 0, { duration: motion.expand.duration, easing: expandEasing });
+  }, [more]);
+  const moreStyle = useAnimatedStyle(() => ({ height: open.value * moreHeight.value, opacity: open.value }));
 
   const paid = outcome?.kind === 'paid' ? TIPS.find((t) => t.id === outcome.id) : null;
   // Say it went through, out loud too: the thank-you replaces the line.
@@ -122,15 +124,15 @@ export default function TipScreen({ onBack }) {
 
         <View style={styles.tips}>
           {TIPS.filter((t) => !t.more).map(row)}
-          <Animated.View
-            style={[styles.moreClip, { height: open.interpolate({ inputRange: [0, 1], outputRange: [0, moreHeight] }), opacity: open }]}
+          <Reanimated.View
+            style={[styles.moreClip, moreStyle]}
             pointerEvents={more ? 'auto' : 'none'}
             accessibilityElementsHidden={!more}
             importantForAccessibility={more ? 'auto' : 'no-hide-descendants'}>
-            <View style={styles.moreInner} onLayout={(e) => setMoreHeight(e.nativeEvent.layout.height)}>
+            <View style={styles.moreInner} onLayout={(e) => (moreHeight.value = e.nativeEvent.layout.height)}>
               {TIPS.filter((t) => t.more).map(row)}
             </View>
-          </Animated.View>
+          </Reanimated.View>
           <TextLink centered label={more ? 'Show less' : 'Support more'} glyph={more ? 'chevronUp' : 'chevronDown'} onPress={() => setMore((m) => !m)} />
         </View>
 

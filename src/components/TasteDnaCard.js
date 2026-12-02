@@ -1,12 +1,13 @@
-import { useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import { formatDay } from '../constants/dates';
 import { stepWordOf, TASTE_AXES } from '../constants/tasteAxes';
-import { color, motion, shape, size, space, spacing, state as pressState } from '../theme/tokens';
+import { color, shape, size, space, spacing, state as pressState } from '../theme/tokens';
 import AxisReadout from './base/AxisReadout';
 import Badge from './base/Badge';
 import Chevron from './base/Chevron';
 import Text from './base/Text';
+import usePressScale from './base/usePressScale';
 
 /**
  * Taste DNA card (1b / 4a / 4b: Home, the same card on all three; the card
@@ -39,7 +40,6 @@ import Text from './base/Text';
  * on it, never a value of 50. The card's height never depends on what has
  * been noted (design-system.md §9 Taste axis readout).
  */
-const pressEasing = Easing.bezier(...motion.press.controlPoints);
 
 /**
  * The profile's state as a stamp that explains itself (15a, Design Round 8):
@@ -53,23 +53,21 @@ const pressEasing = Easing.bezier(...motion.press.controlPoints);
  * that one stays a plain Badge, so there is no button in a button.
  */
 export function DnaStamp({ state, onPress }) {
-  const scale = useRef(new Animated.Value(1)).current;
+  const press = usePressScale();
   if (state === 'none') return null;
   const label = state === 'locked' ? 'Locked in' : 'Early signs';
-  const scaleTo = (toValue) =>
-    Animated.timing(scale, { toValue, duration: motion.press.duration, easing: pressEasing, useNativeDriver: true }).start();
   return (
     <Pressable
       onPress={onPress}
-      onPressIn={() => scaleTo(pressState.pressed.scale)}
-      onPressOut={() => scaleTo(1)}
+      onPressIn={press.in}
+      onPressOut={press.out}
       style={styles.stampHit}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint="Explains your taste DNA">
-      <Animated.View style={{ transform: [{ scale }] }}>
+      <Reanimated.View style={press.style}>
         <Badge label={label} tone={state === 'locked' ? 'selected' : 'accent'} placement="standalone" icon="info" />
-      </Animated.View>
+      </Reanimated.View>
     </Pressable>
   );
 }

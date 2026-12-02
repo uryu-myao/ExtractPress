@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Keyboard, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Keyboard, StyleSheet, TextInput, View } from 'react-native';
+import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useBagFacts } from '../components/BagFacts';
 import BagLift from '../components/BagLift';
 import DateSheet from '../components/DateSheet';
@@ -109,6 +110,8 @@ import ScreenFrame from './ScreenFrame';
  * the ~1.5 s lift). As Profile's "Dev: run first setup again": __DEV__, or a
  * Release built with EXPO_PUBLIC_SETUP_DEV=1; never for the store.
  */
+// RN Animated.timing's default curve, kept for the camera button's fade.
+const ANIMATED_DEFAULT_EASING = Easing.inOut(Easing.ease);
 const DEV_TIMING = __DEV__ || process.env.EXPO_PUBLIC_SETUP_DEV === '1';
 
 /**
@@ -163,7 +166,8 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
   // the candidates are in by the time it settles (text reading runs beside
   // it), so the keyboard never comes up before its bar does.
   const locked = photo != null && !settled;
-  const cameraIn = useRef(new Animated.Value(0)).current;
+  const cameraIn = useSharedValue(0);
+  const cameraInStyle = useAnimatedStyle(() => ({ opacity: cameraIn.value }));
 
   // A new photo, from the footprint or the sheet: the old one goes, the lift starts.
   const takePhoto = (next) => {
@@ -416,7 +420,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
             onSettled={() => {
               setSettled(true);
               setSettledAt(Date.now());
-              Animated.timing(cameraIn, { toValue: 1, duration: component.bagLift.time.ui, useNativeDriver: true }).start();
+              cameraIn.value = withTiming(1, { duration: component.bagLift.time.ui, easing: ANIMATED_DEFAULT_EASING });
             }}
           />
           {setup ? (
@@ -454,7 +458,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
         }
         trailing={
           photo && settled ? (
-            <Animated.View style={{ opacity: cameraIn }}>
+            <Reanimated.View style={cameraInStyle}>
               <IconButton
                 icon="photo"
                 iconToken={icon.action}
@@ -464,7 +468,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
                   setPhotoSheet(true);
                 }}
               />
-            </Animated.View>
+            </Reanimated.View>
           ) : null
         }
         footer={footer}>

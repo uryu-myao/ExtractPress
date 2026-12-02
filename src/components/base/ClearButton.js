@@ -1,7 +1,8 @@
-import { useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet } from 'react-native';
-import { color, icon, motion, size, state } from '../../theme/tokens';
+import { Pressable, StyleSheet } from 'react-native';
+import Reanimated from 'react-native-reanimated';
+import { color, icon, size } from '../../theme/tokens';
 import Glyph from './Glyph';
+import usePressScale from './usePressScale';
 
 /**
  * Clear (2026-10-17, ours; no mock): the × at the right end of a one-line
@@ -25,30 +26,27 @@ import Glyph from './Glyph';
  *
  * Props: onPress, accessibilityLabel (default "Clear"), variant, hitSlop
  */
-const pressEasing = Easing.bezier(...motion.press.controlPoints);
 const INSET = (size.tapTarget - icon.sm.size) / 2;
 
 export default function ClearButton({ onPress, accessibilityLabel = 'Clear', variant = 'plain', hitSlop }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const scaleTo = (toValue) =>
-    Animated.timing(scale, { toValue, duration: motion.press.duration, easing: pressEasing, useNativeDriver: true }).start();
+  const press = usePressScale();
   return (
     <Pressable
       onPress={onPress}
-      onPressIn={() => scaleTo(state.pressed.scale)}
-      onPressOut={() => scaleTo(1)}
+      onPressIn={press.in}
+      onPressOut={press.out}
       style={variant === 'square' ? null : styles.hit}
       hitSlop={hitSlop}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}>
       {variant === 'square' ? (
-        <Animated.View style={[styles.square, { transform: [{ scale }] }]}>
+        <Reanimated.View style={[styles.square, press.style]}>
           <Glyph name="close" token={icon.clear} color={color.text.secondary} />
-        </Animated.View>
+        </Reanimated.View>
       ) : (
-        <Animated.View style={{ transform: [{ scale }] }}>
+        <Reanimated.View style={press.style}>
           <Glyph name="close" token={icon.sm} color={color.icon.muted} />
-        </Animated.View>
+        </Reanimated.View>
       )}
     </Pressable>
   );

@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, Text as RNText, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Animated, Image, Pressable, Text as RNText, StyleSheet, View } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import { bestBeforeStatus } from '../constants/bagDates';
 import { FRESHNESS_WORDS, freshnessOf } from '../data/freshness';
 import { cutoutEdges, cutoutUri, photoUri } from '../data/photos';
-import { color, component, motion, state, textStyle } from '../theme/tokens';
+import { color, component, textStyle } from '../theme/tokens';
 import DotGround from './base/DotGround';
 import Text from './base/Text';
+import usePressScale from './base/usePressScale';
 
 const tile = component.bagTile;
 
@@ -77,14 +79,12 @@ export default function BagTile({ bag, width, height, onPress, action }) {
  * doesn't (Uryu, 2026-11-29).
  */
 export function ShelfTile({ width, height, onPress, action, accessibilityLabel, name, meta, status, statusColor = 'muted', children }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const scaleTo = (toValue) =>
-    Animated.timing(scale, { toValue, duration: motion.press.duration, easing: pressEasing, useNativeDriver: true }).start();
+  const press = usePressScale();
   return (
     <View style={{ width }}>
-      <Pressable onPress={onPress} onPressIn={() => scaleTo(state.pressed.scale)} onPressOut={() => scaleTo(1)} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
+      <Pressable onPress={onPress} onPressIn={press.in} onPressOut={press.out} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
         {/* Only the object scales on a press, not its caption (Uryu, 2026-11-29). */}
-        <Animated.View style={{ width, height, overflow: 'hidden', transform: [{ scale }] }}>{children}</Animated.View>
+        <Reanimated.View style={[{ width, height, overflow: 'hidden' }, press.style]}>{children}</Reanimated.View>
         <View style={styles.caption}>
           <Text variant="tileName" truncate="shelf">
             {name}
@@ -102,7 +102,6 @@ export function ShelfTile({ width, height, onPress, action, accessibilityLabel, 
   );
 }
 
-const pressEasing = Easing.bezier(...motion.press.controlPoints);
 
 /** The footprint and the top line, for a tile of this size (the rule above). */
 export function footprintOf(width, height) {

@@ -1,7 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
-import { color, motion, shape, size, space, spacing, state } from '../theme/tokens';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Reanimated, {
+  Easing,
+  Extrapolation,
+  interpolate,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useDerivedValue,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { color, motion, shape, size, space, spacing } from '../theme/tokens';
 import Text from './base/Text';
+import usePressScale from './base/usePressScale';
 
 /**
  * The My beans / My gear tabs (Round 14; beans first since 2026-11-17): the
@@ -30,7 +43,8 @@ import Text from './base/Text';
  *
  * Props
  *   active    'beans' | 'gear'
- *   progress  Animated 0 (beans) … 1 (gear), from useShelfPager
+ *   progress  a Reanimated shared value, 0 (beans) … 1 (gear), from
+ *             useShelfPager (or a withTiming of its own, as Home's)
  *   counts    { gear, beans }
  *   onSelect  (side) => void
  *   trailing  optional node at the row's right end, its text on the
@@ -74,8 +88,6 @@ export default function ShelfTabs({ active, progress, counts, onSelect, trailing
   );
 }
 
-const pressEasing = Easing.bezier(...motion.press.controlPoints);
-
 /**
  * Each tab's place in its row ({ x, width }, from onLayout), for
  * TabIndicator. Returns [layouts, onTabLayout(i)]; layouts is null until
@@ -95,47 +107,54 @@ export function useTabLayouts(count) {
   return [layouts.every(Boolean) && layouts.length === count ? layouts : null, onTabLayout];
 }
 
-/** The indicator's own width: scaled to each tab's (native driver: no width animation). */
+/** The indicator's own width: scaled to each tab's (a transform, not a width: no layout per frame). */
 const BAR = 100;
 
 /**
  * The open tab's underline as one bar that slides between the tabs (Uryu,
  * 2026-11-27: every tab row, instead of one underline fading into the
  * next): a box-wide (2) ink line at the row's foot, moved and stretched to
- * the tab at `position` (Animated, in tab indexes: 0 … n − 1; between two,
- * between their places). Drawn in the tabs' row, after them, absolute.
+ * the tab at `position` (a Reanimated shared value, in tab indexes:
+ * 0 … n − 1; between two, between their places; 120Hz on ProMotion, where
+ * RN Animated's timing ran at 60, 2026-12-02). Drawn in the tabs' row, after them, absolute.
  * Nothing until every tab is laid out.
  */
 export function TabIndicator({ layouts, position }) {
+  const xs = layouts ? layouts.map((l) => l.x) : null;
+  const scales = layouts ? layouts.map((l) => l.width / BAR) : null;
+  const slide = useAnimatedStyle(() => {
+    if (!xs) return {};
+    if (xs.length === 1) return { transform: [{ translateX: xs[0] }, { scaleX: scales[0] }] };
+    const input = xs.map((_, i) => i);
+    return {
+      transform: [
+        { translateX: interpolate(position.value, input, xs, Extrapolation.CLAMP) },
+        { scaleX: interpolate(position.value, input, scales, Extrapolation.CLAMP) },
+      ],
+    };
+  });
   if (!layouts) return null;
-  const inputRange = layouts.map((_, i) => i);
-  const single = layouts.length === 1;
-  const translateX = single ? layouts[0].x : position.interpolate({ inputRange, outputRange: layouts.map((l) => l.x), extrapolate: 'clamp' });
-  const scaleX = single ? layouts[0].width / BAR : position.interpolate({ inputRange, outputRange: layouts.map((l) => l.width / BAR), extrapolate: 'clamp' });
-  return <Animated.View pointerEvents="none" style={[styles.indicator, { transform: [{ translateX }, { scaleX }] }]} />;
+  return <Reanimated.View pointerEvents="none" style={[styles.indicator, slide]} />;
 }
 
 /**
  * One tab, also search's (Design Round 15, 18d: "Home's tab component").
- * Its underline is the row's TabIndicator; `underline` (an opacity) is only
- * for a row that has none. count is optional (search's ALL has none).
+ * Its underline is the row's TabIndicator. count is optional (search's ALL
+ * has none).
  */
-export function Tab({ label, count, on, underline, onPress, onLayout }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const scaleTo = (toValue) =>
-    Animated.timing(scale, { toValue, duration: motion.press.duration, easing: pressEasing, useNativeDriver: true }).start();
+export function Tab({ label, count, on, onPress, onLayout }) {
+  const press = usePressScale();
   return (
     <Pressable
       onPress={onPress}
-      onPressIn={() => scaleTo(state.pressed.scale)}
-      onPressOut={() => scaleTo(1)}
+      onPressIn={press.in}
+      onPressOut={press.out}
       accessibilityRole="tab"
       accessibilityLabel={count == null ? label : `${label}, ${count}`}
       accessibilityState={{ selected: on }}
       onLayout={onLayout}
       style={styles.tab}>
-      {underline == null ? null : <Animated.View style={[styles.underline, { opacity: underline }]} />}
-      <Animated.View style={[styles.text, { transform: [{ scale }] }]}>
+      <Reanimated.View style={[styles.text, press.style]}>
         <Text variant="labelCaps" color={on ? 'primary' : 'muted'}>
           {label}
         </Text>
@@ -144,13 +163,13 @@ export function Tab({ label, count, on, underline, onPress, onLayout }) {
             {count}
           </Text>
         )}
-      </Animated.View>
+      </Reanimated.View>
     </Pressable>
   );
 }
 
 /**
- * The two sides as pages in a horizontal Animated.ScrollView (Home's shelf,
+ * The two sides as pages in a horizontal Reanimated.ScrollView (Home's shelf,
  * Beans & gear), in SIDES' order. `span` is how far the pages scroll from
  * the first to the second. Returns the open side, the scroll's progress (0
  * beans … 1 gear) for
@@ -163,38 +182,39 @@ export function Tab({ label, count, on, underline, onPress, onLayout }) {
  */
 export function useShelfPager(span, openOn = FIRST) {
   const [side, setSide] = useState(openOn);
-  const ref = useRef(null);
-  const current = useRef(openOn);
-  const tapped = useRef(false);
-  const scrollX = useRef(new Animated.Value(openOn === SECOND ? span : 0)).current;
-  const show = (next) => {
-    if (current.current === next) return;
-    current.current = next;
-    setSide(next);
-  };
-  const onScroll = useMemo(
-    () =>
-      Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
-        useNativeDriver: true,
-        listener: (e) => {
-          if (!tapped.current) show(e.nativeEvent.contentOffset.x > span / 2 ? SECOND : FIRST);
-        },
-      }),
-    [scrollX, span]
-  );
-  const release = () => {
-    tapped.current = false;
-  };
+  const ref = useAnimatedRef();
+  // The open side as the scroll handler last saw it, so it tells JS only on a change.
+  const seen = useSharedValue(openOn);
+  const tapped = useSharedValue(false);
+  const scrollX = useSharedValue(openOn === SECOND ? span : 0);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      scrollX.value = e.contentOffset.x;
+      if (tapped.value) return;
+      const next = e.contentOffset.x > span / 2 ? SECOND : FIRST;
+      if (next === seen.value) return;
+      seen.value = next;
+      scheduleOnRN(setSide, next);
+    },
+    onBeginDrag: () => {
+      tapped.value = false;
+    },
+    onMomentumEnd: () => {
+      tapped.value = false;
+    },
+  });
   const select = (next) => {
-    tapped.current = true;
-    show(next);
+    tapped.value = true;
+    seen.value = next;
+    setSide(next);
     ref.current?.scrollTo({ x: next === SECOND ? span : 0, animated: true });
   };
-  const progress = scrollX.interpolate({ inputRange: [0, span], outputRange: [0, 1], extrapolate: 'clamp' });
-  return { side, progress, select, scrollProps: { ref, onScroll, scrollEventThrottle: 16, onScrollBeginDrag: release, onMomentumScrollEnd: release } };
+  const progress = useDerivedValue(() => (span > 0 ? Math.min(1, Math.max(0, scrollX.value / span)) : 0));
+  return { side, progress, select, scrollProps: { ref, onScroll, scrollEventThrottle: 16 } };
 }
 
 const fadeEasing = Easing.bezier(...motion.expand.controlPoints);
+const fadeTo = (toValue, done) => withTiming(toValue, { duration: FADE, easing: fadeEasing }, done);
 const FADE = motion.expand.duration / 2;
 
 /**
@@ -205,11 +225,16 @@ const FADE = motion.expand.duration / 2;
  */
 export function SlotCount({ value, label }) {
   const [shown, setShown] = useState({ value, label });
-  const opacity = useRef(new Animated.Value(1)).current;
+  const opacity = useSharedValue(1);
+  const fade = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  const swap = (next) => {
+    setShown(next);
+    opacity.value = fadeTo(1);
+  };
   useEffect(() => {
     if (shown.value === value && shown.label === label) {
       // Back to what is shown before the fade finished: bring it back up.
-      Animated.timing(opacity, { toValue: 1, duration: FADE, easing: fadeEasing, useNativeDriver: true }).start();
+      opacity.value = fadeTo(1);
       return;
     }
     if (shown.label === label) {
@@ -217,21 +242,21 @@ export function SlotCount({ value, label }) {
       setShown({ value, label });
       return;
     }
-    Animated.timing(opacity, { toValue: 0, duration: FADE, easing: fadeEasing, useNativeDriver: true }).start(({ finished }) => {
-      if (!finished) return;
-      setShown({ value, label });
-      Animated.timing(opacity, { toValue: 1, duration: FADE, easing: fadeEasing, useNativeDriver: true }).start();
+    const next = { value, label };
+    opacity.value = fadeTo(0, (finished) => {
+      'worklet';
+      if (finished) scheduleOnRN(swap, next);
     });
   }, [value, label]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <Animated.View style={[styles.slot, { opacity }]} accessible accessibilityLabel={`${value} ${label}`}>
+    <Reanimated.View style={[styles.slot, fade]} accessible accessibilityLabel={`${value} ${label}`}>
       <Text variant="labelCaps" color="accent">
         {shown.value}
       </Text>
       <Text variant="meterLabel" color="muted">
         {shown.label}
       </Text>
-    </Animated.View>
+    </Reanimated.View>
   );
 }
 
@@ -254,14 +279,6 @@ const styles = StyleSheet.create({
     minHeight: size.tapTarget,
     justifyContent: 'flex-end',
     paddingBottom: LABEL_FOOT,
-  },
-  underline: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: shape.borderWidth.box,
-    backgroundColor: color.border.strong,
   },
   indicator: {
     position: 'absolute',

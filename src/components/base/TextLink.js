@@ -1,8 +1,9 @@
-import { useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import { color, icon, motion, size, space, state } from '../../theme/tokens';
 import Glyph from './Glyph';
 import Text from './Text';
+import usePressScale from './usePressScale';
 
 /**
  * A text action in sentence case (32e / 32f: a sheet's Clear, "Use “Atlantis”
@@ -17,25 +18,23 @@ import Text from './Text';
  *             Support more ⌄ / Show less ⌃)
  *   centered  sits in the middle of its column instead of at the start
  */
-const pressEasing = Easing.bezier(...motion.press.controlPoints);
 
 export default function TextLink({ label, onPress, accessibilityLabel, glyph, centered = false }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const to = (toValue) => Animated.timing(scale, { toValue, duration: motion.press.duration, easing: pressEasing, useNativeDriver: true }).start();
+  const press = usePressScale();
   return (
     <Pressable
       onPress={onPress}
-      onPressIn={() => to(state.pressed.scale)}
-      onPressOut={() => to(1)}
+      onPressIn={press.in}
+      onPressOut={press.out}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       style={[styles.hit, centered && styles.centered]}>
-      <Animated.View style={[styles.line, { transform: [{ scale }] }]}>
+      <Reanimated.View style={[styles.line, press.style]}>
         <Text variant="textLink" color="primary" style={styles.underline}>
           {label}
         </Text>
         {glyph ? <Glyph name={glyph} token={icon.sm} color={color.text.primary} /> : null}
-      </Animated.View>
+      </Reanimated.View>
     </Pressable>
   );
 }

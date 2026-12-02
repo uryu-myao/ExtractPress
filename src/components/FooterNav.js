@@ -1,12 +1,12 @@
 import * as Haptics from 'expo-haptics';
-import { useRef } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TABS } from '../constants/navigation';
-import { color, component, layout, motion, shadow, shape, size, space, spacing, state } from '../theme/tokens';
+import { color, component, layout, shadow, shape, size, space, spacing, state } from '../theme/tokens';
 import HardShadow from './base/HardShadow';
 import Text from './base/Text';
+import usePressScale from './base/usePressScale';
 import { shownOf } from './tabFade';
 import { AddCoffeeIcon, HomeIcon, ProfileIcon, RecordsIcon } from './icons/TabBarIcons';
 
@@ -73,14 +73,11 @@ export function useFooterHeight() {
   return space[12] + size.tabBar.height + bottomGap(insets);
 }
 
-export default function FooterNav({ activeTab, fade, progress, hidden, onTabPress, onAddPress }) {
+export default function FooterNav({ activeTab, fade, progress, onTabPress, onAddPress }) {
   const insets = useSafeAreaInsets();
-  // hidden: 0 → in place, 1 → its whole height below the screen edge.
-  const bandHeight = useFooterHeight();
-  const slide = hidden ? { transform: [{ translateY: hidden.interpolate({ inputRange: [0, 1], outputRange: [0, bandHeight] }) }] } : null;
 
   return (
-    <Animated.View style={[styles.wrapper, { paddingBottom: bottomGap(insets) }, slide]} pointerEvents="box-none">
+    <View style={[styles.wrapper, { paddingBottom: bottomGap(insets) }]} pointerEvents="box-none">
       <HardShadow shadow={shadow.floating} style={styles.body}>
         <View style={styles.bodyFace}>
           {TABS.map(({ key, label }) => {
@@ -99,11 +96,9 @@ export default function FooterNav({ activeTab, fade, progress, hidden, onTabPres
         </View>
       </HardShadow>
       <AddButton onPress={onAddPress} />
-    </Animated.View>
+    </View>
   );
 }
-
-const pressEasing = Easing.bezier(...motion.press.controlPoints);
 
 const lightImpact = () => {
   if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -145,22 +140,20 @@ function PagerTab({ Icon, label, page, fade, progress }) {
 
 /** A tab slot: the whole slot is the touch area; only the glyph and name scale. */
 function Tab({ label, selected, onPress, children }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const scaleTo = (toValue) =>
-    Animated.timing(scale, { toValue, duration: motion.press.duration, easing: pressEasing, useNativeDriver: true }).start();
+  const press = usePressScale();
   return (
     <Pressable
       onPress={() => {
         lightImpact();
         onPress();
       }}
-      onPressIn={() => scaleTo(state.pressed.scale)}
-      onPressOut={() => scaleTo(1)}
+      onPressIn={press.in}
+      onPressOut={press.out}
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       style={styles.slotTouch}>
-      <Animated.View style={[styles.slotBox, { transform: [{ scale }] }]}>{children}</Animated.View>
+      <Reanimated.View style={[styles.slotBox, press.style]}>{children}</Reanimated.View>
     </Pressable>
   );
 }
