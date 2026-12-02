@@ -33,10 +33,13 @@ import RadioList from './RadioList';
  */
 export default function SortSheet({ visible, onClose, sort, group, onApply }) {
   const [pick, setPick] = useState({ sort, group });
-  // Each opening starts from what 2a shows now.
-  useEffect(() => {
+  // Each opening starts from what 2a shows now: set while rendering the
+  // opening, not in an effect, so no second render lands on the slide.
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
     if (visible) setPick({ sort, group });
-  }, [visible, sort, group]);
+  }
 
   return (
     <BottomSheet visible={visible} onClose={onClose} swipeToClose>

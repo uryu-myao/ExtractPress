@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Reanimated, { Easing as ReEasing, interpolate, useAnimatedKeyboard, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Reanimated, { Easing, interpolate, interpolateColor, useAnimatedKeyboard, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { ACTIVE_OFFSET_X, BACK_DISTANCE, BACK_VELOCITY, FAIL_OFFSET_Y } from '../../constants/edgeSwipe';
@@ -18,7 +18,13 @@ import { color, layout, motion, opticalMargin, shape, size, space, spacing } fro
  * size.sheet.handle bar (border.soft) centred at the top with the -6 optical
  * margin. Behind it the page drops to opacity 0.45 under color.scrim: drawn
  * here as ground at 0.55 (page × 0.45 + ground × 0.55 is the same pixel) and
- * the scrim over it. Slides up over motion.expand (Animated, native driver).
+ * the scrim over it, the two composited into one colour (DIM) so the fade is
+ * one layer's colour, not a group's opacity (no offscreen pass per frame).
+ *
+ * Slides up over motion.expand by its own height (2026-12-02; it ran the
+ * window's height before), on Reanimated: its display link asks for 120Hz,
+ * where RN Animated's native driver ran at 60 on a ProMotion iPhone. The
+ * slide starts on the sheet's first layout, so its first frame is on screen.
  *
  * full: the search sheet (decided 2026-10-10). A pinned half-height sheet
  * leaves 0 rows above the keyboard on an SE, so it runs from just under the
@@ -55,8 +61,25 @@ import { color, layout, motion, opticalMargin, shape, size, space, spacing } fro
  *   children
  */
 const expandEasing = Easing.bezier(...motion.expand.controlPoints);
-const settleEasing = ReEasing.bezier(...motion.expand.controlPoints); // a worklet, for the swipe's settle
 const PAGE_DIM = 1 - 0.45; // §9: the page behind drops to opacity 0.45
+
+// '#RRGGBB' or 'rgba(r, g, b, a)' → [r, g, b, a]
+function channels(c) {
+  if (c.startsWith('#')) return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).concat(1);
+  const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number);
+  return [r, g, b, a];
+}
+// color.scrim over ground at PAGE_DIM, as one colour ("over" compositing).
+const DIM = (() => {
+  const [br, bg, bb] = channels(color.surface.ground);
+  const [tr, tg, tb, ta] = channels(color.scrim);
+  const under = PAGE_DIM * (1 - ta);
+  const a = ta + under;
+  const mix = (t, b) => Math.round((t * ta + b * under) / a);
+  return { rgb: `${mix(tr, br)}, ${mix(tg, bg)}, ${mix(tb, bb)}`, a };
+})();
+const DIM_FROM = `rgba(${DIM.rgb}, 0)`;
+const DIM_TO = `rgba(${DIM.rgb}, ${DIM.a})`;
 
 export default function BottomSheet({ visible, onClose, full = false, keyboard: withKeyboard = false, maxHeight, swipeToClose = false, children }) {
   const { height } = useWindowDimensions();
@@ -69,25 +92,38 @@ export default function BottomSheet({ visible, onClose, full = false, keyboard: 
     swipeHold.hold();
     return swipeHold.release;
   }, [mounted, swipeHold]);
-  const progress = useRef(new Animated.Value(0)).current;
-
+  // 0 closed, 1 open: the slide and the dim.
+  const progress = useSharedValue(0);
   // The swipe's offset, on top of the slide. Back to 0 each time it opens.
   const drag = useSharedValue(0);
+  // 0 until the sheet's first layout after mounting.
   const sheetHeight = useSharedValue(0);
+  // An opening that waits for that layout.
+  const openOnLayout = useRef(false);
+
+  const unmount = () => {
+    sheetHeight.value = 0;
+    setMounted(false);
+  };
+  const open = () => {
+    progress.value = withTiming(1, { duration: motion.expand.duration, easing: expandEasing });
+  };
   useEffect(() => {
     if (visible) {
       drag.value = 0;
-      setMounted(true);
+      // Already laid out (reopened while closing): on from where it is.
+      if (sheetHeight.value > 0) open();
+      else {
+        openOnLayout.current = true;
+        setMounted(true);
+      }
+    } else {
+      openOnLayout.current = false;
+      progress.value = withTiming(0, { duration: motion.expand.duration, easing: expandEasing }, (finished) => {
+        if (finished) scheduleOnRN(unmount);
+      });
     }
-    Animated.timing(progress, {
-      toValue: visible ? 1 : 0,
-      duration: motion.expand.duration,
-      easing: expandEasing,
-      useNativeDriver: true,
-    }).start(({ finished }) => {
-      if (finished && !visible) setMounted(false);
-    });
-  }, [visible, progress]);
+  }, [visible]);
 
   const topLine = height - insets.top - space[12];
   const wrapMax = maxHeight == null ? topLine : Math.min(topLine, height * maxHeight);
@@ -117,46 +153,45 @@ export default function BottomSheet({ visible, onClose, full = false, keyboard: 
         // The slide takes it out from where the finger left it.
         scheduleOnRN(onClose);
       } else {
-        drag.value = withTiming(0, { duration: motion.expand.duration, easing: settleEasing });
+        drag.value = withTiming(0, { duration: motion.expand.duration, easing: expandEasing });
       }
     });
 
+  // Its own height (live, as a keyboard sheet grows), or the window's before
+  // the first layout, which keeps it out of sight until then.
+  const slide = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - progress.value) * (sheetHeight.value > 0 ? sheetHeight.value : height) }],
+  }));
+  const dim = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(progress.value, [0, 1], [DIM_FROM, DIM_TO]) }));
+
   if (!mounted) return null;
-  const slide = { transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }) }] };
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Dismiss">
-          <View style={[StyleSheet.absoluteFill, styles.pageDim]} />
-          <View style={[StyleSheet.absoluteFill, styles.scrim]} />
-        </Pressable>
-      </Animated.View>
-      <Animated.View style={[styles.slide, full && { top: insets.top + space[12] }, slide]} pointerEvents="box-none">
+      <Reanimated.View style={[StyleSheet.absoluteFill, dim]} pointerEvents="none" />
+      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Dismiss" />
+      <Reanimated.View style={[styles.slide, full && { top: insets.top + space[12] }, slide]} pointerEvents="box-none">
         <GestureDetector gesture={swipe}>
           <Reanimated.View
             style={[styles.sheet, full ? styles.sheetFull : { maxHeight: wrapMax }, followKeyboard, swipeToClose && dragStyle]}
             onLayout={(e) => {
               sheetHeight.value = e.nativeEvent.layout.height;
+              if (openOnLayout.current) {
+                openOnLayout.current = false;
+                open();
+              }
             }}
             accessibilityViewIsModal>
             <View style={styles.handle} />
             {children}
           </Reanimated.View>
         </GestureDetector>
-      </Animated.View>
+      </Reanimated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  pageDim: {
-    backgroundColor: color.surface.ground,
-    opacity: PAGE_DIM,
-  },
-  scrim: {
-    backgroundColor: color.scrim,
-  },
   slide: {
     position: 'absolute',
     left: 0,
