@@ -33,9 +33,6 @@ A field people fill sometimes produces data that is wrong in an unknown directio
 **7. Restraint is the style.**
 One easing, three motion tokens, three border widths, one divider, three haptic kinds, two families, three weights, square corners. "Consult before adding a fourth" recurs throughout §1: a new kind of thing has to earn its place. **Colour carries meaning, never emphasis**; emphasis comes from size, position and space. Every value is traced to evidence or to a dated decision.
 
-**8. Scope is "can Uryu use it every day himself?"**
-V1 is what one daily drinker needs to log his own coffee (`v1-status.md`). "Not now" means not needed at this stage, never not needed. The release build is the stage where the app is handed to other people, decided as one stage.
-
 ---
 
 ## Part 0.5 · Method: how rules are found, decided, recorded and checked

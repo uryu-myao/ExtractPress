@@ -6,7 +6,7 @@ The entry for any agent working in this repository (Claude Code reads this file;
 
 **Extract Press** (internal name **MoreCoffee**) is a local-first iOS app for logging the coffee you drink and learning your own taste from it: a cup's rating, five taste axes, flavours and words; your shelf of bags and gear; a Taste DNA computed from your cups. No account, no backend. React Native 0.88 + Expo SDK 58, SQLite on the phone. V1 goes to the App Store by the end of December 2026 (`design/v1-status.md`).
 
-Users see Extract Press; `expo.slug`, `package.json` `name`, code identifiers and older docs say MoreCoffee (`design/rename-plan.md`). Repository `uryu-myao/ExtractPress`. Uryu owns the app and is, so far, its only user (V1 is scoped to his daily use first). Two other parties appear in the docs: **Design**, who answers briefs (`design/design-response-next.md`), and the **planner**, whose dated decisions count like Uryu's.
+Users see Extract Press; `expo.slug`, `package.json` `name`, code identifiers and older docs say MoreCoffee (`design/rename-plan.md`). Repository `uryu-myao/ExtractPress`. Uryu owns the app. Two other parties appear in the docs: **Design**, who answers briefs (`design/design-response-next.md`), and the **planner**, whose dated decisions count like Uryu's.
 
 ## Map: where to look
 

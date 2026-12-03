@@ -1,8 +1,10 @@
 # V1 status (scope decided 2026-10-11)
 
-> **This scope is what Uryu needs to log his own coffee every day. It is not a version to hand to other people.** Before any store release, Barista, Welcome, settings, Profile and the legal pages need deciding separately. **A screen marked "not now" is not "not needed"; it is "not needed at this stage".**
+> **Retired 2026-12-03 (Uryu): the early scope rule below no longer decides anything.** V1 is the store release (end of December 2026, below). Kept struck as the record of how the early order was chosen.
+>
+> ~~**This scope is what Uryu needs to log his own coffee every day. It is not a version to hand to other people.** Before any store release, Barista, Welcome, settings, Profile and the legal pages need deciding separately. **A screen marked "not now" is not "not needed"; it is "not needed at this stage".**~~
 
-Scope test (2026-10-11): can Uryu use it every day himself? His cups are mostly I made it, sometimes Packaged; no café visits lately.
+~~Scope test (2026-10-11): can Uryu use it every day himself? His cups are mostly I made it, sometimes Packaged; no café visits lately.~~
 
 **In scope, in order**: 1. 3c / 3a on the compact header · 2. 5c · 3. Home's My beans / My gear + 3d (Finish bag) · 4. Packaged's minimal input (product name only; needs Design) · 5. the rest of Home (cups total, this week, recently sipped).
 
