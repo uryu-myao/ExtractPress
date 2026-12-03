@@ -1,5 +1,994 @@
 # Design response — design-missing.md
 
+## First setup's bag step (36d) on the bag page (2026-11-28; round number to be assigned)
+
+The boards are Turn 39: **40a** (before the photo), **40b** (photo in) and **40c** (36c and 36d side by side). They supersede 36d.
+
+### 1 · The question
+
+- It becomes the screen's title, under ‹, in the same place as on 36c:
+  - "SETUP · 2 OF 2" as an eyebrow in brown;
+  - then "What's in your bag right now?" in **serif 34 / 36, on one line**. It measures 343 in Instrument Serif, inside the 358 between the gutters, and 34 is the same size as 36c's question.
+- **The visual is 446 tall in setup** (38a's is 384), with 16 between the question and the footprint. The footprint keeps 38a's size (152 × 213) and baseline (31), so the photo isn't demoted.
+- The "Add a bag" eyebrow isn't shown in setup.
+- **Dropped from 36d**: "Your first cup gets logged against it. Only the name is needed." The Optional tags now carry the second half, and the line under the footprint says what the photo is for.
+
+### 2 · Skip setup: agreed, dropped on this step
+
+- The bag step is still the last step, so "I'll add a bag later" and "Skip setup" do the same thing here.
+- **Footer**: Open this bag (primary), with "I'll add a bag later" centred under it. This is 36d's pair. Add without opening isn't offered, for 36d's reason: only an opened bag fills 5a's Bag.
+- **Top right**: empty before the photo; the camera button (37m) once a photo is in.
+- 36e's rule still holds on 36c.
+
+### 3 · The two ways in are equal
+
+- **Take a photo** and **Choose from Photos** are the same button: 40 tall, as wide as the footprint's inside (130), ink frame, 4 / 4 shadow, 12 / 700, 14 apart.
+- **No glyphs**: a camera glyph on one of them would make it read as the main way in.
+- **Placed by the shadow's edge, not the buttons' box** (Uryu, 2026-11-28). The two buttons plus their 4 / 4 shadow make a block 98 tall and 130 wide.
+  - Vertically, inside the dashed box (210 inside its border): 56 from the top, and 56 from the bottom to the shadow's edge.
+  - Across: padding 9 on the left and 13 on the right, which leaves 9 on each side once the shadow is counted.
+  - Centring the buttons alone left the block 4 low and 4 to the right.
+- Nothing on the screen triggers a permission prompt until Take a photo is tapped.
+- The label line stays under the footprint: "Reads the label, so you can tap instead of type."
+- **38a now matches** (Uryu, 2026-11-28): the same two equal buttons in the footprint, so setup and everyday Add a bag are one design.
+
+### 4 · Photo in (40b)
+
+- 38b's lift runs unchanged. The bag stands in the footprint's place, the label line goes, the camera button appears, and the question stays as the title.
+- Name and roaster come from the label candidates (39a). Open this bag turns blue; it opens the bag and goes to Home, as 36d did.
+- **The lift note**: keep the defaults, `hold: 2000` and `fade: 200`. 2 s is enough to read eight words once, and short enough not to sit over the bag while the keyboard comes up.
+
+### 5 · Do 36c and 36d read as one sequence? Yes (40c)
+
+- **What they share stays fixed**:
+  - ‹ at top 60;
+  - "SETUP · N OF 2" under it, in the same place and colour;
+  - the serif-34 question under that, one line on each step;
+  - a surface footer with a 2 px ink top line and the blue primary.
+
+  These are the cues a person tracks from step to step.
+- **What changes is the ground, on purpose.** Gear is a list you pick from, on paper; the bag is one object you photograph, on the dots where it will stand. The switch says the task changed.
+- **Note**: the canvas renders without Instrument Serif, so its small mock of 36c wraps the question. On device it's one line (299 wide).
+
+### For Code
+
+- 36d is the Add a bag page (38a–38c) with a `setup` flag. The flag sets:
+  - the visual's height to 446;
+  - the header to step eyebrow + question;
+  - the two ways in to equal buttons;
+  - the footer to Open this bag + "I'll add a bag later".
+- No Skip setup on this step.
+
+## Add a bag: label candidates (2026-11-26; round number to be assigned)
+
+**Decided (Uryu, 2026-11-27): build as drawn, including the used chip's check.**
+
+The boards are Turn 38: **39a** (Bean name in focus), **39b** (Roaster in focus), **39c** (the three real sets, and the chip's states) and **39d** (the spec). 38a carries the new line under its footprint. The camera (37j), the entry button, 37k (on hold) and 38a's structure are unchanged.
+
+### 1 · The candidate bar
+
+- **It's a keyboard accessory view**, so it takes no room on the page. It shows while Bean name or Roaster has focus, and both fields get the **same set in the same order**.
+- **Left edge: the bag itself.**
+  - A 36-tall copy of the cutout sits in a 46-wide slot, with a 1.5 `rule-soft` divider after it. It doesn't scroll.
+  - It says "these lines come from this photo" without words, so the chips don't read as autocomplete or history (there's no history mechanism behind these fields).
+- **The first two lead and the rest step back**:
+  - Chips 1–2: 2 px ink frame, 15 / 600 ink, max width 156.
+  - Chips 3–6: 1.5 `border.muted`, 14 / 500 #5C5049, max width 112.
+  - The brief's data shows that the first two are usually right and the tail is where misreads sit (「マイルドプレ」, 「ライトロ」). Equal styling would ask the reader to weigh all six lines equally.
+- **Nothing says which line is which.** No chip is highlighted, none is blue, and there's no "Name?" prompt. On Ogawa the bean name is second; on Kaldi it's first.
+- **Tap** → the whole string replaces the focused field's text; it isn't appended.
+- **Used**: the chip stays where it is and gets a 12 check, #6B5D55 text and a quiet frame. The bar doesn't reflow under the thumb, and the same chip can still go into the other field.
+- **No photo, or nothing legible** → no accessory view at all.
+
+### 2 · Spec (39d)
+
+| | |
+|---|---|
+| Bar | 52 tall, full width, `surface.raised`, 1.5 `border.muted` on top |
+| Source mark | 46 wide; the cutout 36 tall; 1.5 `rule-soft` divider |
+| Chip | 36 tall, square corners, padding 0 / 12, gap 8, 12 from the divider, one line |
+| Type | Archivo for Latin, Hiragino Sans W6 for CJK. Lead chips 15 / 600 ink; the rest 14 / 500 #5C5049 |
+| Max width | 156 (chips 1–2), 112 (chips 3–6). A chip hugs its text up to the max |
+| Truncation | One line, cut at the end with "…" past the max width. The chip shows the start of the string; a tap puts in the whole string |
+| Order | As read, largest print first, up to six |
+| Pressed | Ink fill, paper text, for the duration of the touch |
+| Used | 1.5 `border.muted`, #6B5D55 text, a 12 check before the text |
+| Scroll | Horizontal, free (no paging), clipped hard at the edge (no fade) |
+
+With the Ogawa set, the two lead chips fit in the 344 beside the source mark and the third peeks in. With Kaldi's short leads, four chips show.
+
+### 3 · 38a's new line
+
+- "Reads the label, so you can tap instead of type."
+- 12 / 500 #5C5049, centred, 9 under the dashed footprint, in the 31 between the footprint and the visual's bottom edge.
+- It's there at the moment of choosing, and it goes with the ghost once a photo is in.
+
+### For Code
+
+- Build the bar as an `inputAccessoryView` shared by both fields. Its content is the photo's candidate list, at most six lines, kept in the order Vision returned them (largest first).
+- There's no empty state: with no candidates, don't attach the bar.
+- Lead and quiet chip styles depend on position (1–2 vs 3–6), not on any guess about what the line is.
+
+## Add a bag, built on the bag page (2026-11-25, Uryu's request)
+
+**Decided (Uryu, 2026-11-25): build this.** There's no separate confirm step: the lift animation is the confirmation, and the camera button changes the photo.
+
+The boards are Turn 37: **38a** (before the photo), **38b** (the lift, animated, with its storyboard) and **38c** (the photo in, and a failed lift).
+
+They replace 3c's layout, Code's "Bag photo" choice sheet on Add a bag, and the "Use this photo / Choose another" confirm sheet.
+
+### 1 · No jump between Add and the bag page
+
+**Add a bag is the bag page (37f) before it's filled.** The top is the same 402 × 384 visual on the dots. Under it are the same serif-40 name and the same "About the coffee" rows. When the bag is saved, the page only stops being empty.
+
+- **Header**: ‹ and the eyebrow "Add a bag", floating at top 60 on the visual, as 37f's buttons do. 3c's "3 / 5 on the shelf" counter goes, because the footer already says how many slots are free.
+- **The name is the title**: serif 40, placeholder "Bean name" in #9B8F87, a blue caret, and a 1.5 `border.muted` line under it so it reads as a field. It's the one required field.
+- **Roaster is its own field** (Uryu's comment, 2026-11-26). The old "Roaster · optional" line was too easy to miss, and it mixed the label with the content.
+  - **Label row**: "ROASTER" as an eyebrow at the left. At the right, an **Optional** tag: 9 / 700 caps, .14em, `text.muted` on #EDE4DF, padding 3 / 6.
+  - **Value line**: 40 tall, Archivo 16, with a 1.5 `border.muted` line under it. The placeholder is "e.g. Kurasu, Blue Bottle" in #9B8F87; a filled value is 16 / 600 ink.
+  - The tag is a label. It never sits where the value goes, and it disappears once there's a value.
+  - The field sits 16 under the name's line.
+- **The details**: Roast level, Origin, Region, Process and Date on the bag, as built. They're rows of 52 in one quiet frame under an "About the coffee" eyebrow.
+  - The section header carries the same **Optional** tag as the roaster, once, at the right of the eyebrow (Uryu, 2026-11-26). Every row in the section is optional, so one tag covers all five. Unlike the roaster's tag, it stays when rows are filled, because it describes the section, not a single value.
+- **The footer is as built**:
+  - Open this bag, off until there's a name;
+  - Add without opening;
+  - "N of 5 slots free. Finish a bag to free one up."
+
+### 2 · The photo first, and the choice on the page (38a)
+
+- The footprint, where the bag will stand (152 × 213 on 37i's baseline), is drawn **dashed** (not started, §8), filled with paper at 72 %.
+- Inside it: **two equal buttons**, **Take a photo** and **Choose from Photos** (Uryu, 2026-11-28, the same as setup's 40a).
+  - Each is 40 tall, with an ink frame, a 4 / 4 shadow, 12 / 700 text and no glyph.
+  - They sit 14 apart and are placed by the shadow's edge: 56 from the top and from the bottom, and 9 at each side (padding 56 / 13 / 0 / 9).
+  - The camera glyph and the text-action version are gone.
+- **No sheet.** That's one tap fewer than today.
+- **Under the footprint** (label candidates, 2026-11-26): "Reads the label, so you can tap instead of type." It goes once a photo is in. The ghost goes as soon as a photo is in; removing the photo brings it back.
+
+### 3 · The lift is the confirmation (38b)
+
+- **There's no confirm sheet.** After the shot or the pick, the app comes straight back to this page and lifts the bag out in the place it will stand. Watching it is the check, and the photo is kept.
+- To change the photo, tap the camera button. It appears top right once the cutout settles. It's the same button and the same sheet as the bag page (37m): Retake photo / Choose from Photos / Remove photo.
+- **The motion, about 1.5 s**:
+
+  | Step | Time | What happens |
+  |---|---|---|
+  | 1 · the shot | 0–200 ms | The photo lands in the visual, 3 : 4 (204 × 272 at 402), fading in and scaling from 0.96 to 1. |
+  | 2 · the pull | 200–900 | A 3 px line in paper (#FFFCFA), with a 1 px ink top edge, runs down the photo, like a print coming off the press. Above it the background is gone and the dots show: the cutout is under the photo, and the photo is clipped from the top. |
+  | 3 · lifted | 900–1100 | A paper halo round the cutout, in and out (drop-shadow 0 / 3 / 6 in #FFFCFA). Light haptic. |
+  | 4 · settled | 1100–1500 | The cutout eases from where it was in the photo to 37i's placement (ease-out). The camera button fades in. "Lifted out · tap the camera to retake" shows for 2 s above the bag (eyebrow, #5C5049). |
+
+- **Waiting for Vision**: if the lift isn't back by 900 ms, the line holds at the bottom edge and breathes (opacity 0.4 ↔ 1, 600 ms) until it is.
+- **Reduce Motion**: a 200 ms crossfade from the photo to the settled cutout. No line, no halo.
+- The canvas plays it as a 5 s loop, with the hold and fade only there for the demo. The CSS keyframes (`ep-photo`, `ep-wipe`, `ep-scan`, `ep-cut`, `ep-halo`, `ep-ui`) are in the canvas's head as a reference.
+
+### 4 · Photo in, and when the lift fails (38c)
+
+- **With a photo and a name, the page looks like 37f**: the bag standing on the dots, the name in serif 40, and the camera button. Open this bag turns blue.
+- **Lift failed**: the motion stops after step 1. The photo settles as a print (state b), and the line above it says so once: "Couldn't lift it out · kept the photo". There's no error colour, because there's nothing the user must fix.
+
+### For Code
+
+- Rebuild Add a bag (3c) on the bag page's components: the visual, the name block, the rows and the footer. Delete the two sheets.
+- Placement after the lift: 37i's rule on the bag page (only the bottom snaps; the subject stays centred).
+- The visual's top-right camera button and its sheet are 37m's.
+- **37k stays on hold.** This flow replaces it: the confirmation is the animation, not a step.
+
+## Round 31 · Beans: a visual shelf and the bag page's top (2026-11-22, v2 2026-11-23 with the test cutouts)
+
+The boards are Turn 36, **37a–37l**, now drawn with Code's 14 test cutouts. Board 37i is the cut hand; 37j–37l answer Code's notes.
+
+These boards supersede:
+
+- 17a / 17b's shelf rows;
+- 17d's bean cards;
+- 19a's top.
+
+### Addendum · the Gear tab (2026-11-24)
+
+The boards are **37b** (Home, gear side), **37n** (the gear grid), **37o** (both tabs, row on row) and **37p** (the icon slot).
+
+**The asymmetry, resolved.** The two tabs read as one system because both are built from the same three objects, in the same tile, on the same ground (37o).
+
+- **One shelf**: the same dots and the same frameless tile box. Every tile obeys the same three lines: the top line, the baseline and the caption (fixed at 66).
+- **Three kinds of object**:
+  - the **cutout**: beans only;
+  - the **print**, a photo in a white mat: beans when the lift fails, and gear always;
+  - the **ink block**: no photo. Beans show the first letter; gear shows its type icon.
+- **Gear doesn't pretend to be lifted.** A gear photo is a print, the same object the beans tab already shows when a lift fails. The switcher therefore never crosses into a new design.
+- **Rejected: the dotted ground inside a frame, with the photo as an inset.** It brings a frame back, and gear would be the only tab with boxes.
+
+**Gear tile**
+
+- **a · Photo**: a print. Centre-cropped to the 5 : 7 footprint, in a white mat (3.5 % of its width), on the baseline. These are the same measures as the beans' state b.
+- **b · No photo**: an ink block.
+  - The footprint is filled in green-900, with the maker as an eyebrow at the top, in paper at 72 %.
+  - The type icon (37p) sits in the block.
+- **Caption**: the same 66.
+  - Line 1: the name.
+  - Line 2: the type (Brewer / Grinder / Kettle / Scale).
+  - Line 3, the status:
+    - "Default · 14 cups" in brown for the default of its kind (17a's DEFAULT badge, as words);
+    - "3 cups · Apr 2" for other gear;
+    - empty for kettles and scales, as before, because a cup doesn't record them. The line still keeps its 14.
+
+**Contexts**
+
+- **Home (37b)**: the same row as beans, 144 × 192 tiles, 12 apart, on the dots. A tap opens the gear page, which is unchanged.
+- **Grid (37n)**:
+  - Tiles are 171 × 228, on the dots, the same as the beans grid.
+  - There are **no buttons**: gear has nothing to do from the list.
+  - The header count reads "5 / 8 on the shelf".
+  - The last cell is a dashed **Add gear** tile, with "N slots left" on its caption line.
+  - There is no Finished row.
+
+**The icon slot (37p)**
+
+- **A different asset class from the 24 icons**:
+  - Draw one **64 × 64** master per type, on an 8 grid.
+  - The live area is **56 × 56** (4 inset).
+  - Stroke **2.5**, round caps and joins, outline only, no fills.
+  - Draw the silhouette plus 1–3 inner lines, with no text and no logos.
+- **In the tile**:
+  - The icon is **62 % of the ink block's width**: 64 on the shelf (1×) and 76 in the grid (1.19×, so the stroke becomes 3).
+  - It's drawn in paper #F4EDEA on ink.
+  - It's centred across, with its centre at **56 % of the block's height**, under the maker's eyebrow.
+- **Four types**: brewer (the dripper icon; AeroPress and French press use it too), grinder, kettle, scale.
+- The four icons on the boards are temporary, drawn to this spec, so the real ones drop in without moving anything.
+
+The gear photos on these boards are drawn stand-ins; there are no gear test photos yet.
+
+### Code's notes on v2 (2026-11-23), answered
+
+New boards: **37j** (bag camera), **37k** (after the shot, a proposal), **37l** (empty shelf and the status line). The tab order in 37a–37c is fixed: **My beans first**.
+
+1. **Page ground**: the paper grain, decided. No change.
+2. **HEIC with alpha, and the file cropped to the bounding box**: agreed.
+   - The 8 % fade is baked in at save, so the stored HEIC is the faded cutout.
+   - Keep the original photo too, because state b and a retake from edit need it.
+3. **Edges beyond the rule**: agreed on both.
+   - A cut on the top or left is faded but doesn't move the cutout.
+   - A cutout touching three or four sides is shown as state b, the print. A close-up that fills the frame is a photo of the bag, not an object on a shelf.
+4. **Bag camera (37j).** Code's structure is kept, with three changes:
+   - **Dim outside the frame** (#171717 at 48 %), and add four white corner marks over a thin 1 px line. On a busy desk a plain white rectangle disappears, and the dim keeps the guidance legible on any feed.
+   - **Copy**: "Fit the bag in the frame" (serif 26, white) / "Leave a little room around it. A plain background works best." The second sentence answers note 5: white on white is the case the lift still loses, and it's the one the user can prevent. "So it can be lifted out cleanly" explains the machine, not what to do.
+   - **Cancel** goes under Take photo, centred, as on 36d and 7b. The bottom panel is surface, with a 2 px ink top line, 150 tall.
+   - The frame is 288 × 384 at 402, centred in the feed (0–724). A small eyebrow under it says "3 : 4 · the shelf tile's shape".
+5. **Low contrast (37k): on hold (Uryu, 2026-11-23). Don't build.** It adds a step every time a bag is added. A bad cutout is fixed by retaking the photo from the bag page's edit, and 37j's copy asks for a plain background to make it rarer. The proposal is kept below as a record.
+   - The brief rules out a "use rectangle" switch, so the user's only fix for a bag with a missing edge is to retake it. They need to see the cutout once before it lands on the shelf.
+   - **37k shows**:
+     - the cutout on the dots at the bag page's size, with the shelf tile beside it;
+     - the question "Is the whole bag there?";
+     - the line "If an edge is missing, retake it against something plainer.";
+     - **Use this photo** (primary) and **Retake** (a text action).
+   - A failed lift (state b) skips this screen.
+   - If you'd rather not add a step, drop 37k: a retake from the bag page's edit still covers it.
+6. **Shelf open points**:
+   - **Tabs**: My beans first. The boards are corrected.
+   - **Best-before status**: "**Best by Feb 12**", and "**Past best by**" once the date has passed. "Best before · Feb 12" measures 146 in the eyebrow style, so it clips at 144; "Best by Feb 12" measures 102. Use the same words in the grid and on the bag page.
+     - The full status set (37l): Day N · drink now / Day N · past peak / Best by ‹date› / Past best by / Sealed.
+   - **Empty beans shelf (37l)**:
+     - The dot section stays, with one dashed **Add a bag** tile at 144 × 192 (dashed = not started, §8).
+     - Beside it: "Your shelf is empty" (serif 24) and "Add the bag you're drinking from. Its photo stands here, and your next cup is logged against it." (13 / 19).
+     - Same height empty or full, so nothing jumps when the first bag arrives.
+     - This replaces "the Add a bag button on paper".
+
+### Where this differs from the brief, and why
+
+- **No tile frames, and no ruled lines.** This is Uryu's comment on 37a (2026-11-23). Only the cutout shows; there are no frames or wells.
+- **The ground is 35d's wide dot grid**: #DCCEC5, 2 pt, every 22, from an 11, 11 origin, on paper.
+  - It fills the section edge to edge: Home's shelf from just under the tabs' divider, the grid's body, and the bag page's visual.
+  - The brief's §3 (ruled-line spec, "divide the tile height") therefore no longer applies. 37e is the dot spec.
+- **Page ground: paper grain (decided, Uryu, 2026-11-23).** The brief's "`mc-bg-main`, flat" doesn't apply. The page keeps 35b's grain (`handoff-ground.md` stands), and the dot grid fills only the sections named above.
+
+### 1 · Home shelf (37a; scrolled on, 37b)
+
+- **The row**: tiles are 144 × 192, 12 apart. At 402, two whole tiles and 76 of the third show; at 375, 49.
+- **The mix**:
+  - held, cut at the bottom (森彦の時間, 1141);
+  - not lifted (Ogawa, 1142's original photo);
+  - no photo (Kenya, K).
+  - Scrolled on (37b): a bag alone (Brazil, 1136) and a bag held at the corner (Kilimanjaro, 1137).
+- **What lines a mixed shelf up is the top line, not the bottom.**
+  - A held cutout includes the hand, so its bag is shorter than its box.
+  - Every subject therefore starts at the same top line: the footprint's top, 32 on a shelf tile.
+  - Only a cutout cut at the bottom may run down to the tile's foot.
+  - Bag tops sit level across the row; the hands below them vary.
+- **Gear and beans are tabs (tap), not swiped pages.** The row itself scrolls sideways, so it can't sit inside a sideways pager.
+
+### 2 · Beans grid (37c)
+
+- Two columns of 171 × 228, 16 apart, rows 20 apart: 171 + 16 + 171 = 358.
+- The grid holds the same five bags as Home.
+- **The actions stay on the list** (Uryu, 2026-11-23). Each tile has one button under its caption, 36 tall and as wide as the tile:
+  - **Finish bag** on an opened bag: secondary (2 px ink frame, surface, ink text), as on 17d.
+  - **Open this bag** on a sealed bag: primary blue with a 4 / 4 hard shadow, because opening starts its clock.
+  - A tile never has both buttons.
+- **Home's shelf has no buttons.** A tap there opens the bag page, which has Finish (19a) and Open.
+- 17d's freshness bar stays off the tile; the status words carry it. 17d's note under the list ("The windows are a rough guide…") is kept.
+- **Finished bags stays at the end of the list**: 3d's row as built — the serif 24 title, "4 archived — still counted in my taste DNA", and a chevron, with a 1.5 `border.soft` line above. It goes to 3f, unchanged.
+- A full shelf ends with "Shelf full"; with a slot free, that cell is a dashed Add a bag.
+
+### 3 · Bag page (37f at rest, 37g scrolled, 37h other states and pull)
+
+- **Visual**: 402 × 384, dots full bleed. The footprint is measured below the bar's line (104): 152 × 213, with its top line at 140.
+- **On this page only the bottom snaps.** The subject stays centred, because at 402 wide a corner snap would leave the left half empty. The fade carries a right-hand cut on its own. 1137 here: 166 × 244.
+- **Nav at rest**: no bar. Back and the photo button float at top 60 in their ink frames.
+- **The top-right button is a camera, not More (37m; Code's open point, 2026-11-23).**
+  - Everything else is already on the page: the details are edited in place, and Finish bag and Delete this bag are 19a's end actions. Only the photo is left, so the button names it.
+  - It's the same 44 ink frame on surface, with a camera glyph at 20. It stays in the scrolled bar.
+  - **Tap → the "Bag photo" sheet** (29a's sheet: scrim, grabber, serif 30 title):
+    - **Retake photo** → the bag camera (37j).
+    - **Choose from Photos** → the same lift.
+    - **Remove photo**, in the destructive colour (label and glyph only), with "The letter block takes its place" under it.
+    - Cancel.
+  - **No photo yet**: two rows, Take a photo and Choose from Photos.
+  - Removing asks for no confirmation: the bag and its cups stay, and a new photo is one tap away.
+- **Threshold**: scroll 280 (384 − 104). Over 280 → 304, these fade in together:
+  - the bar's paper fill;
+  - its 1.5 `border.soft` hairline;
+  - the title, Archivo 16 / 700, centred.
+- **Pull-down: yes.** The visual grows by the pull, and the dots stay anchored to its bottom. The subject scales with the area under the bar: (280 + pull) ÷ 280. The pull stops at 120 and springs back.
+
+### 4 · The ground (37e)
+
+- It replaces the ruled-line spec, as above.
+- The grid only has to line up with the gutter: its dots fall on 11 + 22n.
+
+### 5 · Aspect 3 : 4
+
+- The nine bag cutouts run from 0.59 to 0.74 (width ÷ height); bottles and cans from 0.31 to 0.60.
+- A square tile floats them in dead space.
+- At 2 : 3, the grid fits only one row on a screen.
+- 3 : 4 holds a bag with air on either side, and the grid fits two rows on a screen.
+
+### 6 · The cut hand (37i): options 1 + 2
+
+- **Snap the cut edge to the tile's edge, then fade only the cut, over 8 %.**
+  - The snap puts the wrist where the tile ends, so the hand reaches in from outside.
+  - The fade removes the one thing that still reads as severed: the hard line itself.
+- **Why 8 %, and only on the cut.**
+  - Code's 22 % ramp runs along the whole edge. Where the bag also meets that edge (1137, 1147), the bag fades too.
+  - This fade covers only the run of pixels that touch the cut edge, plus the fade length on either side of it, so the bag's side stays sharp.
+  - 8 % of the cutout's long side is about 15 pt on a shelf tile: enough to lose the line, short enough to keep the fingers.
+  - 37i shows raw, 22 % and 8 % side by side on 1137.
+- **Not option 3 (cover)**: a band or rule at the foot is a frame again, and it can't reach a cut on the right.
+- **Not option 4 (crop in)**: it enlarges each bag by however much hand it has, so sizes stop matching. The crop is also another straight line.
+
+**The rule, for Code**
+
+- **Top line** = the footprint's top: the largest 5 : 7 box inside 72 % W × 76 % H, standing 8 % H above the bottom.
+- **No edge** (1136 alone; 1145; **1146, where the hand ends at the sleeve**): fit into the footprint, centred, on the baseline. No fade.
+- **Right only** (1135, 1144): fit into a box from the top line to the baseline, 86 % W wide, flush right.
+- **Bottom only**: fit into a box from the top line to the tile's foot, flush bottom, centred.
+- **Both** (most held photos): the same box as bottom-only, flush to the bottom-right corner.
+- **Width**: if the fit is wider than 86 % W, scale down and keep the snapped edges.
+- **Bag page**: only the bottom snaps; the subject stays centred.
+- **Fade**: done once, at save. For each touched edge, take each run of opaque pixels along that edge. Fade alpha toward the edge over L = 8 % of the cutout's long side (smoothstep), and spread it L to either side of the run.
+- **Fill at 144 × 192** (height, area):
+
+  | Case | Example | Height | Area |
+  |---|---|---|---|
+  | Bottom | 1141 | 83 % | 68 % |
+  | Right | 1135 | 76 % | 53 % |
+  | No edge | 1136 | 76 % | 45 % |
+  | Held, no edge | 1146 | 76 % | 45 % |
+  | Both | 1143 | 83 % | 66 % |
+  | Both | 1147 | 83 % | 53 % |
+
+  Snapped cutouts are taller because the hand is in them. That keeps the bag inside close to the size of a bag shot alone.
+
+### The three states
+
+- **a · Lifted**: placed by the rule above.
+- **b · Not lifted**: a print laid on the shelf.
+  - The original photo is centre-cropped to the footprint, in a white mat (3.5 % of its width; 7 on the bag page), on the baseline.
+  - It reads as a picture of the bag, not as a failure.
+- **c · No photo**: a letter block.
+  - The footprint is filled in ink (green-900). The first character is in paper, with the roaster as an eyebrow.
+  - It's dark so it carries the weight of a printed bag.
+  - **Latin**: Instrument Serif at 108 % of the block width. **CJK**: Hiragino Mincho ProN W6 at 80 %.
+  - **First character**: skip leading spaces, quotes and "the "; uppercase Latin; keep digits as they are.
+
+### For Code
+
+- **No new colours or tokens.** The section ground is 35d's dots. The letter block uses `text.heading` / `paper`.
+- **Lift once, at save** (iOS 17, `VNGenerateForegroundInstanceMaskRequest`). Store:
+  - the original photo;
+  - the faded cutout PNG;
+  - its bounding box;
+  - which photo edges it touches.
+- **Fallbacks**: no subject → state b; no photo → state c.
+- **Tile sizes**: 144 × 192 (Home), 171 × 228 (grid). Placement comes from the rule, not fixed numbers.
+- **Every tile has the same height, so a row's buttons line up** (Uryu, 2026-11-23).
+  - The image area is fixed at 192 / 228, whatever the photo's shape or state.
+  - The caption is fixed at 66: 8 above; name 18 (14 / 700); 4; roaster 16 (12 / 500); 6; status 14 (eyebrow). Each line is one line with an ellipsis.
+  - The status line keeps its 14 when it's empty. A Japanese name doesn't change the line height: set the line height explicitly; don't rely on the font's metrics.
+  - In the grid, the button sits 10 under the caption: 228 + 66 + 10 + 36 = 340 per tile.
+- **Clear bottles stay see-through**, as the brief says; nothing changes for them.
+
+## Round 30 · Welcome and first setup, for V1 (2026-11-21)
+
+Boards: Turn 35, **36a–36e**, drawn on the paper grain (35b). They supersede 8a, 8b, 8c, 8n, 8o, 9a and 9b, and 29e's copy. 25g's inner frame "C3 · First setup, step 1 (8n)" is superseded by 36a's restore row.
+
+### A. Decided: what breaks
+
+- **A1–A4 break no board.** 3a and 3c take a setup mode, and nothing else changes.
+- **A1 ("no permission during setup")**: agreed. None of 36a–36d asks for one.
+- **A2 needs one rule added.** Welcome's restore row is shown **only while the app is empty**, the same rule as 34b. If step 1 saves gear and the user goes back to Welcome, restore would only be refused (25g "The app isn't empty"), so the row hides instead.
+- **A3**: agreed, with one case added. **Quitting the app mid-setup is not a way out.** The next launch resumes at the step reached: if step 1 saved gear, it opens step 2, not Welcome.
+- **The brief's welcome copy is two decisions old (B2).** It says "four axes: acidity, body, roast, sweetness".
+  - Since 2026-11-13 there are five axes: acidity, bitterness, body, sweetness, aftertaste.
+  - Since Round 29, roast is a fact of the bag, not an axis.
+  - Please don't ship the PROVISIONAL 7b. 36b replaces it.
+
+### B. Drawn and written
+
+**B1 · Welcome (36a)**
+
+- Copy kept, with two changes:
+  - **"the cups you rate and note"**: a rating alone doesn't move the profile (27a, 29e).
+  - **The privacy line is 29e's "No account, no server. Your cups are never sent to us."**, not "It all stays on your phone." Nightly backups and exports do leave the phone, just never to us.
+- **Layout, top to bottom**:
+  - "EXTRACT PRESS" (eyebrow, brown) with **Skip setup** at the top right.
+  - The plate.
+  - The headline in serif 40/42, split in two: "You log a cup." in ink, "Extract Press works out what you like." in brown.
+  - The line, 14/21 `text.secondary`.
+  - The privacy line in a quiet frame (1.5 `border.muted`, `surface.raised`, phone glyph 20), with a bold lead "It stays on your phone."
+  - **Set up my shelf** (primary) at the bottom.
+  - A hairline row under the primary: "New phone?" with the text action **Restore a backup**.
+- **The plate**: 9b's printed rings, brought in, smaller. It sits on a brown plate, 196 tall, at the gutter, with a 2px ink frame and no shadow, because shadows are for things you press. It's one static image. If it's left out, everything moves up 208 and nothing else changes.
+
+**B2 · The welcome notice (36b), a rewrite of 29e**
+
+> **Welcome to Extract Press**
+>
+> Here's how it works.
+>
+> **A cup in 15 seconds.** Rate it and you're done; a café cup also needs its café. The beans, the gear and the five taste sliders are there when you want them.
+>
+> **Your taste DNA builds itself.** Acidity, bitterness, body, sweetness and aftertaste, from the sliders you set. Cups you rated higher count for more, and recent cups more than old ones. Ten slider notes on an axis, and it locks in.
+>
+> **It stays on your phone.** No account, no server. Your cups are never sent to us.
+>
+> [ How my DNA is built ] → 8g
+
+- **Both facts are kept true**:
+  - "a café cup also needs its café";
+  - "Ten **slider** notes", because flavour words never count.
+- **"Locks in"** matches the stamp the user will see (15b "Locked in").
+- **7a's row**: "How it works: a cup in 15 seconds, a taste DNA that builds itself, and nothing sent to us."
+
+**B3 · The gear step (36c), 3a in setup mode**
+
+- The header and the footer change; 3a's middle is unchanged.
+- **Header**:
+  - ‹ (to Welcome) at the left, **Skip setup** at the right.
+  - Below: "SETUP · 1 OF 2" (eyebrow, brown), the question in serif 34/36, and the line.
+- **No step bar.** The footer's slot bar is already a row of boxes, and two would compete. The eyebrow carries the count.
+- **"Skip setup", not "Skip all"**, here and on 36a. One label for one action. On a two-step setup, "Skip all" reads as "skip these items".
+- **Footer**: the slot bar and **"N slots left"** (not "2 of 8 picked": one count, said as 3a and 3b say it), then **Next**, never off.
+- **"up to 8", in figures.** The app writes counts as figures, and the 8 boxes make the figure literal.
+
+**B4 · The bag step (36d), 3c in setup mode**
+
+- **3c's form as it is now**, in one quiet frame as in 32c:
+  - photo, bean name, roaster;
+  - roast level as the slider (32c);
+  - Origin · Process (32e);
+  - Date on the bag (29a);
+  - size, below the fold.
+- **Dropped in setup mode**:
+  - "From cups you logged": there are none.
+  - The "New bag" heading: the question is the title.
+  - **The "2 / 5" counter and "N of 5 slots free"**: here they can only read 0 / 5, and a number that never changes is noise.
+- **Open this bag is off until there's a name.** "I'll add a bag later" is the way on without one.
+- **Keep "Open this bag", and go to Home.** Setup happens at install, rarely with a cup in hand, so opening the Record sheet would ask for a cup that isn't there. Home's Record a coffee is one tap away.
+- **No Skip setup on this step**: agreed.
+
+**B5 · The ways out (36e): my order differs from the brief**
+
+- **Welcome**:
+  - Primary at the bottom.
+  - **Restore a backup** `space[20]` under it, on a hairline, with "New phone?" at the left.
+  - **Skip setup** at the top right.
+- **Why Skip goes to the corner**: it's what you take *instead of* the screen, so it goes where you look before reading. It is also where every setup step keeps it. Two text actions stacked under the button read as three equal choices, and they aren't equal.
+- **Why restore is a row**: "I have a backup" asks you to know what the app means by a backup. "New phone?" names the situation, and it's what 34b and 25g already say: one way to restore, worded once. It still comes before gear, which is what A2 needs.
+- **Last step**: the primary, then "I'll add a bag later" `space[8]` under it, centred.
+- **Text actions everywhere**: 13 / 600, ink, underlined, 44 tall. Never blue; blue is the primary.
+
+### For Code
+
+- **No new tokens.** The ground is `texture.grain` (handoff-ground.md).
+- The plate is one image asset. It's optional, and if it's skipped nothing else moves.
+- **Setup state**: `setupDone` is set by any of these:
+  - Open this bag;
+  - I'll add a bag later;
+  - Skip setup (36a or 36c);
+  - a successful restore (any backup, old or new).
+- **Mid-setup**: the step reached is kept. Relaunch resumes there.
+- **Welcome's restore row**: shown only while the app is empty.
+- **Defaults**: the first of each kind added becomes its default (3a's rule). That fills 5a's Method.
+
+## The app's ground: alternatives to the dot grid (2026-11-17, Uryu's comment)
+
+**Decided (Uryu, 2026-11-17): A · paper grain (35b).** Build spec: `handoff-ground.md`.
+
+Mock: Turn 34 draws the same Home on five grounds.
+
+| Board | Ground | Reason | Trade-off |
+|---|---|---|---|
+| 35a | now: 7px dot grid | — | about 3,000 dots a screen read as shimmer, not pattern; muted text on a dot drops from 5.46 to 4.45:1 |
+| **35b** | **A · paper grain (my pick)** | the app's language is print (square corners, ink frames, hard shadows, serif), and print sits on stock with tooth, not on a grid; flat cards on a grained ground read as sheets on paper | one small tiled image; must stay very low (about 9%) |
+| 35c | B · plain paper | finishes Round 22's quieting; best contrast, cheapest | loses the one "made of something" cue |
+| 35d | C · wide dot grid, 22pt pitch | about 300 dots: reads as a layout sheet, aligned to the gutter; a one-number change to `texture.dot` | a visible grid makes anything off a 22 multiple look misaligned |
+| 35e | D · ruled lines, 28pt | notebook / ledger, fits "The archive" | lines cut behind text at random heights and compete with card hairlines; shown to be ruled out |
+
+---
+
+## Records (2a) redrawn (2026-11-16, Uryu's request)
+
+Mock: Turn 33.
+
+| Board | Shows |
+|---|---|
+| 34a | the list |
+| 34b | the empty archive |
+| 34c | row variants and measures |
+
+It answers three problems seen on device: rows had nothing to recognise them by except the tag, several records together looked cluttered, and the empty page didn't lead anywhere.
+
+### The list (34a)
+
+- **IA: month → day → cup.**
+  - The month header keeps its line and gains a count ("9 cups").
+  - Each day has a **gutter** on the left: 40 wide, with a serif day number (26) over the weekday. Today reads TODAY, in brown.
+  - The gutter is written once per day. Rows lose their date and keep the time.
+- **The thumbnail is each cup's mark.**
+  - **No photo**: the thumbnail takes the mode's tint and glyph, using the existing badge pairs.
+
+    | Mode | Glyph | Tint / ink |
+    |---|---|---|
+    | I made it | dripper | #E2EADC / #2F4A28 |
+    | Barista | cup on saucer | #E6EFF5 / #0A5E92 |
+    | Ready-to-drink | can | #EDE4DF / `text.secondary` |
+
+  - **With a photo**: the glyph becomes a 20 corner mark.
+  - **The badge row is removed.**
+- **Text: three lines at most.**
+  - Title.
+  - Method · roaster · process (or café, or shop).
+  - Flavours, or My words in quotes. The line is absent when there are none; it never shows the literal "My words".
+- **Right column** (40): star and numeral, with the time under them. Then the chevron.
+- **Lines**: one hairline per day, none between cups (Round 9).
+- **"Newest first"** leaves the header. Only a changed sort shows, in 2b's strip.
+- **Row measures**: thumb 48 · gap 12 · text · rating 40 · chevron 16, min height 56.
+- **Pressed**: `state.pressed.row`, from the gutter's right edge to the screen edge.
+
+### The other groupings (34d–34f, added 2026-11-16)
+
+- **One row, four modes.** The thumb, the three lines, the rating column and the chevron are the same in all four.
+
+  | Group by | Gutter | Under the rating |
+  |---|---|---|
+  | Month (34a) | day gutter | time |
+  | Brew method (34d) | none | date ("Nov 16") |
+  | Roaster (34e) | none | date |
+  | None (34f) | none, and no headers | date |
+
+- **Group header**: name and count ("POUR-OVER DRIPPER · 4 CUPS").
+- **Sort state**: said once, in a strip under the search field ("By brew method · newest first" · Reset).
+  - It's no longer on every header, as the build has it.
+  - The strip shows only when grouping or sort differs from the default (Month · newest first).
+- **Line 2** drops what the header already says: by Roaster, the roaster leaves it. By Brew method the method stays, because V60 and Kalita are both "Pour-over dripper".
+- **Cups that fit no group**:
+  - By Brew method they go at the end, in "Made by a barista" and "Packaged".
+  - By Roaster they go at the end, in **one "Cafés" group** (not one group per café, as built) and "Packaged".
+- **Group order**: by the newest cup in each, following the sort.
+- **A barista cup with no drink name**: the café is its title. A title is never "—".
+
+### My words on the row (34f, 34g)
+
+Revised 2026-11-16 on Uryu's comment: the 2px brown rule read as a letter "I" beside serif text, so it's gone.
+
+- **Applied (A)**: a 12 pen glyph in `border.accent` brown, then the words in Instrument Serif 15, `text.secondary`, upright. No quotation marks.
+- **Alternatives on 34g**:
+  - **B**: no mark, the serif words in `text.accent`.
+  - **C**: the serif on a cream patch (#F1E3D6).
+- **Flavours** stay Archivo 12 muted.
+- **One line**, with an ellipsis.
+- **Precedence**: when a cup has both, My words takes line 3; the flavours are on 2c.
+- **For Code**: one new glyph, `pen` (stroke, `currentColor`): `M4 20l1-4L16 5l3 3L8 19z` · `M14 7l3 3`.
+
+### The empty archive (34b)
+
+Top to bottom:
+
+1. A serif line: "Nothing in the archive yet".
+2. A sentence: "Every cup I log lands here, by day. A rating is enough to save one; it takes about 15 seconds."
+3. A dashed ghost row. It isn't pressable.
+4. The primary, **Record a coffee**. It's shown only at 0 cups.
+5. "New phone? Restore a backup", while the app is empty.
+
+Search and sort are hidden at 0 cups.
+
+### For Code
+
+- Three new stroke glyphs: dripper, cup-saucer, can.
+- Day grouping in the list.
+- The row without the badge.
+- The empty state.
+- No new tokens.
+
+---
+
+## Home, a second take (2026-11-16, Uryu's comment) — exploration, not decided
+
+Mock: Turn 32. **33a** is the full Home scroll; **33b** has the rules. 23b / 25c stay the current Home until Uryu chooses. Do not build yet.
+
+The same information is re-ranked around two questions: what am I enjoying most right now, and what state is my shelf in.
+
+**Order**: header · counts panel · Record a coffee · **Enjoying most** · Taste DNA · (Try next) · **My shelf today** · Recently sipped.
+
+- **Enjoying most** (new card):
+  - It shows the coffee with the best average rating over the last 30 days: name, the average and its cup count.
+  - Three facts follow: Best with (method), Last cup, The bag (its state today).
+  - "Also going well" lists the next two, from any mode.
+  - **Rule**: at least 2 rated cups with an average ≥ 4. Ties go to more cups, then the most recent. Cups are grouped by bag, café drink or product.
+  - When nothing qualifies, there's no card.
+- **My shelf today** replaces the sideways pager with two stacked cards, My beans and My gear.
+  - Each opens with a count and one sentence that reads the state ("1 to drink first. 1 open three weeks. 1 still sealed.").
+  - Rows come in urgency order (beans, Round 27's order) or by use this month (gear), with unused gear (≥ 21 days) last.
+- **Cost**: Home gets longer, and Taste DNA moves down by about 330.
+- **Not included**: "related items" beyond gear and beans (filters, water). The app holds no data for them.
+
+---
+
+## Round 29 · Roast level as a slider, no sheet (2026-11-14)
+
+Mock: Turn 31 is new. **32a** is 19a at 402, **32b** 19a at 375, **32c** 3c at 402, **32d** 3c at 375. Each shows a level set, none recorded, and the drag; 19a also shows the Save bar and the row with list rows under it. It replaces 31g's list row and sheet.
+
+### The ask
+
+1. **A slider on 19a and 3c, no sheet.** Four stops (Light · Medium · Medium-dark · Dark), on tick marks.
+2. **The word at the right**, while dragging and after: LIGHT … DARK, at 10/700 caps, .06em.
+3. **Two lines.** On one line, title · track · word would leave the track 113 at 402 and 86 at 375, too short for four stops a thumb can hit. So:
+   - the title ("Roast level", the list rows' label style) sits on its own line;
+   - under it, track · word · ✕;
+   - under that, the flame legend.
+
+| Width | Track | Stop spacing |
+|---|---|---|
+| 402 | 200 | 57 |
+| 375 | 173 | 48 |
+
+- The word column is **84**: MEDIUM-DARK measures 79, ミディアムダーク 83.
+- The ✕ column (24) is reserved even when empty, so the track never jumps.
+
+### Settled
+
+**a. Not a sixth taste axis.** Every visual signal differs from the tasting slider:
+
+| | Tasting slider (30a–30d) | Roast level |
+|---|---|---|
+| Handle | brown: "a value I entered" | **ink**: §1's "chosen from options", and four named levels are options |
+| Stops | five dots, nine stops | **four tick marks** |
+| Frame | `text.secondary` | **`border.muted`** |
+| Reading | a number | **a word** |
+| Where it lives | a "Where did it sit?" card | **"About the coffee"**, among bag details |
+
+- No axis colour anywhere.
+- It never enters Taste DNA.
+
+**b. Not recorded: no handle at all.**
+- The track reads "Not recorded" in the placeholder grey (#9B8F87, as "Not noted yet"), and the word column is empty. Nothing waits at Light, so nothing can be read as Light.
+- A tap on any stop, or a drag from anywhere, sets the level.
+- Once set, **the ✕ clears it** back to Not recorded. That closes the gap 31g's sheet left.
+- 3c starts Not recorded, and a bag added untouched stays that way.
+
+**c. Legend.** The flame pair moves under the two ends of the track:
+- the light flame at the left, the dark one at the right;
+- 14, `text.muted`, no words, because the word column already names the level.
+
+The flames on the board are stand-ins; drop in the finalised ones.
+
+**d. Saving.** As you said, nothing different:
+- On 19a a change, or a clear, joins the Save bar's edits ("1 change").
+- On 3c the value is written when the bag is added.
+
+**e. Room for more rows.** It stays in "About the coffee" as the block's **first** row.
+- It's taller (title, track, legend), so it leads; Origin, Region and Process follow as list rows.
+- Everything in the block is a fact about the beans.
+- A block of its own would make roast look more important than origin, which it isn't.
+
+**3c.** It replaces 3c / 3g's four chips with this row, under Roaster. One control for roast everywhere.
+
+### Added: the Origin sheet (32e, Uryu's comment 2026-11-14)
+
+Tapping 19a's Origin row opens a sheet.
+
+- **Header**: title "Origin", with a **Clear** text action at the right. Clear sets the origin back to empty, so the row reads "Add".
+- **Search field**: "Search countries".
+- **Before typing**, two lists:
+  - **From my bags**: origins already on my shelf, with a bag count, most first;
+  - **All origins**: the coffee-growing countries, A–Z, from a bundled static table (no backend).
+  - The current origin carries an ink check.
+- **While typing**: one Results list.
+  - It matches the start of any word ("Ke" → Kenya, "Rica" → Costa Rica).
+  - The typed part shows in ink.
+- **Picking**: a tap picks the origin and closes the sheet. On 19a the change joins the Save bar.
+- **No match**: one line, plus a text action, "Use "‹text›" as written". The value is stored as typed and appears under From my bags next time.
+- **Region and Process** open the same sheet shape:
+  - Region lists the regions already used with this origin, and also takes free text.
+  - Process lists its four values, with no search.
+
+### Added: the Region sheet (32f, Uryu's comment 2026-11-14)
+
+The Region sheet depends on Origin. It has the Origin sheet's shape.
+
+- **Scope is shown twice**:
+  - in a sub-title, "In ‹origin›";
+  - in the search placeholder, "Search regions in Ethiopia".
+- **Before typing**, two lists:
+  - **From my bags**: regions I've used with this origin, with counts;
+  - **Regions of ‹origin›**: from a bundled per-country table, A–Z.
+- **Free text always works.** Under the results: "Not here? Use "‹text›" as written". Farms, washing stations and sub-regions often aren't in any table, so the table only suggests.
+- **No origin yet**:
+  - One line explains, with a "Choose origin first" action. It swaps to the Origin sheet, then comes back.
+  - Typing still searches every country's regions. Each row names its country, e.g. "Huila · Colombia".
+  - **Picking a region also sets Origin**, so the pair can't disagree.
+- **Origin changed later**: the region is kept, not cleared, and there's no warning. Clear on this sheet empties it.
+- **Data for Code**:
+  - a bundled `regions` table (name, country);
+  - "From my bags" comes from `beans.region` where `origin` matches.
+
+### Geometry: reused vs changed (30d)
+
+- **Reused**:
+  - track 28, handle 20, inset 2;
+  - 44 touch band;
+  - selection haptic on each stop;
+  - handle scales 0.88 while held;
+  - ✕: 24, `surface.sunken`.
+- **Changed**:
+  - handle ink, not brown;
+  - four tick stops, not five dots and halves;
+  - frame `border.muted`, not `text.secondary`;
+  - reading column 84 with a word, not 56 with a number;
+  - a flame legend, not "1 · Faint / Strong · 5";
+  - the title on its own line.
+
+### For Code
+
+- **`RoastLevelSlider`**: either a sibling of the axis slider sharing its geometry, or the same component with a `discrete` variant. Its settings:
+  - 4 stops, `beans.roast_level` (light / medium / medium-dark / dark) or null;
+  - null shows no handle, "Not recorded", and an empty word column;
+  - ✕ sets it back to null;
+  - drag or tap sets the nearest stop;
+  - a selection haptic on each stop.
+- **The sheet**: remove it, along with 3c / 3g's roast chips.
+- **19a**: the value joins the Save bar's edits. **3c**: written on add.
+
+---
+
+## Five unipolar axes across the app (2026-11-13, Uryu's request)
+
+**Mock: Turn 30 is new.**
+
+| Board | Shows |
+|---|---|
+| 31a | the colour set, contrast and colour-blind check |
+| 31b | the readout |
+| 31c | Home's card in its states |
+| 31d | 8f |
+| 31e | change tags |
+| 31f | 8g |
+| 31g | roast on the bag |
+
+**Edited**: 29e's welcome now names the five. **Superseded**: the four-axis drawings in Turn 22 (23a–23h). Fixed order everywhere: Acidity · Bitterness · Body · Sweetness · Aftertaste.
+
+### 1. Axis colours (31a)
+
+| Token | Hex | Name | Track / card / ground |
+|---|---|---|---|
+| `color.axis.acidity` | #7C7D0F | Citron | 3.08 / 4.28 / 3.78 |
+| `color.axis.bitterness` (was `.roast`) | #9D3D36 | Ember | 4.69 / 6.52 / 5.75 |
+| `color.axis.body` | #614A87 | Plum | 5.21 / 7.24 / 6.40 |
+| `color.axis.sweetness` | #AE5A84 | Rose | 3.22 / 4.47 / 3.95 |
+| **`color.axis.aftertaste`** (new) | **#03665F** | **Tide** | 4.82 / 6.70 / 5.91 |
+
+- **Bitterness keeps Ember. New rationale:**
+  - Ember was chosen as heat, not as bean, and char is what bitterness tastes of.
+  - It is never brown, because brown means a value I entered.
+  - It stays apart from `color.text.destructive` (ΔE 9.2) on the same grounds as before: it's only ever a 4pt bar and a 12 × 4 key, never text.
+- **Aftertaste: Tide #03665F** (OKLCH L 0.46 · C 0.08 · h 187), a deep blue-green.
+  - It's the only hue family with no job yet. It sits between the reserved greens (success ΔE 15.3, ink 18.4) and the action blues (24.1).
+  - **ΔE00 to the set**: 31.3–47.7, inside the set's band of 20.1–57.7.
+  - **Contrast**: 4.82:1 on the track. Never text.
+  - **Chroma**: 0.08, a little under the others' 0.10–0.13. Teal at this lightness leaves sRGB sooner; side by side it reads at the same weight.
+- **Rejected candidates:**
+
+  | Candidate | Problem |
+  |---|---|
+  | slate #4A6A93 | ΔE 10 to action blue; reads as a link |
+  | cobalt / indigo | action blue 13 / Body 8 |
+  | moss / sage | Acidity 9.5 / fresh-ink 9.6, the reserved greens |
+  | ochre | gold 11.8; deuteranopia 1.6 |
+  | copper | brown 7.0; reads as entered |
+  | mauve | Body 11, Sweetness 14 |
+
+- **Deuteranopia: no worse.**
+  - **Weakest pair**: still Acidity–Bitterness at 11.7, in adjacent rows. Label and order carry identity there, as 23a says.
+  - **Aftertaste's nearest** under deuteranopia is Sweetness, at 13.3. That's also an adjacent row, and still above 11.7.
+  - **Protanopia**: the weakest pairs are Body–Sweetness 12.1 (unchanged) and Bitterness–Aftertaste 12.9.
+  - **Could another hue help?** I swept every hue at the set's weight. No Aftertaste got past 13.6 while keeping ΔE ≥ 12 from the palette. A different Aftertaste can't fix the weak pair, because the weak pair is Acidity and Bitterness themselves.
+- **Roast leaves the set.** The token comment stays as it was: the five axes only, never text.
+
+### 2. The readout (31b)
+
+- **Anatomy**: 4pt rail on `border.subtle`, fill in the axis colour, 2 × 14 marker. The 12 × 4 key is dropped from readouts (see below).
+- **Label**: one per row, the key and the axis name. No poles.
+- **Fill**: from the left edge to (v − 1) / 4.
+- **The marker stays.**
+  - At 1, the fill is zero wide and the marker, flush left, is the reading. At 5 it sits flush right.
+  - It keeps its roles: computed `text.muted`, entered `border.accent`.
+- **Value 1 vs Not noted yet**, drawn side by side: 1 is a tick at the left end of an empty rail; Not noted yet is words on a patch, with no tick. One is a mark, the other is text, so they can't be mistaken for each other, with or without colour.
+- **One line per axis, as on 5b** (revised on Uryu's comment, 2026-11-13).
+  - An 88 title column (5b's) holds the name, at 10/700 caps, .06em, in ink. "Not noted yet" drops to 11/500 in #9B8F87 (the existing `tabBar.icon.inactive` grey), so the name leads and the empty state recedes (Uryu's comments, 2026-11-13). It's 3.08:1 on a card, under text's 4.5, by decision: it marks an absence. Code: alias it, e.g. `color.text.placeholder` → `tabBar.icon.inactive`. **No 12 × 4 key on the readouts** (removed on Uryu's comment, 2026-11-13): the name says which axis, the fill shows its colour. The key stays on the change tags.
+  - The track fills the rest of the line.
+  - 8f adds a 56 step-word column on the right.
+- **Height: −75 on the Home card.**
+  - Rows are 17 tall and 12 apart (`space[12]`, tightened on Uryu's comment): five rows take 133, against 208 for the old four two-line rows.
+  - Measured on the established card: 292 → 217.
+  - The card's top (369) stays. Try next and Recently sipped move **up** 75.
+
+### 3. Screens
+
+- **Home card (31c): new, early, established.**
+  - All five rows always show (Round 12's rule).
+  - 27a's two empty states are the same card with their own line.
+- **8f (31d)**: the same one-line readout, plus a step word in a 56 column on the right.
+  - The word comes from the nearest whole number: Faint · Light · Medium · Bold · Strong.
+  - It replaces 23h's band line.
+  - **No numbers on the profile**: it's a weighted estimate, and "3.4" would claim a precision it doesn't have.
+  - Summary line: "Bright and sweet, light on bitterness".
+- **Change tags, 2c / 27b / 5c (31e)**: the scale's own unit, **one decimal, signed** ("ACIDITY +0.2", "BITTERNESS −0.1", with a true minus).
+  - **Rounding**: to 0.1, and under 0.05 there's no tag.
+  - **Why 0.1**: whole or half steps would hide almost every change, while "+0.04" claims a precision five stops can't carry. 0.1 is a fortieth of the scale, the old tag's 2.5 points.
+  - **First reading**: "‹AXIS› STARTS AT ‹STEP›".
+  - **Sentence**: "This cup raised ‹a› [and lowered ‹b›]." When nothing moves 0.1 or more: "My taste DNA stays where it was — this cup barely moves it."
+- **7b welcome (29e)**:
+  - Point 2 now reads "Acidity, bitterness, body, sweetness and aftertaste, from what you note."
+  - Point 1 says "the five taste axes".
+  - Roast isn't mentioned. It's simply no longer something you note about a cup; 8g says so for anyone who looks.
+- **8g (31f)**:
+  - Rewritten around the five axes and the not-noted rule.
+  - Adds **"Roast isn't an axis"**: roast describes the coffee, not what you tasted, so it doesn't move the profile.
+  - **Removes** "Your words are matched, not read". My words left Taste DNA in Round 18, so the line was already untrue.
+
+### 4. Roast on the bag (31g)
+
+- **The block.** A new block on 19a, **"About the coffee"**, under the status and above the dates.
+  - It's in the date rows' family: label, value, chevron, and "Add" in `text.muted` when empty.
+  - Drawn twice: with roast alone (V1), and with roast, origin, region and process all filled.
+  - Later attributes are just more rows in this block, so the page doesn't need restructuring.
+- **Never a sixth axis.** No bar, no key, no scale position: a word in a list row. It isn't in the DNA card.
+- **Picker**: a sheet listing the six `roast_level` values as a single-select list (selected = ink fill).
+  - The flame pair is its legend: the light flame at "Lighter", the dark one at "Darker".
+  - The flames on the board are **stand-ins**; I don't have the finalised icons in the design file. Drop them in.
+- **3c / 3g still draw Roast level as four chips.** The schema has six values. They should become this row and sheet, so the bag has one way to set roast.
+
+### For Code
+
+- **Tokens**:
+  - rename `color.axis.roast` → `color.axis.bitterness`, same hex, with the new comment;
+  - add `color.axis.aftertaste` #03665F.
+- **`AxisReadout`**:
+  - unipolar, one line per axis: title column 88 (name, no key), track;
+  - fill from 0 to (v − 1) / 4;
+  - the marker as before;
+  - "Not noted yet" unchanged.
+- **8f**: step word by the nearest whole number. **Tags**: as in section 3.
+- **19a**: the "About the coffee" block, the roast sheet, `beans.roast_level`. No schema change.
+- **Copy**: 8g and the welcome.
+- **Still open for planner / Code**: how cups saved on the old bipolar scale map to the new axes (`taste-dna.md`).
+
+---
+
+## Five intensity axes in the tasting note, 5b (2026-11-13, Uryu's request)
+
+Mock: Turn 29 is new.
+
+| Board | Shows |
+|---|---|
+| 30a | every axis not noted |
+| 30b | a realistic mix |
+| 30c | all five set |
+| 30d | the handle up close, the row's measures, the title column's languages |
+
+It replaces the three bipolar axes on 5b / 23d. Nothing earlier is edited yet; see "What this touches".
+
+### The design
+
+**Axes** (fixed order): Acidity · Bitterness · Body · Sweetness · Aftertaste. All are unipolar, 1–5 in halves (nine stops), or not noted. Roast leaves the cup and becomes the bag's roast-level picker.
+
+**Row**: title · track · reading, at 402 wide.
+
+| Part | Spec |
+|---|---|
+| Content width | 326: gutter 22 plus card inset 16, each side |
+| Title column | **88**, left-aligned. 10 / 700 caps, tracked .06em (tighter than `label.eyebrow`'s .16em; revised 2026-11-13 on Uryu's comment), ink. Proposed token: `textStyle.axisLabel` |
+| Gaps | `space[8]` on each side of the track |
+| Track | fills the rest: **166** at 402, 139 at 375. 28 tall (§9's 34, lowered on Uryu's comment 2026-11-13), 2px `text.secondary` frame. Five 6px dots mark 1–5 |
+| Handle | 20 square, inset 2 (track − 8, as §9's rule). Stops are 17.25 apart at 402, 13.9 at 375 |
+| Reading column | **56**, right-aligned (was 64; revised 2026-11-13 on Uryu's comment) |
+| Row | 44 tall (the ✕ target), rows `space[8]` apart. The whole row band is the drag area |
+
+**Why the title column is 88**, measured at 10 / 700 / .06em:
+
+| Language | Longest label | Width |
+|---|---|---|
+| English | BITTERNESS / AFTERTASTE | 68 |
+| Japanese | アフターテイスト | 85 |
+| Chinese | 醇厚度 | 32 |
+
+- A language past 88 wraps its title to two lines; the row's 44 holds it. The column never widens and the type never shrinks, so V1.1 adds strings, not layout.
+- For Japanese, 余韻 is the shorter and more natural cupping word. Worth a translator's look.
+
+**Two states, one handle**
+
+| | Not noted (default) | Noted |
+|---|---|---|
+| Handle | sits at 1. Fill `border.subtle`, frame `border.muted`, white centre tick | fill `text.accent` (an entered value, §1), frame `border.strong`, same tick |
+| Reading | "Not noted", 11/600 `text.muted`. No number, no ✕ | the value in Archivo 15/700, tabular figures, ink, with ✕ beside it |
+
+- The handle is the same shape in both; only the colour differs.
+- **The ✕** is a 24 square on `surface.sunken`, no frame, with a 12 glyph in `text.secondary`. The fill says "button" quietly; its touch area is 44. It clears back to not noted. (Revised 2026-11-13 on Uryu's comment: sans number, smaller; ✕ given a ground but kept low-key.)
+- The reading appearing is the "set" signal. Nothing else marks it.
+- Not noted is not counted in the profile, and nothing starts at a midpoint.
+
+**Interaction**
+
+- **Drag** sets the value.
+- **A tap on the handle** confirms its current position. From the default, that's how 1 is set without a drag (30b's Bitterness).
+- **Haptics**: a selection haptic on every stop and on the tap. With stops about 14pt apart on a 375 phone, the finger feels the steps it can't see under it.
+
+**Copy**
+
+- The first line is kept word for word: "Drag only what you noticed. Untouched axes are left out."
+- **The scale gets a key, not a sentence**: under the last track, "1 · Faint" at the left end and "Strong · 5" at the right, in `label.eyebrow` muted.
+- "Faint" and "strong" are words about how much, not how good. A 1 on Bitterness reads "faint bitterness", never "a bad cup".
+- The key sits under the tracks it explains, once for all five, and costs one 13pt line.
+- I didn't add a first-run note. If the key proves too quiet on device, a first-run note is the fallback.
+
+**Not used on the rows**
+
+- **No axis key** (Round 21's 12 × 4): it would cost 20pt of track, and the title already names the axis.
+- **No icons.** The design file has no Acid / Bitter or flame icons. If the build has them, using them as row titles would need siblings for Body, Sweetness and Aftertaste, and would cost the same localisation width. I'd keep text.
+
+### What this touches (not redrawn yet; decide before Code builds)
+
+This change reaches past 5b. Everything below was built on four axes: one bipolar Acid↔Bitter, plus Body, Roast and Sweetness.
+
+1. **Taste DNA and its readouts** (Home, 5c, 2c, 11a, 8f):
+   - They become five unipolar readouts.
+   - The fill runs from the left edge, not from 50.
+   - There are no pole pairs; the readout's labels become the axis names.
+2. **Axis colours** (Round 21):
+   - Roast's ember is freed.
+   - **Bitterness and Aftertaste need identity colours.**
+   - Acidity keeps citron, Body plum, Sweetness rose.
+3. **Change tags** (Round 21): "`BITTER +6`" (points toward a pole) becomes an intensity change, e.g. "`BITTERNESS +0.5`", in the scale's own unit.
+4. **`taste-dna.md`'s arithmetic, and cups already saved on the bipolar scale.** How old cups map is a planner / Code decision. A bipolar value can't be split into two intensities.
+5. **Copy**:
+   - The welcome (Round 27 D2) names "acidity, body, roast and sweetness".
+   - 27a's empty line is unaffected.
+6. **Roast-level picker on the bag** (3c / 3g already draw Light · Medium · Medium-dark · Dark): the flame icons move there.
+
+I can draw items 1–3 as one follow-up turn once the planner confirms the scope.
+
+---
+
 ## Round 27 · Best-before bags, bag reminders, the welcome (2026-11-11)
 
 Mock:

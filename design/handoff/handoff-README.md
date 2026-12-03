@@ -1,6 +1,6 @@
 # Handoff index: read this first
 
-Updated 2026-11-11 (Round 27). Design's handoff files to Code, the latest version of each, and which file wins where they overlap.
+Updated 2026-11-28 (setup's bag step, 40a–40c). Design's handoff files to Code, the latest version of each, and which file wins where they overlap.
 
 ## Files and versions
 
@@ -13,7 +13,16 @@ Updated 2026-11-11 (Round 27). Design's handoff files to Code, the latest versio
 | Round 25 (after a reset) | 2026-11-10 | No separate handoff: `design-response-next.md` Round 25, "For Code". Boards 27a / 27b; 25e and 6b updated |
 | Round 26 (notifications, 6c, notices, tips) | 2026-11-11 | No separate handoff: `design-response-next.md` Round 26, "For Code". Boards 28a–28g |
 | Round 27 (best-before bags, reminders, welcome) | 2026-11-11 | No separate handoff: `design-response-next.md` Round 27, "For Code". Boards 29a–29e |
-| `ExtractPress-design.dc.html` | 2026-11-11 | Turn 28 (29a–29e) exists; Turn 27 (28a–28g); Turn 26 (27a–27b); 25e has no Backup row; Turn 24's 25a's tab body has an ink frame and a hard shadow |
+| Five axes (5b, then the app) | 2026-11-13 | `design-response-next.md`, the two "five … axes" sections at the top, "For Code". Boards 30a–30d, 31a–31g. Supersedes Turn 22's four-axis boards |
+| Round 29 (roast level slider) | 2026-11-14 | `design-response-next.md` Round 29, "For Code". Boards 32a–32d; replaces 31g's sheet |
+| `handoff-records.md` | v1, 2026-11-16 | Records (2a) redrawn, Turn 33 (34a–34g). **Turn 32 (33a/33b, Home v2) is on hold: don't build** |
+| `handoff-ground.md` | v1, 2026-11-17 | The ground: paper grain (35b) replaces the dot grid; PNG tiles in `assets/textures/` |
+| Round 30 (Welcome and first setup) | 2026-11-21 | No separate handoff: `design-response-next.md` Round 30, "For Code". Boards 36a–36e. Supersedes 8a/8b/8c/8n/8o/9a/9b and 29e's copy |
+| Round 31 (beans: visual shelf, bag page top) | 2026-11-22 | No separate handoff: `design-response-next.md` Round 31, "For Code". v2 2026-11-23: boards 37a–37m with Code's test cutouts (37j bag camera, 37k after-the-shot proposal, **on hold: don't build**, 37l empty shelf + status words, 37m bag page photo button; tabs My beans first). **Gear tab addendum 2026-11-24: 37b, 37n–37p** (gear photos as prints, ink block + type icon, icon slot spec); no tile frames, 35d dot grid as the section ground, cut-hand rule (37i). Supersedes 17a/17b shelf rows, 17d bean cards, 19a top. Page ground stays the paper grain (decided 2026-11-23); the dot grid is only a section ground |
+| Add a bag, built on the bag page | 2026-11-25 | No separate handoff: `design-response-next.md`, section "Add a bag, built on the bag page", "For Code". Boards 38a–38c (38b animated). **Decided 2026-11-25: build; no confirm step.** 38a's two ways in are equal buttons since 2026-11-28. Replaces 3c's layout and the photo choice / confirm sheets |
+| Add a bag: label candidates | 2026-11-26 | No separate handoff: `design-response-next.md`, section "Add a bag: label candidates", "For Code". Boards 39a–39d, plus 38a's new line. **Decided 2026-11-27: build** |
+| First setup's bag step (36d) on the bag page | 2026-11-28 | No separate handoff: `design-response-next.md`, section "First setup's bag step (36d) on the bag page", "For Code". Boards 40a–40c. Supersedes 36d |
+| `ExtractPress-design.dc.html` | 2026-11-28 | Turn 39 (40a–40c) exists; Turn 38 (39a–39d) exists; Turn 37 (38a–38c) exists; Turn 36 (37a–37p, real cutouts, gear tab) exists; Turn 35 (36a–36e) exists; Turn 31 (32a–32d) exists; Turn 30 (31a–31g) and Turn 29 (30a–30d) exist; Turn 28 (29a–29e); Turn 27 (28a–28g); Turn 26 (27a–27b); 25e has no Backup row; Turn 24's 25a's tab body has an ink frame and a hard shadow |
 
 A copy without these markers is stale. Take the current set from the artifact, not from an earlier chat attachment.
 
