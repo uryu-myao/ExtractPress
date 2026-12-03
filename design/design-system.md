@@ -11,7 +11,7 @@ Reverse-extracted from the shipped screen designs, then revised by decisions rec
   - `6b` `6c`, the same screen as `6a` scrolled;
   - `8b` `8k`, sign-in / account, held with Welcome.
 - **Out of scope**: `9a` `9b` `8a` (Welcome, designed separately), `1a` (rejected direction).
-- **Updated**: 2026-10-11 (see §12).
+- **Updated**: see §12. **PENDING (2026-12-03): decisions after 2026-11-17 not yet written into §9** (the visual shelf, Add a bag on the bag page, label candidates, first setup, Records redrawn …). They are listed, with the source that specifies each until then, in `design/INDEX.md` Part 2 §9. A pattern missing here for that reason is pending, not undecided.
 - **This file is the one source.** It lives at `design/design-system.md` in the app repo; Design receives it from there, never from an earlier upload. "Sealed 2026-09-20" above dates the token *extraction*, not this file.
 - **Do not take values from the `process/` files.** They hold the raw values from before the merges, many of them discarded. The values in this file are the ones in force.
 
@@ -59,6 +59,7 @@ Non-negotiable, and each one is a measured fact rather than a preference.
 ### Motion
 - **The design defines exactly one motion**: `340ms cubic-bezier(0.22, 0.61, 0.36, 1)` (5a, height expand). `animation` is 0 occurrences. **Use this easing first for any new animation; discuss before introducing a second.**
 - **Two motion tokens, one easing (2026-10-06).** `motion.expand` (340ms) is for expanding and collapsing, and crossfades between states. `motion.press` (100ms, same bezier) is **only** for press feedback (`state.pressed.scale` in and out): 340ms reads as lag under a finger. Never swap them.
+- **A third, `motion.tabSwitch` (170ms, same bezier; Planner, 2026-11-28)**: a footer tab's page dissolving into the next. Half of expand, as the shelf count's fade. A crossfade only: no slide (a push's, one level down; tabs are level), no scale (the app's "pressed").
 
 ### Pressed (added 2026-10-04, revised 2026-10-06 — not in the shipped screens, which have 0 `:active`)
 - **Press feedback depends on whether the element has a surface. With a surface (a fill, frame or box), the fill darkens. Without one (a bare glyph), the element scales. In neither case does opacity change.** Opacity would wash out the hard shadow and the 2px ink borders, and reads muddy against the warm ground.
@@ -82,6 +83,7 @@ Non-negotiable, and each one is a measured fact rather than a preference.
   - **light impact**: a discrete press;
   - **selection**: sweeping across a continuous set of options;
   - **warning** (iOS `UINotificationFeedbackGenerator` `.warning`): touching something that cannot act. First use: 5b's locked Search opener. Light impact already means "pressed" everywhere, so giving it to something that does nothing would read as "it pressed, and nothing happened".
+  - **Star rating, the one graded case (Uryu, 2026-11-29)**: a selection tick for each star passed, and reaching 3, 4 or 5 gives a light, medium or heavy impact instead, with a dot burst (`StarBurst`; not going down, not under Reduce Motion). Medium and heavy are used nowhere else.
 - **A disabled action gives the warning haptic (decided 2026-10-11)**: buttons and sheet openers. **Only when the screen shows why it cannot be pressed.** If it cannot be shown, design the reason first, then the haptic (`gaps.md` 12).
   - **Options in a set stay silent** when locked or disabled (a locked tag, 3a's rows): the count beside them explains it, and a warning on every tap would scold.
   - Applied: 5b's locked Search (the count), 3c "Open this bag" when no slot is free (the line under it), 3a "Save 0 items" (its label).
@@ -285,10 +287,12 @@ Non-negotiable, and each one is a measured fact rather than a preference.
   - **never build a disabled option whose reason cannot be shown.**
   This closes `gaps.md` 12 as a rule; no screen has to solve it on its own.
 
-### Animation systems (added 2026-10-07)
-- **Existing scroll-linked animation stays on Animated** (native driver): the header collapse, the bottom bar's hide / reveal, the tab pager's indicator, press scale, the sheet slide.
-- **Gestures that follow the finger use Reanimated + gesture-handler** on the UI thread. The taste axis drag is the first.
-- **Do not rewrite the existing ones.** Two systems live side by side, each where it is used.
+### Animation systems (added 2026-10-07; revised 2026-12-02)
+- **Timed animations run on Reanimated** (Uryu, 2026-12-02, after a device check): press scale (`usePressScale`), sheet and overlay slides, fades, height expands, the tab underline, BagLift. RN `Animated`'s native driver asks its display link for no frame rate, so on a ProMotion iPhone it ran at 60 while Reanimated runs at 120. Height animations also leave the JS thread.
+- **A sheet or overlay starts its slide on its first layout**, so the first frame is on screen, and a sheet slides by its own height, not the window's.
+- **Scroll-linked values stay on Animated** (`Animated.event` on a scroll position): the header collapse, the aligned grain, Records' pinned group headings, the tile pull-down. They follow scroll events, not a display link.
+- **Gestures that follow the finger use Reanimated + gesture-handler** on the UI thread (the taste axis drag, the edge swipe, the sheet's swipe to close, the star slide).
+- Superseded: "do not rewrite the existing ones" (2026-10-07).
 
 ### Declarations that appear zero times in 30 screens
 These absences are design facts, not oversights — but several of them are also why `gaps.md` exists.
@@ -383,7 +387,7 @@ Grouped by role. Every hex is a value that qualified **inside that role** (≥3 
 | `color.icon.rating` | `#C9821A` | 8 screens — **fill, not stroke**; rating stars only |
 
 ### Taste axes (identity; Design Round 21, 23a, 2026-11-06)
-The four axes only, never as text (§1 Colour roles). Contrast on track / card / ground.
+The five axes only, never as text (§1 Colour roles). Contrast on track / card / ground.
 
 | token | value | contrast |
 |---|---|---|
@@ -669,7 +673,7 @@ Fixed element dimensions. **Never subject to the spacing scale** — snapping th
 | `size.thumbnail.list` | 66 | 2 screens (2a, 2b) — below threshold |
 | `size.thumbnail.summary` | 40 | 5b — the one-cup summary row (added 2026-10-06). A different job from the list row's 66, so a separate size rather than a variant |
 | `size.avatar` | 88 | 1 screen (6d) — below threshold |
-| `size.tabBar.height` | 60 | 6 screens / 40 uses |
+| `size.tabBar.height` | 56 (Round 23, 2026-11-08; was 60) | both pieces of the floating bar (§9 Bottom bar) |
 | `size.badge.numeral` | 22 | 7 screens / 20 uses — numbered step badges, checkboxes |
 | `size.checkbox` | 24 | 3 screens / 22 uses; also the radio marker's outer square (§9) |
 | `size.switch` | `{ w: 52, h: 30, knob: 22, inset: 2 }` | 8 uses / 4 screens (8g 8i 8j 8m; 3e is drift D-20). Square knob = h − 2 × border − 2 × inset. **The taste axis handle is derived from this geometry** (§9). Added 2026-10-10 |
@@ -1328,7 +1332,7 @@ Also standing: `rotation.sticker = -3` (4 screens).
 4. **`beanFreshness` has no third state.** The peak band starts at 17% of the track, so days 0–4 (degassing) have no defined state. Logically a "resting" / "too fresh" state should exist. Not invented here.
 5. **`state.archived` cannot be implemented as-is.** RN style has no `filter` (newer RN has experimental support; availability in this project is unverified). Four options, none eliminated: (a) keep separately desaturated colour values, (b) process on the image side, (c) react-native-svg `feColorMatrix`, (d) a translucent overlay.
 6. ~~**Hard-shadow implementation undecided**~~ — **resolved 2026-10-04**: layered offset View (`HardShadow`). See §7.
-7. **`motion.expand` implementation undecided.** CSS transitions do not exist in RN; reproduce with Animated/Reanimated as `Easing.bezier(0.22, 0.61, 0.36, 1)`. The token carries duration and four control points, never a CSS string.
+7. ~~**`motion.expand` implementation undecided.**~~ **Resolved**: Reanimated `withTiming` with `Easing.bezier(...motion.x.controlPoints)` for timed motion (§1 Animation systems, 2026-12-02). The token carries duration and four control points, never a CSS string.
 8. **6a is the only screen with a shallow header** (root top 44 vs 60 elsewhere). Exception recorded, but it is also a structural fact: Profile's header is built differently. Confirm whether that is intended when the screen-shell template is specified.
 9. **`margin.container` is not unified anywhere in the product.** Every other spacing role converged on a two-axis default; this one's mode represents only 20% of 66 uses. Layout is built from padding and gap, and margin appears to be used for ad-hoc nudges. **When specifying components, check each margin use individually for whether it is needed at all.**
 10. **`3px` and `7px` belong to no role** — they spread thinly across 5 and 7 axes (157 uses total) and are likely undifferentiated micro-adjustments. Review whether existing defaults can replace them.
@@ -1521,3 +1525,9 @@ One line per change to this document or to the token values, with the reason.
 - 2026-11-15 — Home's "Recently sipped" sits as far over its first row's divider as the shelf tabs' labels over their line (Uryu): the heading row pads `space[12]` under (was 2), centred so "See all ›" shares its line. Measured at 430: about 15 and 14.4 from the caps' foot to the line (was about 6 and 14.4).
 - 2026-11-15 — Home's titled blocks set apart by room alone (Uryu): no divider under "Recently sipped" (its first RecordRow no longer draws one) or under the shelf's tabs (ShelfBlock's first row loses its rule; the open tab's ink underline stays). More room above a heading than under it: measured at 430, 32 from the DNA card to "Recently sipped" and about 39 from the last cup to "My gear", against about 20 from each heading to its first row. Recently sipped pads space.4 under its heading (was 12) and hands back its last row's 12 (the tabs' 44 touch band brings its own room); the shelf's first row pads 6 on top. D-80.
 - 2026-11-17 — ground: `texture.dot` retired, `texture.grain` (paper grain PNG, 0–9%) replaces it (Uryu, Turn 34 / 35b). `GrainTexture` / `AlignedGrainTexture` replace `DotTexture` / `AlignedDotTexture`.
+- 2026-11-27 — §9 tabs: one underline per tab row slides and stretches to the open tab (`TabIndicator`), instead of one underline fading into the next (Uryu). The shelf's follows the pages' scroll; search's moves over `motion.expand`.
+- 2026-11-28 — §1 Motion: `motion.tabSwitch` (170ms, expand's curve), a footer tab's cross-dissolve (Planner). A double tap on a footer icon within 300ms scrolls its page to the top (Uryu, 2026-11-29).
+- 2026-11-29 — §1 Pressed: a shelf tile (bag or gear) scales its object on a press, not its caption (Uryu).
+- 2026-11-29 — §1 Haptics: the star rating's graded case (selection per star; light / medium / heavy at 3 / 4 / 5, with `StarBurst`), and slide to pick on 5a's stars (Uryu).
+- 2026-12-02 — §1 Animation systems revised: timed animations on Reanimated (120Hz on ProMotion, where RN Animated ran at 60; heights off the JS thread); a sheet starts its slide on its first layout and slides by its own height; the sheet's dim is one composited colour, not two layers under a group opacity. Scroll-linked values stay on Animated. OQ-7 resolved. Checked on device by Uryu: much smoother.
+- 2026-12-03 — Housekeeping with `design/INDEX.md`: §2 "the four axes" → five; §5 `size.tabBar.height` 60 → 56 (Round 23, as built); the header points to the index for decisions after 2026-11-17 not yet folded into §9.
