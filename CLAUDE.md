@@ -20,6 +20,7 @@ Users see Extract Press; `expo.slug`, `package.json` `name`, code identifiers an
 | Taste DNA's rules | `design/taste-dna.md` · `src/constants/tasteAxes.js` · `src/data/tasteDna.ts` |
 | What is in V1, what is open | `design/v1-status.md` · `design/gaps.md` · `design/todo.md` · `design/drift.md` |
 | How to brief Design | `design/ways-of-working.md` · `design/design-brief-next.md` |
+| Icons and illustrations (style, slots, delivery) | `design/visual-assets.md` |
 | One screen or component | its file's header comment (boards, decisions, dates), then the files it cites |
 
 ## Commands

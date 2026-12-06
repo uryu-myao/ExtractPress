@@ -214,3 +214,10 @@ Design: "the café line shows the short address only, with no distance or visit 
 - **Now**: unreferenced and out of the bundle; `src/screens/index.js` keeps the retired screens on disk "as the record of what the old screens did". It still holds a JS-thread scroll animation.
 - **Decide**: delete it (and the other retired screens that note lists), or keep the record. No effect on the app either way.
 
+
+## T-23. Gear illustrations: My gear's tiles and the gear page's placeholder (recorded 2026-12-05, Uryu)
+
+- **Now**: a piece of gear without a photo shows the **ink block** with Design's stand-in type icon (`GearTile`, `GearIcon`: four TEMPORARY outlines, one per category, 37p) on My gear's grid and Home's shelf; the gear page (`EditGearScreen`) shows the generic `PhotoPlaceholder` cup.
+- **Target**: illustrations of the gear itself: **a large picture** for the My gear list and Home's gear shelf (a free-standing object in place of the ink block) and **a small placeholder icon** for the gear page. Briefed in **round 1** (Uryu, 2026-12-05): `design/visual-assets.md` §8 **B5**, with its sizes, subjects (four required drawings by shape, five more if time) and files.
+- **Then (Code)**: map each piece of gear to a drawing by its kind and catalogue line, the kind's default for gear typed in; the large one in `GearTile` (a photo still wins), the small one in the gear page's placeholder. `GearIcon` and its tokens go if nothing else uses them.
+- **Re-check after**: the tile's footprint and baseline (37i, `component.gearTile`), the type icon slot's share and centre (37p) if the icon stays, the gear page's placeholder at its size, and that a gear photo still wins over the drawing.

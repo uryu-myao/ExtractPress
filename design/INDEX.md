@@ -209,7 +209,8 @@ One dated line per change to the file or a token value, with its reason. Complet
 | `design-response-next.md` | **Design's replies, newest first**, each with a "For Code" part. The current source for any decision newer than `design-system.md`'s changelog |
 | `handoff/handoff-README.md` | which handoff file and design-file version is current, and which file wins where they overlap |
 | `handoff/handoff-*.md` | Design's specs to build from (Round 14, 21, 22, 23, Records, ground). Read through the README's table |
-| `handoff/2026-10-11/` | a dated handoff bundle (icons, SE screenshots) |
+| `handoff/2026-10-11/` | a dated handoff bundle (SE screenshots). Its `icons.md` is an October inventory, **out of date**: the current one is `visual-assets.md` |
+| `visual-assets.md` · `visual/` | **the brief for icons and illustrations** (round 1, 2026-12-03): the style anchor (the app icon), the references, every asset's slot, delivery format, open decisions D1–D6. References in `visual/references/`, deliveries in `visual/delivery/` |
 | `screens/ExtractPress-design.dc.html` | the design file with every board; `support.js` its runtime; `iap-review/` the App Store review screenshots |
 
 ### History (do not take values from these)
