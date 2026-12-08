@@ -1,5 +1,45 @@
 # Design response — design-missing.md
 
+## Taste DNA: the axes as a position (2026-12-02, Uryu's comment)
+
+**Decided (Uryu, 2026-12-08): A, a ruler and a pin (41b). Build it.** B (41c) and C (41d) stay on the canvas as a record.
+
+The boards are Turn 40: **41a** (now), **41b** (A), **41c** (B) and **41d** (C). All four use the same values.
+
+### For Code
+
+- **Where**: every read-only axis row, meaning the Home DNA card, the DNA page (8f) and the readouts on 5b / 2c. The row's height and structure are unchanged (title 88 · track · reading). The **5b sliders are inputs and stay as they are**.
+- **Track**: there's no fill any more. Draw a 1.5 #C8BCB4 line across the track's width, with five ticks at 1, 2, 3, 4 and 5 (0 / 25 / 50 / 75 / 100 %), each 1.5 wide and 7 tall, centred on the line, in #C8BCB4.
+- **Pin**: 4 × 20 in the axis colour (`color.axis.*`), centred on the value: x = (value − 1) ÷ 4 of the track width. It's clamped so it never runs past either end.
+- **Scale words**: once per card, above the first row and aligned to the track: FAINT over 1, MEDIUM over 3, STRONG over 5. Archivo 9 / 700, .12em, #9B8F87, with 6 below them.
+- **Reading**: the step word (Faint / Light / Medium / Bold / Strong), in Instrument Serif italic 14 / 20, sentence case, #6B5D55. It's left-aligned 6 after the track's end, in a 48 column. The axis name stays Archivo 10 / 700 caps in ink.
+- **Not noted yet**: the ruler is drawn, with the words on a surface patch in the middle, and there's no pin or reading.
+- **Previous value** (8f's change view): a #C8BCB4 pin of the same size, drawn behind the current one.
+- Rows stay 14 apart.
+
+**The problem (41a).** The colour runs from the left edge to the value. So the coloured part reads as "the amount", and the pale part to its right as "nothing". On a 1–5 scale both sides mean something, and the mark that carries the meaning (the 2 px tick at the value) is the quietest thing in the row.
+
+**A · A ruler and a pin (41b), my pick**
+
+- **No fill.** Every row is the same ruler: a 1.5 line with five ticks at 1–5 (7 tall, #C8BCB4).
+- **The pin**: the value is 4 wide and 20 tall, in the axis colour, standing across the line.
+- **The scale words**, once above the rows: FAINT · MEDIUM · STRONG (9 / 700, #9B8F87). The step word at the right of each row stays.
+- **The step word is set apart from the axis name** (Uryu, 2026-12-03). It's Instrument Serif italic 14 / 20, sentence case, #6B5D55, left-aligned 6 after the track's end in a 48 column ("Bold", not BOLD; Uryu, 2026-12-08: closer to the axis). The name stays Archivo 10 / 700 caps in ink. So the left reads as a label and the right as a reading. It's the same on all four boards.
+- **It keeps the row** (title · track · word, same height). 5b, 8f and the Home card each change one drawing and nothing else.
+- **Not noted yet**: the ruler with the words on a patch, and no pin.
+- **A previous value** (8f): a #C8BCB4 pin of the same size behind the new one.
+
+**B · Five cells (41c)**
+
+- The cell that the value falls in is filled. It reads instantly and matches the step words.
+- **Cost**: it rounds. 3.2 and 3.4 show the same, so a drift of 0.3 is invisible until it crosses a half. The weighted average's precision is lost.
+
+**C · One scale, a profile (41d)**
+
+- Five shared vertical guides run through all the rows. Each value is a 12 square in its axis colour, and a 1.5 ink line joins them.
+- It makes the five readings one recognisable shape.
+- **Cost**: the line implies an order between the axes that doesn't exist, and it's a new kind of chart. Better as the DNA page's hero than the Home card.
+
 ## First setup's bag step (36d) on the bag page (2026-11-28; round number to be assigned)
 
 The boards are Turn 39: **40a** (before the photo), **40b** (photo in) and **40c** (36c and 36d side by side). They supersede 36d.

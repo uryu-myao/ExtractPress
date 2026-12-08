@@ -3,7 +3,7 @@ import Reanimated from 'react-native-reanimated';
 import { formatDay } from '../constants/dates';
 import { stepWordOf, TASTE_AXES } from '../constants/tasteAxes';
 import { color, shape, size, space, spacing, state as pressState } from '../theme/tokens';
-import AxisReadout from './base/AxisReadout';
+import AxisReadout, { AxisReadouts } from './base/AxisReadout';
 import Badge from './base/Badge';
 import Chevron from './base/Chevron';
 import Text from './base/Text';
@@ -74,20 +74,21 @@ export function DnaStamp({ state, onPress }) {
 
 /**
  * The registry's axes as the card draws them: one AxisReadout line each
- * (31b), spacing.gap.section apart. Shared with 8f, which adds the step-word
- * column at the right (`bands`, 31d): STEP_WORDS (tasteAxes.js), from the
- * same value, so a word can't disagree with its bar. An axis with nothing
- * noted has an empty word column: its readout already says "Not noted yet".
+ * (41b: a ruler and a pin), under the scale named once (AxisReadouts).
+ * Shared with 8f, which adds the step-word column at the right (`bands`,
+ * 31d): STEP_WORDS (tasteAxes.js), from the same value, so a word can't
+ * disagree with its pin. An axis with nothing noted has an empty word
+ * column: its readout already says "Not noted yet".
  */
 export function DnaAxes({ dna, bands = false, style }) {
   return (
-    <View style={[styles.axisList, style]}>
+    <AxisReadouts step={bands} style={style}>
       {TASTE_AXES.map((axis) => {
         const value = dna.axes[axis.id].value;
         const band = stepWordOf(value);
         return <AxisReadout key={axis.id} axis={axis.id} value={value} step={bands} accessibilityLabel={`${axis.label}, ${band ?? 'not noted'}`} />;
       })}
-    </View>
+    </AxisReadouts>
   );
 }
 
@@ -178,8 +179,5 @@ const styles = StyleSheet.create({
   },
   openPressed: {
     backgroundColor: pressState.pressed.row,
-  },
-  axisList: {
-    gap: spacing.gap.section,
   },
 });

@@ -89,7 +89,7 @@ Board IDs (`1b`, `5a`, `37f` …) are the design file's boards; every doc and ev
 
 **Border colour: who gets ink** (Round 22). Width says what an edge is; colour says whether the box acts. **A control → ink** (`border.strong`): a box whose whole body is the thing you press and holds only its own label, glyph or value. **A container → quiet** (`border.container`, 2px): anything that encloses information or other things, including a card that leads elsewhere (leading somewhere is the chevron's job). Chrome edges (bar, foot panel, sheet top) are quiet.
 
-**Type**: two families, Archivo (sans) and Instrument Serif. Three weights, 500 / 600 / 700; **400 does not exist** for Archivo. The serif is used for exactly three things: screen titles, numerals and statistics, and the tasting-note text. **No italics anywhere.**
+**Type**: two families, Archivo (sans) and Instrument Serif. Three weights, 500 / 600 / 700; **400 does not exist** for Archivo. The serif is used for screen titles, numerals and statistics, the tasting-note text, and (since 41b, 2026-12-08) a taste axis readout's step word. **No italics anywhere, except that step word** (`textStyle.axisStep`, Uryu 2026-12-08).
 
 **Spacing**: nine steps, `2 · 4 · 6 · 8 · 12 · 14 · 16 · 20 · 28`. 14 is deliberate; do not normalise it; do not add steps.
 
@@ -119,11 +119,11 @@ Composite styles only, no overrides (patching one property = define a new style)
 
 ### §4 Spacing and layout
 
-Designers pick semantic tokens, not primitives: `inset.container` / `inset.control` (14 / 16), `inset.controlCompact` (8 / 8), `badge.inline` / `badge.standalone`, `gap.tight` 4 (one meaning unit), `gap.row` 8 (between items), `gap.section` 12 (between sections, and inside an enclosed surface), `gap.axis` 20 (axis rows only). `margin.container` has no default: choose at the point of use. Layout: `layout.gutter` 22 is the only horizontal screen padding; screen top 60 / bottom 34 against the safe area, whichever is larger. Optical negative margins are kept verbatim.
+Designers pick semantic tokens, not primitives: `inset.container` / `inset.control` (14 / 16), `inset.controlCompact` (8 / 8), `badge.inline` / `badge.standalone`, `gap.tight` 4 (one meaning unit), `gap.row` 8 (between items), `gap.section` 12 (between sections, and inside an enclosed surface), `gap.readout` 14 (axis readout rows, 41b), `gap.axis` 20 (axis rows only). `margin.container` has no default: choose at the point of use. Layout: `layout.gutter` 22 is the only horizontal screen padding; screen top 60 / bottom 34 against the safe area, whichever is larger. Optical negative margins are kept verbatim.
 
 ### §5 Size tokens
 
-Fixed dimensions, never snapped to the spacing scale: tap target 44; buttons primary 56 / row 44 / compact 40; control row 52; field 46; checkbox 24; switch 52 × 30; the axis row's columns (title 88 · track · reading 56); sheet handle 56 × 5; bar 56. A dimension computed from others is written in §9 as its formula.
+Fixed dimensions, never snapped to the spacing scale: tap target 44; buttons primary 56 / row 44 / compact 40; control row 52; field 46; checkbox 24; switch 52 × 30; the axis row's columns (title 88 · track · reading 56, a readout's step word 48); the readout's ruler (line 1.5, tick 1.5 × 7, pin 4 × 20, 41b); sheet handle 56 × 5; bar 56. A dimension computed from others is written in §9 as its formula.
 
 ### §6 Icon tokens
 

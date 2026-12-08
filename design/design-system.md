@@ -47,8 +47,8 @@ Non-negotiable, and each one is a measured fact rather than a preference.
 ### Type
 - **Two families only**: `Archivo` (sans) and `Instrument Serif` (serif).
 - **Three weights only: 500 / 600 / 700. Regular (400) does not exist in this design — 0 occurrences across 30 screens. The lightest weight is 500. Do not use 400 on new screens.** Body copy is set at 500 deliberately.
-- **Instrument Serif is used for exactly three things**: screen titles (`display.lg`, `display.sm`), statistics and numerals (`numeral.lg` for the cup count, `numeral.inline` for ratings, times like "08:00", temperatures like "92°"), and the tasting-note input field (the single italic exception). **It is never used for** body copy, labels, buttons, chips/badges, list-row titles, form labels or navigation — all of those are Archivo.
-- **No italics anywhere in the app** (decided 2026-10-12, on device). The mocks' one italic, 5b's My words, is set upright (`text.note`). Do not use italics.
+- **Instrument Serif is used for exactly three things**: screen titles (`display.lg`, `display.sm`), statistics and numerals (`numeral.lg` for the cup count, `numeral.inline` for ratings, times like "08:00", temperatures like "92°"), and the tasting-note input field; since 2026-12-08 also a taste axis readout's step word (`textStyle.axisStep`, 41b, set italic: see the next rule). **It is never used for** body copy, labels, buttons, chips/badges, list-row titles, form labels or navigation — all of those are Archivo.
+- **No italics anywhere in the app** (decided 2026-10-12, on device). The mocks' one italic, 5b's My words, is set upright (`text.note`). Do not use italics. **One exception (Uryu, 2026-12-08, Turn 40, 41b)**: a taste axis readout's step word, `textStyle.axisStep` (Instrument Serif italic 14 / 20), so the reading on the right is set apart from the axis name on the left. The italic face is loaded for that style only.
 
 ### Spacing
 - The scale is **9 steps: 2 · 4 · 6 · 8 · 12 · 14 · 16 · 20 · 28**.
@@ -1181,7 +1181,20 @@ The input of Taste DNA, on 5b only. **Its display is a different component, Axis
 ### Taste axis readout (AxisReadout — spec 2026-10-07, built 2026-10-11; unipolar one-line row since 2026-11-14, Turn 30, 31b)
 The display of axis values: Home's card (1b / 4a / 4b), 5c, 2c, 11a and 8f. It is **not operable** and belongs to the read-only bar family of `beanFreshness`.
 
-**Current (31b / 31d, 2026-11-14) — supersedes everything below where they differ.** One line per axis, 17 tall (`meta`'s line height), rows `spacing.gap.section` (12) apart (every readout list sits inside a framed card):
+**Current: a ruler and a pin (Turn 40, 41b; decided by Uryu 2026-12-08, built the same day) — supersedes everything below where they differ.** Source: `design-response-next.md`, "Taste DNA: the axes as a position", For Code. Every read-only axis row (Home's card, 2c, 5c, 11a, 8f); 5b's sliders are inputs and unchanged.
+
+| part | value |
+|---|---|
+| row | `size.axisRuler.pin.h` (20) tall; rows `spacing.gap.readout` (14) apart; title 88 · `space[8]` · ruler · (`space[6]` · step 48) |
+| ruler | a `size.axisRuler.line` (1.5) rule in `border.muted` across the track, and a 1.5 × 7 tick (`size.axisRuler.tick`) in `border.muted` at each whole number, 0 / 25 / 50 / 75 / 100 %, the end ticks flush inside the track. **No fill** (41a's problem: a fill reads as "the amount" and the pale side as "nothing") |
+| pin | 4 × 20 (`size.axisRuler.pin`) in the axis's `color.axis.*`, centred on (value − 1) / 4, kept inside the track (flush left at 1, flush right at 5) |
+| scale | once per card, above the first row, on the track's columns (`AxisReadouts`): FAINT over 1 (flush left), MEDIUM over 3 (centred), STRONG over 5 (flush right), `textStyle.axisScale` (9 / 700 caps .12em) in `text.placeholder`, `space[6]` above the rows. Hidden from VoiceOver: each row reads its own word |
+| step (8f) | optional `step`: the step word (Faint … Strong, nearest whole number), `textStyle.axisStep` (Instrument Serif **italic** 14 / 20, sentence case; §1 Type's one exception) in `text.muted`, left-aligned in a `size.axisColumn.step` (48) column `space[6]` after the ruler |
+| not noted | the ruler, no pin, no step word; "Not noted yet" / "Not noted" on a `surface.raised` patch in the middle, as before |
+| previous (5c) | a `border.muted` pin of the same size behind the current one. 5c's legend key is that pin |
+| tone | sets the empty words only. **Open (TODO(Design))**: the marker carried computed (`text.muted`) vs entered (`border.accent`) until 41b; every pin is now the axis colour, so 2c / 11a and the profile's readouts look alike |
+
+*Superseded 2026-12-08 — 31b / 31d (2026-11-14):* One line per axis, 17 tall (`meta`'s line height), rows `spacing.gap.section` (12) apart (every readout list sits inside a framed card):
 
 | part | value |
 |---|---|
@@ -1530,4 +1543,5 @@ One line per change to this document or to the token values, with the reason.
 - 2026-11-29 — §1 Pressed: a shelf tile (bag or gear) scales its object on a press, not its caption (Uryu).
 - 2026-11-29 — §1 Haptics: the star rating's graded case (selection per star; light / medium / heavy at 3 / 4 / 5, with `StarBurst`), and slide to pick on 5a's stars (Uryu).
 - 2026-12-02 — §1 Animation systems revised: timed animations on Reanimated (120Hz on ProMotion, where RN Animated ran at 60; heights off the JS thread); a sheet starts its slide on its first layout and slides by its own height; the sheet's dim is one composited colour, not two layers under a group opacity. Scroll-linked values stay on Animated. OQ-7 resolved. Checked on device by Uryu: much smoother.
+- 2026-12-08 — §9 Taste axis readout redrawn to 41b (Turn 40, decided by Uryu): a ruler (1.5 rule, ticks at 1–5) and a 4 × 20 pin in the axis colour, no fill; the scale named once per card (`AxisScale` / `AxisReadouts`); rows 14 apart (`spacing.gap.readout`); 8f's step word in Instrument Serif italic in a 48 column. §1 Type gains its one italic (`textStyle.axisStep`). **Tokens added**: `size.axisRuler` (line 1.5, tick 1.5 × 7, pin 4 × 20), `spacing.gap.readout` (14), `textStyle.axisScale`, `textStyle.axisStep`; `size.axisColumn.step` 56 → 48. Open: entered and computed no longer differ in the readout.
 - 2026-12-03 — Housekeeping with `design/INDEX.md`: §2 "the four axes" → five; §5 `size.tabBar.height` 60 → 56 (Round 23, as built); the header points to the index for decisions after 2026-11-17 not yet folded into §9.

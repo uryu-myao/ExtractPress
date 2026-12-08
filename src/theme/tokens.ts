@@ -117,10 +117,10 @@ export const color = {
   /**
    * The taste axes' identity colours (Design Round 21, 23a; Turn 30, 31a).
    * One per axis in the registry (src/constants/tasteAxes.js), keyed by its
-   * colorToken, and used for those axes only (AxisReadout's fill, the change
-   * tags' key), never as text, never for anything else. They say which axis
-   * and nothing more: not good or bad, not entered or computed (the marker
-   * says that), not in force. Outside §1's three roles, like icon.rating.
+   * colorToken, and used for those axes only (AxisReadout's pin since 41b,
+   * 2026-12-08, its fill before; the change tags' key), never as text, never
+   * for anything else. They say which axis and nothing more: not good or
+   * bad, not entered or computed, not in force. Outside §1's three roles, like icon.rating.
    * Contrast on track / card / ground: 3.08–5.21 / 4.28–7.24 / 3.78–6.40.
    * A new axis is one registry entry plus one colour here, picked into the
    * set's ΔE00 band (31a: 20.1–57.7); check:dna fails if the two disagree.
@@ -283,10 +283,9 @@ export const textStyle = {
   /** A pushed page's title in caps beside Back: 8f, 8g (21a, 21d) and Licences. 13 / 700 · 0.12em x 13. 2026-11-10. */
   titleCaps:     { fontFamily: 'Archivo', fontSize: 13, fontWeight: '700', letterSpacing: 1.56, textTransform: 'uppercase' },
   /**
-   * A taste axis's name in its title column (31b, 31d: "5b's axisLabel"),
-   * and 8f's step word beside the bar. 10 / 700 caps · 0.06em x 10. Ink for
-   * the name, text.secondary for the step word. lineHeight 17: meta's, the
-   * readout row's height. 2026-11-14.
+   * A taste axis's name in its title column (31b, 31d: "5b's axisLabel").
+   * 10 / 700 caps · 0.06em x 10, ink. lineHeight 17: meta's. 2026-11-14.
+   * (8f's step word was this style in text.secondary until 41b: axisStep.)
    */
   axisLabel:     { fontFamily: 'Archivo', fontSize: 10, fontWeight: '700', lineHeight: 17, letterSpacing: 0.6, textTransform: 'uppercase' },
   /**
@@ -295,6 +294,20 @@ export const textStyle = {
    * marks an absence, not information. Do not "fix" the contrast. 2026-11-14.
    */
   axisEmpty:     { fontFamily: 'Archivo', fontSize: 11, fontWeight: '500', lineHeight: 17 },
+  /**
+   * The readout's scale, named once per card over the ruler (41b, decided
+   * 2026-12-08): FAINT over 1, MEDIUM over 3, STRONG over 5. 9 / 700 caps ·
+   * 0.12em x 9, text.placeholder. lineHeight UNDECLARED.
+   */
+  axisScale:     { fontFamily: 'Archivo', fontSize: 9, fontWeight: '700', letterSpacing: 1.08, textTransform: 'uppercase' },
+  /**
+   * A readout's step word at the end of the ruler (41b; Uryu, 2026-12-03:
+   * set apart from the axis name, so the left reads as a label and the right
+   * as a reading): Instrument Serif ITALIC 14 / 20, sentence case
+   * ("Bold"), text.muted. The app's one italic: §1 Type's exception,
+   * decided with 41b (Uryu, 2026-12-08).
+   */
+  axisStep:      { fontFamily: 'Instrument Serif', fontSize: 14, fontWeight: '400', fontStyle: 'italic', lineHeight: 20 },
   /**
    * A detail row's label (31g / 32a "About the coffee": Origin, Region,
    * Process; 29b draws 19a's date rows in this family): 14 / 600,
@@ -441,11 +454,14 @@ export const spacing = {
     /** between items */
     row:     space[8],
     /**
-     * between sections, between cards, and inside an enclosed surface —
-     * including the taste axis readout rows (31b, 12 apart), which always
-     * sit inside a framed card (2026-11-14: no third name for 12).
+     * between sections, between cards, and inside an enclosed surface
      */
     section: space[12],
+    /**
+     * between taste axis readout rows (41b, 2026-12-08: 14; they were
+     * gap.section's 12 from 31b, 2026-11-14). Always inside a framed card.
+     */
+    readout: space[14],
     /** taste-axis groups only — an internal rhythm of the axis component */
     axis:    space[20],
     /**
@@ -554,14 +570,21 @@ export const size = {
   meter: { track: 4 },
   marker: { line: { w: 2, h: 14 } },
   /**
+   * The taste axis readout's ruler (41b, decided 2026-12-08): a `line`-thick
+   * rule across the track with a tick at each whole number (1–5), and the
+   * value as a pin standing across it. The row is the pin's height.
+   */
+  axisRuler: { line: 1.5, tick: { w: 1.5, h: 7 }, pin: { w: 4, h: 20 } },
+  /**
    * The column grid every taste axis row shares, input (5b, 30c / 30d) and
    * readout (31b / 31d): the axis name in a fixed title column on the left
    * (88, set by ja's アフターテイスト at 85; a longer title wraps, the column
    * never widens), the track filling the rest, and a right column: 5b's
-   * reading (the number and ✕, or "Not noted") or 8f's step word. Fixed, so
-   * every track starts and ends on the same x in every state and language.
+   * reading (the number and ✕, or "Not noted") or a readout's step word
+   * (48 since 41b, 6 after the track; was 56, 8 after). Fixed, so every
+   * track starts and ends on the same x in every state and language.
    */
-  axisColumn: { title: 88, reading: 56, step: 56 },
+  axisColumn: { title: 88, reading: 56, step: 48 },
   dot: { bullet: 6 },
   sheet: {
     handle: { w: 56, h: 5 },

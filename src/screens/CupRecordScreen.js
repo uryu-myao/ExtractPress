@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
-import AxisReadout from '../components/base/AxisReadout';
+import AxisReadout, { AxisReadouts } from '../components/base/AxisReadout';
 import Badge from '../components/base/Badge';
 import FieldRow from '../components/base/FieldRow';
 import Chevron from '../components/base/Chevron';
@@ -46,7 +46,7 @@ import ScreenFrame from './ScreenFrame';
  * dashed frame: §8 keeps dashed for empty states.
  *
  * "Where it sat" draws this cup's own values: AxisReadout's entered tone
- * (the axis colour's fill, a brown marker; Design Round 21, 23g), as 11a.
+ * (a pin in the axis colour on the ruler, 41b; "Not noted" with no "yet"), as 11a.
  * "Feeds my taste DNA" holds the sentence and the change tags (23g), from
  * the stored dna_change, so they match what 5c showed at save time.
  *
@@ -184,7 +184,7 @@ export default function CupRecordScreen({ id, onBack, onEdit }) {
             <Text variant="body" color="muted">
               {`${noted} of ${TASTE_AXES.length} axes noted. Untouched ones stay out of my taste DNA.`}
             </Text>
-            <View style={styles.axes}>
+            <AxisReadouts style={styles.axes}>
               {TASTE_AXES.map((axis) => {
                 const value = cup.axes[axis.id] ?? null;
                 return (
@@ -197,7 +197,7 @@ export default function CupRecordScreen({ id, onBack, onEdit }) {
                   />
                 );
               })}
-            </View>
+            </AxisReadouts>
           </View>
         </View>
 
@@ -306,7 +306,6 @@ const styles = StyleSheet.create({
   },
   axes: {
     marginTop: spacing.gap.section,
-    gap: spacing.gap.section,
   },
   flavours: {
     flexDirection: 'row',

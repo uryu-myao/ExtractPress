@@ -1,32 +1,37 @@
 import { StyleSheet, View } from 'react-native';
-import AxisReadout from '../../components/base/AxisReadout';
+import AxisReadout, { AxisReadouts } from '../../components/base/AxisReadout';
 import { TASTE_AXES } from '../../constants/tasteAxes';
 import { color, shape, spacing } from '../../theme/tokens';
 import { HarnessCase, HarnessGroup, HarnessPage } from '../harness';
 
 /**
- * AxisReadout (31b / 31d) in every state, on a raised card as it is shown.
- * Check value 1 against Not noted first: a tick flush left on an empty track
- * against words with no tick, in colour and in greyscale.
+ * AxisReadout (41b: a ruler and a pin) in every state, on a raised card
+ * under the scale, as it is shown. Check value 1 against Not noted first: a
+ * pin flush left on the ruler against words with no pin, in colour and in
+ * greyscale.
  */
 const [A, B, C, D, E] = TASTE_AXES;
 
-function Card({ children }) {
-  return <View style={styles.card}>{children}</View>;
+function Card({ step = false, children }) {
+  return (
+    <View style={styles.card}>
+      <AxisReadouts step={step}>{children}</AxisReadouts>
+    </View>
+  );
 }
 
 export default function AxisReadoutPage() {
   return (
     <HarnessPage>
       <HarnessGroup title="value 1 beside Not noted (computed)">
-        <HarnessCase label="1 — the marker flush left is the reading · Not noted yet — no marker">
+        <HarnessCase label="1 — the pin flush left is the reading · Not noted yet — no pin">
           <Card>
             <AxisReadout axis={B.id} value={1} />
             <AxisReadout axis={E.id} value={null} />
           </Card>
         </HarnessCase>
       </HarnessGroup>
-      <HarnessGroup title="computed (Home, 5c, 8f): marker text.muted">
+      <HarnessGroup title="computed (Home, 5c, 8f)">
         <HarnessCase label="every axis: 1 · 2.5 · 3.5 · 5 · not noted">
           <Card>
             {TASTE_AXES.map((axis, i) => (
@@ -35,7 +40,7 @@ export default function AxisReadoutPage() {
           </Card>
         </HarnessCase>
       </HarnessGroup>
-      <HarnessGroup title="entered (2c, 11a): marker border.accent">
+      <HarnessGroup title="entered (2c, 11a): Not noted, no yet">
         <HarnessCase label="3.5 · 5 · 1 · Not noted">
           <Card>
             <AxisReadout axis={A.id} tone="entered" value={3.5} />
@@ -45,16 +50,16 @@ export default function AxisReadoutPage() {
           </Card>
         </HarnessCase>
       </HarnessGroup>
-      <HarnessGroup title="8f: the 56 step-word column">
+      <HarnessGroup title="8f: the 48 step-word column (serif italic)">
         <HarnessCase label="3.8 Bold · 2.3 Light · 2.9 Medium · 1.2 Faint · not noted">
-          <Card>
+          <Card step>
             {TASTE_AXES.map((axis, i) => (
               <AxisReadout key={axis.id} axis={axis.id} step value={[3.8, 2.3, 2.9, 1.2, null][i % 5]} />
             ))}
           </Card>
         </HarnessCase>
       </HarnessGroup>
-      <HarnessGroup title="5c: before (border.muted) under after">
+      <HarnessGroup title="5c: the before pin (border.muted) behind the after pin">
         <HarnessCase label="3.4 → 3.1 (down) · 2 → 2.3 (up)">
           <Card>
             <AxisReadout axis={A.id} previous={3.4} value={3.1} />
@@ -73,6 +78,5 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface.raised,
     paddingVertical: spacing.inset.container.v,
     paddingHorizontal: spacing.inset.container.h,
-    gap: spacing.gap.section,
   },
 });

@@ -3,7 +3,7 @@ import {
   Archivo_600SemiBold,
   Archivo_700Bold,
 } from '@expo-google-fonts/archivo';
-import { InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif';
+import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
 import { Platform } from 'react-native';
 
 /**
@@ -19,6 +19,7 @@ export const fontAssets = {
   Archivo_600SemiBold,
   Archivo_700Bold,
   InstrumentSerif_400Regular,
+  InstrumentSerif_400Regular_Italic,
 };
 
 const FACES = {
@@ -29,7 +30,9 @@ const FACES = {
   },
   'Instrument Serif': {
     400: 'InstrumentSerif_400Regular',
-    // No italic face: the app uses no italics (2026-10-12).
+    // The app's one italic: the taste axis readout's step word
+    // (textStyle.axisStep, 41b, Uryu 2026-12-08). No other style may use it.
+    '400italic': 'InstrumentSerif_400Regular_Italic',
   },
 };
 
@@ -43,6 +46,7 @@ const NATURAL_LINE_EM = {
   Archivo_600SemiBold: 1.088,
   Archivo_700Bold: 1.088,
   InstrumentSerif_400Regular: 1.3,
+  InstrumentSerif_400Regular_Italic: 1.3,
 };
 
 /**

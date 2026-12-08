@@ -1,67 +1,113 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AXIS_SCALE, axisById, stepWordOf } from '../../constants/tasteAxes';
+import { AXIS_SCALE, axisById, STEP_WORDS, stepWordOf } from '../../constants/tasteAxes';
 import { axisColor } from '../../theme/axisColor';
-import { color, size, space, textStyle } from '../../theme/tokens';
+import { color, size, space, spacing } from '../../theme/tokens';
 import Text from './Text';
 
 /**
- * AxisReadout (design-system.md §9 Taste axis readout; Turn 30, 31b / 31d):
- * one read-only line per axis, 17 tall.
+ * AxisReadout (design-system.md §9 Taste axis readout; a ruler and a pin,
+ * Turn 40, 41b, decided by Uryu 2026-12-08; one line per axis since Turn 30,
+ * 31b / 31d): one read-only line per axis, size.axisRuler.pin.h (20) tall.
  *
  *   title   size.axisColumn.title (88): the axis's name, textStyle
- *           axisLabel (10 / 700 caps .06em), ink. NO COLOUR KEY: the name
- *           says which axis, the fill shows its colour.
- *   track   size.meter.track (4) on border.subtle, filling the rest of the
- *           line (gap space[8] from the title)
- *   fill    from the left edge to (value − 1) / 4, in the axis's colour
- *   marker  size.marker.line (2 × 14) at the value, kept inside the track:
- *           flush left at 1, flush right at 5, centred on the value between.
- *           LOAD-BEARING AT 1: the fill is zero wide there, and the marker
- *           flush left IS the reading.
- *   step    optional (8f, `step`): a size.axisColumn.step (56) column at
- *           the right with the step word (Faint … Strong, nearest whole
- *           number), axisLabel in text.secondary, right-aligned. No numbers:
- *           a profile is an estimate, not a reading.
+ *           axisLabel (10 / 700 caps .06em), ink. No colour key.
+ *   ruler   space[8] after the title, filling the rest of the line: a
+ *           size.axisRuler.line (1.5) rule in border.muted, with a tick
+ *           (1.5 × 7, border.muted) at each whole number, 1–5 at 0 / 25 / 50
+ *           / 75 / 100 %. The end ticks sit inside the track, flush with
+ *           its ends, as the pin does.
+ *   pin     4 × 20 in the axis's colour, centred on (value − 1) / 4 of the
+ *           track and kept inside it (flush left at 1, flush right at 5).
+ *           NO FILL (41a's problem): a fill reads as "the amount" and the
+ *           pale side as "nothing", while on a 1–5 scale both sides mean
+ *           something. Left and right of the pin look the same.
+ *   step    optional (`step`): the step word (Faint … Strong, the nearest
+ *           whole number), textStyle axisStep (Instrument Serif italic
+ *           14 / 20, sentence case) in text.muted, left-aligned 6 after the
+ *           track in a size.axisColumn.step (48) column. So the left reads as
+ *           a label and the right as a reading. No numbers: a profile is an
+ *           estimate, not a reading.
  *
- * Marker colour carries the role (§1, §23a; tone):
- *   computed  a value worked out from records (Home, 5c, 8f): text.muted
- *   entered   one cup's own value (2c, 11a): border.accent
+ * tone ('computed' | 'entered') now sets the empty words only. Until 41b it
+ * also set the marker's colour (computed text.muted, entered border.accent,
+ * §1 Colour roles); 41b draws every pin in the axis colour.
+ * TODO(Design): 2c / 11a (entered) and Home / 5c / 8f (computed) now look
+ * the same; the screen's heading is all that tells them apart.
  *
- * Not noted (value null): no marker anywhere, no fill; "Not noted yet"
+ * Not noted (value null): the ruler, no pin, no step word; "Not noted yet"
  * (computed: a later cup can still note it) or "Not noted" (entered: that
- * cup's axes can't change) centred over the track on a surface.raised
- * patch padded space.8 each side, textStyle axisEmpty in text.placeholder.
- * That is 3.08:1, under the text floor ON PURPOSE: it marks an absence, not
+ * cup's axes can't change) centred over the ruler on a surface.raised patch
+ * padded space.8 each side, textStyle axisEmpty in text.placeholder. That
+ * is 3.08:1, under the text floor ON PURPOSE: it marks an absence, not
  * information. Do not "fix" the contrast. Value 1 and Not noted can't be
- * read as each other: one is a tick at the left end of an empty track, the
- * other is words and no tick, in colour and in greyscale alike.
+ * read as each other: one is a pin at the left end, the other is words and
+ * no pin, in colour and in greyscale alike.
  *
- * previous (5c): the earlier value under the current one, in border.muted —
- * its fill from the left edge and its own marker (§9).
+ * previous (5c): the earlier value as a border.muted pin of the same size,
+ * drawn behind the current one.
  *
  * Shown on raised cards (Home's card, 2c, 5c, 11a, 8f), which the patch
- * matches. Rows stack spacing.gap.section (12) apart; the caller sets that.
+ * matches, always inside AxisReadouts, which names the scale once above the
+ * rows and sets them spacing.gap.readout (14) apart.
  *
  * Props: axis (a TASTE_AXES id), value 1–5 or null, tone, previous, step,
  * accessibilityLabel (default: "‹Axis›, ‹step word›" or "not noted").
  */
-const MARKER = {
-  computed: color.text.muted,
-  entered: color.border.accent,
-};
 const GHOST = color.border.muted;
-const MARKER_W = size.marker.line.w;
+const RULE = color.border.muted;
+const PIN_W = size.axisRuler.pin.w;
+const TICK_W = size.axisRuler.tick.w;
 
 /** A 1–5 reading as a share of the track, 1 at the left edge. */
 const share = (v) => (v - AXIS_SCALE.min) / (AXIS_SCALE.max - AXIS_SCALE.min);
 
-/** The marker's left edge for a share of a track `w` wide: centred on it, never past either end. */
-const markerLeft = (w, s) => Math.min(Math.max(w * s - MARKER_W / 2, 0), Math.max(w - MARKER_W, 0));
+/** A mark's left edge, `markW` wide, for a share of a track `w` wide: centred on it, never past either end. */
+const markLeft = (w, s, markW) => Math.min(Math.max(w * s - markW / 2, 0), Math.max(w - markW, 0));
+
+/** The whole numbers' shares: where the ticks go. */
+const TICKS = STEP_WORDS.map((_, i) => share(AXIS_SCALE.min + i));
 
 /** The axis's 12 × 4 colour key (Round 21): the change tags only since 31b. Decorative, so never read out. */
 export function AxisKey({ axis, style }) {
   return <View style={[styles.key, { backgroundColor: axisColor(axis) }, style]} importantForAccessibility="no" accessibilityElementsHidden />;
+}
+
+/**
+ * The scale, named once per card above the first row (41b): FAINT over 1,
+ * MEDIUM over 3, STRONG over 5, textStyle axisScale in text.placeholder,
+ * on the track's columns (the title's 88 + 8 before it, the step column
+ * after it when the rows have one), space[6] above the rows. Decorative: each
+ * row reads its own step word out.
+ */
+export function AxisScale({ step = false }) {
+  return (
+    <View style={styles.scaleRow} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <View style={styles.titleGap} />
+      <View style={styles.scaleWords}>
+        <Text variant="axisScale" color="placeholder" style={styles.scaleLeft}>
+          {STEP_WORDS[0]}
+        </Text>
+        <Text variant="axisScale" color="placeholder" style={styles.scaleMiddle}>
+          {STEP_WORDS[2]}
+        </Text>
+        <Text variant="axisScale" color="placeholder" style={styles.scaleRight}>
+          {STEP_WORDS[STEP_WORDS.length - 1]}
+        </Text>
+      </View>
+      {step ? <View style={styles.stepGap} /> : null}
+    </View>
+  );
+}
+
+/** A card's axis rows (41b): the scale once, then the rows spacing.gap.readout (14) apart. */
+export function AxisReadouts({ step = false, style, children }) {
+  return (
+    <View style={style}>
+      <AxisScale step={step} />
+      <View style={styles.rows}>{children}</View>
+    </View>
+  );
 }
 
 export default function AxisReadout({ axis, value, tone = 'computed', previous = null, step = false, accessibilityLabel }) {
@@ -78,12 +124,12 @@ export default function AxisReadout({ axis, value, tone = 'computed', previous =
         {entry?.label}
       </Text>
       <View style={styles.bar} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-        <View style={styles.track}>
-          {previous != null ? <View style={[styles.fill, { width: `${share(previous) * 100}%`, backgroundColor: GHOST }]} /> : null}
-          {has ? <View style={[styles.fill, { width: `${share(value) * 100}%`, backgroundColor: axisColor(axis) }]} /> : null}
-        </View>
-        {previous != null && width ? <View style={[styles.marker, { left: markerLeft(width, share(previous)), backgroundColor: GHOST }]} /> : null}
-        {has && width ? <View style={[styles.marker, { left: markerLeft(width, share(value)), backgroundColor: MARKER[tone] }]} /> : null}
+        <View style={styles.rule} />
+        {width
+          ? TICKS.map((s) => <View key={s} style={[styles.tick, { left: markLeft(width, s, TICK_W) }]} />)
+          : null}
+        {previous != null && width ? <View style={[styles.pin, { left: markLeft(width, share(previous), PIN_W), backgroundColor: GHOST }]} /> : null}
+        {has && width ? <View style={[styles.pin, { left: markLeft(width, share(value), PIN_W), backgroundColor: axisColor(axis) }]} /> : null}
         {has ? null : (
           <View style={styles.emptyLabel} pointerEvents="none">
             <Text variant="axisEmpty" color="placeholder" style={styles.patch}>
@@ -93,7 +139,7 @@ export default function AxisReadout({ axis, value, tone = 'computed', previous =
         )}
       </View>
       {step ? (
-        <Text variant="axisLabel" color="secondary" numberOfLines={1} style={styles.step}>
+        <Text variant="axisStep" color="muted" numberOfLines={1} style={styles.step}>
           {word ?? ''}
         </Text>
       ) : null}
@@ -105,40 +151,72 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space[8],
   },
   title: {
     width: size.axisColumn.title,
+    marginRight: space[8],
   },
   step: {
     width: size.axisColumn.step,
-    textAlign: 'right',
+    marginLeft: space[6],
   },
   key: {
     width: size.axis.key.w,
     height: size.axis.key.h,
   },
+  rows: {
+    gap: spacing.gap.readout,
+  },
+  scaleRow: {
+    flexDirection: 'row',
+    marginBottom: space[6],
+  },
+  titleGap: {
+    width: size.axisColumn.title + space[8],
+  },
+  stepGap: {
+    width: space[6] + size.axisColumn.step,
+  },
+  scaleWords: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  // Three equal thirds: the middle word's centre is the track's 50 %, the
+  // outer words sit flush with its ends.
+  scaleLeft: {
+    flex: 1,
+    textAlign: 'left',
+  },
+  scaleMiddle: {
+    flex: 1,
+    textAlign: 'center',
+  },
+  scaleRight: {
+    flex: 1,
+    textAlign: 'right',
+  },
   bar: {
     flex: 1,
-    // the row's slot: meta's line height, so an empty row is as tall as a filled one
-    height: textStyle.meta.lineHeight,
+    // the row's slot: the pin's height, so an empty row is as tall as a filled one
+    height: size.axisRuler.pin.h,
     justifyContent: 'center',
   },
-  track: {
-    height: size.meter.track,
-    backgroundColor: color.border.subtle,
+  rule: {
+    height: size.axisRuler.line,
+    backgroundColor: RULE,
   },
-  fill: {
+  tick: {
+    position: 'absolute',
+    top: (size.axisRuler.pin.h - size.axisRuler.tick.h) / 2,
+    width: size.axisRuler.tick.w,
+    height: size.axisRuler.tick.h,
+    backgroundColor: RULE,
+  },
+  pin: {
     position: 'absolute',
     top: 0,
-    bottom: 0,
-    left: 0,
-  },
-  marker: {
-    position: 'absolute',
-    top: (textStyle.meta.lineHeight - size.marker.line.h) / 2,
-    width: size.marker.line.w,
-    height: size.marker.line.h,
+    width: size.axisRuler.pin.w,
+    height: size.axisRuler.pin.h,
   },
   emptyLabel: {
     // RN 0.86 has no absoluteFillObject (see AddCoffeeOverlay).

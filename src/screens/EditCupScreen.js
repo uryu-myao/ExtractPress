@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Keyboard, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AxisReadout from '../components/base/AxisReadout';
+import AxisReadout, { AxisReadouts } from '../components/base/AxisReadout';
 import Badge from '../components/base/Badge';
 import BottomSheet from '../components/base/BottomSheet';
 import Button from '../components/base/Button';
@@ -109,7 +109,7 @@ function AsLogged({ cup }) {
           </Text>
         </View>
         <DashedRule token={dashed.dividerSoft} />
-        <View style={styles.axes}>
+        <AxisReadouts>
           {TASTE_AXES.map((axis) => {
             const value = cup.axes[axis.id] ?? null;
             return (
@@ -122,7 +122,7 @@ function AsLogged({ cup }) {
               />
             );
           })}
-        </View>
+        </AxisReadouts>
         {cup.flavours.length ? (
           <>
             <DashedRule token={dashed.dividerSoft} />
@@ -537,9 +537,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[12],
-  },
-  axes: {
-    gap: spacing.gap.section,
   },
   flavours: {
     flexDirection: 'row',

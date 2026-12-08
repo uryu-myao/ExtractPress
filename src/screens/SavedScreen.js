@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import AxisReadout from '../components/base/AxisReadout';
+import AxisReadout, { AxisReadouts } from '../components/base/AxisReadout';
 import Button from '../components/base/Button';
 import Text from '../components/base/Text';
 import { DnaChangeTags, changeSentence, changeTags } from '../components/DnaChange';
@@ -31,8 +31,8 @@ import ScreenFrame from './ScreenFrame';
  *   - "Where it sat before": the legend for the ghost, when an axis moved
  *   - all four axes in the fixed order (23e draws four; the moved-axes-only
  *     list, largest first, is gone with the per-axis lines), each an
- *     AxisReadout (computed: §9's ghost at the profile's value before, the
- *     value after in the axis's colour). As Home's card: an axis never
+ *     AxisReadout (computed: §9's ghost pin at the profile's value before,
+ *     the pin after in the axis's colour, 41b). As Home's card: an axis never
  *     noted is the empty track with "Not noted yet". A cup with no
  *     dna_change shows the profile as it stands.
  *   - Try next's progress ("4 of 5 cups", "One more cup and Try next opens
@@ -98,12 +98,12 @@ export default function SavedScreen({ id, onHome, onSeeRecord }) {
                 </Text>
               </View>
             ) : null}
-            <View style={styles.axes}>
+            <AxisReadouts>
               {TASTE_AXES.map((axis) => {
                 // The stored profile after this cup; data.dna if the cup has none.
                 const value = (change ? change.after[axis.id]?.value : data.dna.axes[axis.id].value) ?? null;
                 const band = stepWordOf(value);
-                // The ghost only where a tag says the axis moved: under 0.1 it would thicken the marker.
+                // The ghost only where a tag says the axis moved: under 0.1 it would only thicken the pin.
                 const moved = tags.some((t) => t.key === axis.id && t.size);
                 return (
                   <AxisReadout
@@ -115,7 +115,7 @@ export default function SavedScreen({ id, onHome, onSeeRecord }) {
                   />
                 );
               })}
-            </View>
+            </AxisReadouts>
           </View>
         </ScreenFrame>
       ) : null}
@@ -150,13 +150,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.gap.row,
   },
-  // The ghost marker itself (§9: 2 × 14, border.muted), as the legend's key.
+  // The ghost pin itself (§9, 41b: 4 × 20, border.muted), as the legend's key.
   legendMark: {
-    width: size.marker.line.w,
-    height: size.marker.line.h,
+    width: size.axisRuler.pin.w,
+    height: size.axisRuler.pin.h,
     backgroundColor: color.border.muted,
-  },
-  axes: {
-    gap: spacing.gap.section,
   },
 });
