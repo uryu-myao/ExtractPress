@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.gap.row,
   },
-  // The ghost pin itself (§9, 41b: 4 × 20, border.muted), as the legend's key.
+  // The ghost pin itself (§9, 41b: 4 × 16, border.muted), as the legend's key.
   legendMark: {
     width: size.axisRuler.pin.w,
     height: size.axisRuler.pin.h,

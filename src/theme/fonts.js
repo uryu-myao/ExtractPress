@@ -30,8 +30,8 @@ const FACES = {
   },
   'Instrument Serif': {
     400: 'InstrumentSerif_400Regular',
-    // The app's one italic: the taste axis readout's step word
-    // (textStyle.axisStep, 41b, Uryu 2026-12-08). No other style may use it.
+    // Italic only where §1 Type allows it (Uryu, 2026-12-08): textStyle.note
+    // and noteRow (My words, My settings note) and axisStep (41b's step word).
     '400italic': 'InstrumentSerif_400Regular_Italic',
   },
 };

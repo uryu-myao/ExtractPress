@@ -8,17 +8,23 @@ import Text from './Text';
 /**
  * AxisReadout (design-system.md §9 Taste axis readout; a ruler and a pin,
  * Turn 40, 41b, decided by Uryu 2026-12-08; one line per axis since Turn 30,
- * 31b / 31d): one read-only line per axis, size.axisRuler.pin.h (20) tall.
+ * 31b / 31d): one read-only line per axis, size.axisRuler.row (20) tall.
  *
  *   title   size.axisColumn.title (88): the axis's name, textStyle
- *           axisLabel (10 / 700 caps .06em), ink. No colour key.
+ *           axisLabel (10 / 700 caps .06em), ink. No colour key. (Tried in
+ *           the axis's colour on device, 2026-12-08, and taken back by Uryu:
+ *           color.axis.* stays off text.)
  *   ruler   space[8] after the title, filling the rest of the line: a
  *           size.axisRuler.line (1.5) rule in border.muted, with a tick
  *           (1.5 × 7, border.muted) at each whole number, 1–5 at 0 / 25 / 50
  *           / 75 / 100 %. The end ticks sit inside the track, flush with
  *           its ends, as the pin does.
- *   pin     4 × 20 in the axis's colour, centred on (value − 1) / 4 of the
- *           track and kept inside it (flush left at 1, flush right at 5).
+ *   pin     4 × 16 in the axis's colour (41b drew 20; Uryu, 2026-12-08, on
+ *           device: lower), centred on the line and on (value − 1) / 4 of
+ *           the track, kept inside it (flush left at 1, flush right at 5).
+ *           A size.axisRuler.outline (1) ring in surface.raised (the card)
+ *           round it, outside its 4 × 16, so the pin stands off the rule
+ *           and the ticks (Uryu, 2026-12-08, on device).
  *           NO FILL (41a's problem): a fill reads as "the amount" and the
  *           pale side as "nothing", while on a 1–5 scale both sides mean
  *           something. Left and right of the pin look the same.
@@ -44,8 +50,8 @@ import Text from './Text';
  * read as each other: one is a pin at the left end, the other is words and
  * no pin, in colour and in greyscale alike.
  *
- * previous (5c): the earlier value as a border.muted pin of the same size,
- * drawn behind the current one.
+ * previous (5c): the earlier value as a border.muted pin of the same size
+ * and ring, drawn behind the current one.
  *
  * Shown on raised cards (Home's card, 2c, 5c, 11a, 8f), which the patch
  * matches, always inside AxisReadouts, which names the scale once above the
@@ -56,7 +62,10 @@ import Text from './Text';
  */
 const GHOST = color.border.muted;
 const RULE = color.border.muted;
-const PIN_W = size.axisRuler.pin.w;
+const OUTLINE = size.axisRuler.outline;
+/** The pin with its ring: the box that is placed and clamped. */
+const PIN_W = size.axisRuler.pin.w + OUTLINE * 2;
+const PIN_H = size.axisRuler.pin.h + OUTLINE * 2;
 const TICK_W = size.axisRuler.tick.w;
 
 /** A 1–5 reading as a share of the track, 1 at the left edge. */
@@ -197,8 +206,8 @@ const styles = StyleSheet.create({
   },
   bar: {
     flex: 1,
-    // the row's slot: the pin's height, so an empty row is as tall as a filled one
-    height: size.axisRuler.pin.h,
+    // the row's slot, so an empty row is as tall as a filled one
+    height: size.axisRuler.row,
     justifyContent: 'center',
   },
   rule: {
@@ -207,16 +216,18 @@ const styles = StyleSheet.create({
   },
   tick: {
     position: 'absolute',
-    top: (size.axisRuler.pin.h - size.axisRuler.tick.h) / 2,
+    top: (size.axisRuler.row - size.axisRuler.tick.h) / 2,
     width: size.axisRuler.tick.w,
     height: size.axisRuler.tick.h,
     backgroundColor: RULE,
   },
   pin: {
     position: 'absolute',
-    top: 0,
-    width: size.axisRuler.pin.w,
-    height: size.axisRuler.pin.h,
+    top: (size.axisRuler.row - PIN_H) / 2,
+    width: PIN_W,
+    height: PIN_H,
+    borderWidth: OUTLINE,
+    borderColor: color.surface.raised,
   },
   emptyLabel: {
     // RN 0.86 has no absoluteFillObject (see AddCoffeeOverlay).

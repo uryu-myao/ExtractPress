@@ -7,7 +7,7 @@ const NOTE_MIN_HEIGHT = 84;
 
 /**
  * My words, the free-text field (5b; 11a). A 2px ink frame on raised, the
- * text in text.note (upright: no italics in the app, design-system.md §3),
+ * text in text.note (Instrument Serif italic since 2026-12-08, §1 Type),
  * the placeholder in text.placeholder. Controlled: value / onChangeText.
  *
  * The return key is "Done" and closes the keyboard (on device, 2026-10-17: a

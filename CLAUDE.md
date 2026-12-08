@@ -82,7 +82,7 @@ From `design/design-system.md` §1; the index summarises the rest.
 
 - **Tokens only.** Never hardcode a colour, space, size, font size, radius, shadow or duration. Missing token → add one to `tokens.ts` with a semantic name (named for what the state means, not where it was first seen).
 - **Square corners** on every container. Borders: 2 = a box's outline, 1.5 = a weak frame, 1 = a divider. Ink frame = a control; quiet `border.container` = a container. Shadows are hard (blur 0).
-- **Type**: Archivo 500 / 600 / 700 and Instrument Serif; the serif only for titles, numerals, the note text and a readout's step word; no italics except that step word (`textStyle.axisStep`, 41b); composite text styles, never patched.
+- **Type**: Archivo 500 / 600 / 700 and Instrument Serif; the serif only for titles, numerals, the note text and a readout's step word; italics only for the user's free text (`note`) and that step word (`axisStep`); composite text styles, never patched.
 - **Colour carries meaning, never emphasis**: entered = brown, computed = neutral, in force = blue, chosen = ink.
 - **Pressed**: a surface darkens instantly; a bare glyph scales to 0.88 over `motion.press`; opacity never changes.
 - **Pressable**: a row or block shows the chevron; text alone an underline; options are 44pt and in a set.

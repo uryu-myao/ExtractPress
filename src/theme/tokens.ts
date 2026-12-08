@@ -234,17 +234,19 @@ export const textStyle = {
   numeralLg:     { fontFamily: 'Instrument Serif', fontSize: 64, fontWeight: '400', lineHeight: 52 },
   numeralInline: { fontFamily: 'Instrument Serif', fontSize: 22, fontWeight: '400', lineHeight: 22 },
   /**
-   * My words (5b's input, 2c's display). Upright since 2026-10-12: the app
-   * uses no italics (Uryu, on device). Promoted from exceptions.md E-3
-   * (2026-10-06).
+   * My words (5b's and 11a's input, 2c's display) and 3e's My settings note
+   * (the same NoteField). ITALIC again since 2026-12-08 (Uryu, on device),
+   * as the mock drew it; upright 2026-10-12 → 12-08. Promoted from
+   * exceptions.md E-3 (2026-10-06).
    */
-  note:          { fontFamily: 'Instrument Serif', fontSize: 20, fontWeight: '400', lineHeight: 28 },
+  note:          { fontFamily: 'Instrument Serif', fontSize: 20, fontWeight: '400', fontStyle: 'italic', lineHeight: 28 },
 
   /**
    * 2a's row, line 3 when it holds My words (handoff-records §3, 34g option
-   * A): Instrument Serif 15 / 17, text.secondary, upright, one line. 2026-11-16.
+   * A): Instrument Serif 15 / 17, text.secondary, one line. 2026-11-16.
+   * Italic since 2026-12-08, as text.note (Uryu, on device).
    */
-  noteRow:       { fontFamily: 'Instrument Serif', fontSize: 15, fontWeight: '400', lineHeight: 17 },
+  noteRow:       { fontFamily: 'Instrument Serif', fontSize: 15, fontWeight: '400', fontStyle: 'italic', lineHeight: 17 },
   /**
    * 2a's day gutter (handoff-records §2): the day of the month over its
    * weekday, Instrument Serif 26 / 24, ink. 2026-11-16.
@@ -304,8 +306,8 @@ export const textStyle = {
    * A readout's step word at the end of the ruler (41b; Uryu, 2026-12-03:
    * set apart from the axis name, so the left reads as a label and the right
    * as a reading): Instrument Serif ITALIC 14 / 20, sentence case
-   * ("Bold"), text.muted. The app's one italic: §1 Type's exception,
-   * decided with 41b (Uryu, 2026-12-08).
+   * ("Bold"), text.muted. Italic by §1 Type's exception, decided with 41b
+   * (Uryu, 2026-12-08), with textStyle.note and noteRow.
    */
   axisStep:      { fontFamily: 'Instrument Serif', fontSize: 14, fontWeight: '400', fontStyle: 'italic', lineHeight: 20 },
   /**
@@ -572,9 +574,13 @@ export const size = {
   /**
    * The taste axis readout's ruler (41b, decided 2026-12-08): a `line`-thick
    * rule across the track with a tick at each whole number (1–5), and the
-   * value as a pin standing across it. The row is the pin's height.
+   * value as a pin standing across it, centred in a `row`-tall line. The
+   * pin is 16 (Uryu, 2026-12-08, on device: 41b's 20 read too tall); the
+   * row keeps 41b's 20, the step word's line height. `outline`: a ring in
+   * the card's colour round the pin, so it stands off the rule and ticks
+   * (Uryu, 2026-12-08, on device); outside the pin's 4 × 16.
    */
-  axisRuler: { line: 1.5, tick: { w: 1.5, h: 7 }, pin: { w: 4, h: 20 } },
+  axisRuler: { row: 20, line: 1.5, tick: { w: 1.5, h: 7 }, pin: { w: 4, h: 16 }, outline: 1 },
   /**
    * The column grid every taste axis row shares, input (5b, 30c / 30d) and
    * readout (31b / 31d): the axis name in a fixed title column on the left
