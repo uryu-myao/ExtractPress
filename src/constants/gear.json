@@ -4,35 +4,40 @@
     "name": "Hario V60 02",
     "maker": "Hario",
     "meta": "Ceramic · Cone dripper",
-    "art": "hario-v60-02"
+    "art": "hario-v60-02",
+    "shape": "brewer-cone"
   },
   {
     "category": "brewer",
     "name": "AeroPress",
     "maker": "AeroPress",
     "meta": "Immersion · Pressure",
-    "art": "aeropress"
+    "art": "aeropress",
+    "shape": "brewer-aeropress"
   },
   {
     "category": "brewer",
     "name": "Kalita Wave 185",
     "maker": "Kalita",
     "meta": "Stainless · Flat bed",
-    "art": "kalita-wave-185"
+    "art": "kalita-wave-185",
+    "shape": "brewer-flat"
   },
   {
     "category": "brewer",
     "name": "Chemex 6-cup",
     "maker": "Chemex",
     "meta": "Glass · Thick filter",
-    "art": "chemex-6-cup"
+    "art": "chemex-6-cup",
+    "shape": "brewer-chemex"
   },
   {
     "category": "brewer",
     "name": "Origami Dripper S",
     "maker": "Origami",
     "meta": "Ceramic · Ribbed",
-    "art": "origami-dripper-s"
+    "art": "origami-dripper-s",
+    "shape": "brewer-cone"
   },
 
   {
@@ -40,35 +45,40 @@
     "name": "Comandante C40",
     "maker": "Comandante",
     "meta": "Conical steel · 39 mm",
-    "art": "comandante-c40"
+    "art": "comandante-c40",
+    "shape": "grinder-hand"
   },
   {
     "category": "grinder",
     "name": "1Zpresso JX-Pro",
     "maker": "1Zpresso",
     "meta": "Conical steel · 48 mm",
-    "art": "1zpresso-jx-pro"
+    "art": "1zpresso-jx-pro",
+    "shape": "grinder-hand"
   },
   {
     "category": "grinder",
     "name": "Timemore C3",
     "maker": "Timemore",
     "meta": "Conical steel · 38 mm",
-    "art": "timemore-c3"
+    "art": "timemore-c3",
+    "shape": "grinder-hand"
   },
   {
     "category": "grinder",
     "name": "Kalita Nice Cut G",
     "maker": "Kalita",
     "meta": "Steel cutter · Electric",
-    "art": "kalita-nice-cut-g"
+    "art": "kalita-nice-cut-g",
+    "shape": "grinder-electric"
   },
   {
     "category": "grinder",
     "name": "Hario Mini Mill Slim",
     "maker": "Hario",
     "meta": "Conical ceramic · Hand",
-    "art": "hario-mini-mill-slim"
+    "art": "hario-mini-mill-slim",
+    "shape": "grinder-hand"
   },
 
   {
@@ -76,35 +86,40 @@
     "name": "Fellow Stagg EKG",
     "maker": "Fellow",
     "meta": "Variable temp · Gooseneck",
-    "art": "fellow-stagg-ekg"
+    "art": "fellow-stagg-ekg",
+    "shape": "kettle-gooseneck"
   },
   {
     "category": "kettle",
     "name": "Hario V60 Buono",
     "maker": "Hario",
     "meta": "Stovetop · Gooseneck",
-    "art": "hario-v60-buono"
+    "art": "hario-v60-buono",
+    "shape": "kettle-gooseneck"
   },
   {
     "category": "kettle",
     "name": "Brewista Artisan",
     "maker": "Brewista",
     "meta": "Variable temp · Gooseneck",
-    "art": "brewista-artisan"
+    "art": "brewista-artisan",
+    "shape": "kettle-gooseneck"
   },
   {
     "category": "kettle",
     "name": "Takahiro Shizuku 0.9 L",
     "maker": "Takahiro",
     "meta": "Stovetop · Fine spout",
-    "art": "takahiro-shizuku-0-9-l"
+    "art": "takahiro-shizuku-0-9-l",
+    "shape": "kettle-gooseneck"
   },
   {
     "category": "kettle",
     "name": "Balmuda The Pot",
     "maker": "Balmuda",
     "meta": "Boil only · Narrow spout",
-    "art": "balmuda-the-pot"
+    "art": "balmuda-the-pot",
+    "shape": "kettle-narrow"
   },
 
   {
@@ -112,34 +127,39 @@
     "name": "Timemore Black Mirror",
     "maker": "Timemore",
     "meta": "0.1 g · Built-in timer",
-    "art": "timemore-black-mirror"
+    "art": "timemore-black-mirror",
+    "shape": "scale"
   },
   {
     "category": "scale",
     "name": "Acaia Pearl",
     "maker": "Acaia",
     "meta": "0.1 g · App-connected",
-    "art": "acaia-pearl"
+    "art": "acaia-pearl",
+    "shape": "scale"
   },
   {
     "category": "scale",
     "name": "Hario V60 Drip Scale",
     "maker": "Hario",
     "meta": "0.1 g · Built-in timer",
-    "art": "hario-v60-drip-scale"
+    "art": "hario-v60-drip-scale",
+    "shape": "scale"
   },
   {
     "category": "scale",
     "name": "Brewista Smart Scale II",
     "maker": "Brewista",
     "meta": "0.1 g · Auto-start timer",
-    "art": "brewista-smart-scale-ii"
+    "art": "brewista-smart-scale-ii",
+    "shape": "scale"
   },
   {
     "category": "scale",
     "name": "Felicita Arc",
     "maker": "Felicita",
     "meta": "0.1 g · Flow rate",
-    "art": "felicita-arc"
+    "art": "felicita-arc",
+    "shape": "scale"
   }
 ]

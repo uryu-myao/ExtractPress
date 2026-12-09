@@ -1,21 +1,41 @@
+import GEAR_CATALOGUE from './gear.json';
+
 /**
  * The gear catalogue's art (Design Turn 41, 42a–42c, decided 2026-12-08):
- * one picture per catalogue entry, keyed by its gear.json "art", the key a
+ * the picture for a gear row's (or catalogue entry's) "art" key, the key a
  * pick copies onto the gear row (schema.ts gear.art). The same picture is
  * 3a's 60 × 80 thumbnail and the shelf tile's subject, placed by the tile's
  * footprint (BagTile footprintOf): free-standing, transparent, on a 5 : 7
  * canvas the footprint's shape (visual-assets.md B5 (a)).
  *
- * Files: assets/gear/<key>.png with @2x / @3x, required here by key.
+ * BY SHAPE FIRST, BY ENTRY LATER (Uryu, 2026-12-09): the drawings come one
+ * per shape (B5: brewer-cone, grinder-hand, kettle-gooseneck, scale
+ * required; brewer-flat, brewer-chemex, brewer-aeropress, grinder-electric,
+ * kettle-narrow if time), each entry naming its shape in gear.json
+ * ("shape"). A drawing of one entry, when there is time for it, wins over
+ * its shape's: add it to BY_ENTRY under the entry's art key and nothing else
+ * changes (the row already holds that key).
+ *
+ * A key whose shape isn't drawn yet (one of the "if time" five) has no
+ * picture: the ink block and the type's icon, as gear written in by hand
+ * (42c). Never another shape's drawing: a Chemex isn't drawn as a cone.
+ *
+ * Files: assets/gear/<shape>.png or assets/gear/<art key>.png, with
+ * @2x / @3x, required below.
  *
  * EMPTY UNTIL THE ART IS CHOSEN (2026-12-09): the visual agent's phase 1
- * has three drawings in three directions, none chosen. Until a key has a
- * picture, its row and tile draw the ink block with the type's icon
- * (GearTile's GearPicture), exactly as gear written in by hand.
+ * has three drawings in several styles, none chosen.
  */
-const GEAR_ART = {
+const BY_SHAPE = {
+  // 'brewer-cone': require('../../assets/gear/brewer-cone.png'),
+};
+
+const BY_ENTRY = {
   // 'hario-v60-02': require('../../assets/gear/hario-v60-02.png'),
 };
 
+/** art key → its B5 shape, from the catalogue. */
+const SHAPE_OF = Object.fromEntries(GEAR_CATALOGUE.map((g) => [g.art, g.shape]));
+
 /** A gear row's (or catalogue entry's) picture, or null when none is bundled. */
-export const gearArtOf = (key) => (key ? GEAR_ART[key] ?? null : null);
+export const gearArtOf = (key) => (key ? BY_ENTRY[key] ?? BY_SHAPE[SHAPE_OF[key]] ?? null : null);

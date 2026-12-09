@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { matchWordStart } from '../src/constants/match.js';
 
-type Entry = { category: string; name: string; maker: string; meta: string; art: string; verify?: boolean };
+type Entry = { category: string; name: string; maker: string; meta: string; art: string; shape: string; verify?: boolean };
 
 const catalogue = JSON.parse(readFileSync(new URL('../src/constants/gear.json', import.meta.url), 'utf8')) as Entry[];
 
@@ -15,6 +15,16 @@ const clean = (s: unknown) => typeof s === 'string' && s.length > 0 && s === s.t
 // gear.js's GEAR_CATEGORIES and the schema's CHECK list, in 3a's tab order.
 const CATEGORIES = ['brewer', 'grinder', 'kettle', 'scale'];
 const PER_CATEGORY = 5;
+
+// The drawings, by shape (visual-assets.md §8 B5; Uryu, 2026-12-09: by shape
+// first, one per entry later if there is time). Each kind's first is
+// required; gearArt.js maps an entry's art key to its shape's file.
+const SHAPES: Record<string, string[]> = {
+  brewer: ['brewer-cone', 'brewer-flat', 'brewer-chemex', 'brewer-aeropress'],
+  grinder: ['grinder-hand', 'grinder-electric'],
+  kettle: ['kettle-gooseneck', 'kettle-narrow'],
+  scale: ['scale'],
+};
 
 // 3a draws these, so they are copied, not proposed.
 const BOARD_3A = [
@@ -31,7 +41,7 @@ const names = new Set<string>();
 const arts = new Set<string>();
 catalogue.forEach((g, i) => {
   const at = `gear[${i}] ${JSON.stringify(g.name)}`;
-  const extra = Object.keys(g).filter((k) => !['category', 'name', 'maker', 'meta', 'art', 'verify'].includes(k));
+  const extra = Object.keys(g).filter((k) => !['category', 'name', 'maker', 'meta', 'art', 'shape', 'verify'].includes(k));
   if (extra.length) fail(`${at}: unknown keys ${extra}`);
   if (!CATEGORIES.includes(g.category)) fail(`${at}: category ${JSON.stringify(g.category)}`);
   for (const k of ['name', 'maker', 'meta'] as const) if (!clean(g[k])) fail(`${at}: ${k} ${JSON.stringify(g[k])}`);
@@ -44,6 +54,8 @@ catalogue.forEach((g, i) => {
   if (typeof g.art !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(g.art)) fail(`${at}: art ${JSON.stringify(g.art)}`);
   else if (arts.has(g.art)) fail(`${at}: art ${g.art} twice`);
   else arts.add(g.art);
+  // Its drawing by shape (B5): one of its own kind's.
+  if (!SHAPES[g.category]?.includes(g.shape)) fail(`${at}: shape ${JSON.stringify(g.shape)} isn't one of ${g.category}'s B5 drawings`);
   if (names.has(fold(g.name))) fail(`${at}: twice`);
   names.add(fold(g.name));
 });
@@ -55,6 +67,9 @@ for (const c of CATEGORIES) {
   const n = catalogue.filter((g) => g.category === c).length;
   if (n !== PER_CATEGORY) fail(`${c}: ${n} entries, expected ${PER_CATEGORY}`);
 }
+
+// Every B5 drawing covers at least one entry: none is briefed for nothing.
+for (const [c, list] of Object.entries(SHAPES)) for (const sh of list) if (!catalogue.some((g) => g.category === c && g.shape === sh)) fail(`shape ${sh}: no entry`);
 
 // The brewer five are 3a's, verbatim and in its order, never marked verify.
 const brewers = catalogue.filter((g) => g.category === 'brewer');
@@ -87,4 +102,4 @@ if (problems.length) {
   process.exit(1);
 }
 const toVerify = catalogue.filter((g) => g.verify).length;
-console.log(`check:gear OK — ${catalogue.length} entries, ${PER_CATEGORY} under each of ${CATEGORIES.join(' · ')}; brewers are 3a's; ${toVerify} marked verify.`);
+console.log(`check:gear OK — ${catalogue.length} entries, ${PER_CATEGORY} under each of ${CATEGORIES.join(' · ')}; ${Object.values(SHAPES).flat().length} drawings by shape; brewers are 3a's; ${toVerify} marked verify.`);

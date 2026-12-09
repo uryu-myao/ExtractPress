@@ -107,17 +107,20 @@ In `design/visual/references/`. **Reference only: never copy a composition, a ch
 | B2 | **Tips**: the main visual of "Buy me a coffee" (28e, `TipScreen`) | today a 96 pt square tile; **its new size is D5**. Draw a square master that reads at 96 pt and holds up at 200 pt | `#F4EDEA` paper; tile frame quiet | a thank-you, warm, a cup offered; not a coin, not money |
 | B3 | **Records, empty**: before the first cup is logged (34b, `RecordsScreen`) | above "Nothing in the archive yet", content width × about 160 pt (**D5**) | paper `#F4EDEA` (transparent background) | an invitation, not a sad empty state: the table set for the first cup |
 | B4 | **Page foot**: at the very end of Home and Records, full width, anchored to the bottom | screen width (375–440 pt) × about 140 pt (**D5**); deliver **440 pt wide**, keep the subject inside the central **375 pt**, sides may crop | paper (transparent top edge, so it rises out of the ground) | the "you reached the end" moment: a counter, a shelf edge, a horizon of cups. The floating bar covers the **lowest ~90 pt**: keep only ground (a tabletop, a floor) there, nothing that needs to be seen |
-| B5 | **Gear** (one drawing per kind of gear, two forms: §8 B5 below) | (a) **large**: My gear's grid tile (37n, `GearTile`) and Home's gear shelf (37b); (b) **small**: the gear page's placeholder (19c / 3e, `EditGearScreen`) | (a) the shelf's dot ground on paper (transparent background); (b) a filled square | replaces the ink block with Design's stand-in type icons (37p) and the generic cup placeholder. A gear photo, when there is one, still wins |
+| B5 | **Gear** (one drawing per shape of gear, two forms: §8 B5 below) | (a) **large**: My gear's grid tile (37n, `GearTile`), Home's gear shelf (37b) and, scaled down, the gear picker's thumbnail (42a / 42b, `GearPickList`); (b) **small**: the gear page's placeholder (19c / 3e, `EditGearScreen`) | (a) the shelf's dot ground on paper (transparent background); (b) a filled square | replaces the ink block with Design's stand-in type icons (37p) and the generic cup placeholder. A gear photo, when there is one, still wins |
 
 **B5 · Gear, in detail** (added 2026-12-05, Uryu; `todo.md` T-23)
 
-*Subjects.* The app's gear catalogue (`src/constants/gear.json`) has four kinds, five models each. Draw **by shape, not by brand** (no logos, no model names). Code maps each piece of gear to a drawing by its kind and catalogue line; gear the user typed in gets its kind's default.
+*Subjects.* The app's gear catalogue (`src/constants/gear.json`) has four kinds, five models each. **By shape first, by model later** (Uryu, 2026-12-09):
+- **This round: one drawing per shape**, the nine below, with no logos and no model names. Each catalogue entry names its shape in `gear.json` (`"shape"`), and Code shows that shape's drawing for it. Draw the four required ones first, then the five "if time" ones; a model whose shape isn't drawn yet keeps the app's ink block with its type icon (it is never shown as another shape: a Chemex isn't drawn as a cone).
+- **Later, if there is time: one drawing per model**, all twenty, named by the entry's `"art"` key in `gear.json` (`b5-hario-v60-02-large` …), same sizes, rules and style. A model's own drawing then replaces its shape's for that model only. Not in this round.
+- Gear the user typed in (not from the catalogue) gets no drawing: it keeps the ink block and its type icon (Design Turn 41, 42c).
 
 | Drawing | Required | Covers (catalogue) |
 |---|---|---|
-| `brewer-cone` | **yes** (the brewer default) | Hario V60 02, Origami Dripper S (cone drippers) |
-| `grinder-hand` | **yes** (the grinder default) | Comandante C40, 1Zpresso JX-Pro, Timemore C3, Hario Mini Mill Slim |
-| `kettle-gooseneck` | **yes** (the kettle default) | Fellow Stagg EKG, Hario V60 Buono, Brewista Artisan, Takahiro Shizuku |
+| `brewer-cone` | **yes** | Hario V60 02, Origami Dripper S (cone drippers) |
+| `grinder-hand` | **yes** | Comandante C40, 1Zpresso JX-Pro, Timemore C3, Hario Mini Mill Slim |
+| `kettle-gooseneck` | **yes** | Fellow Stagg EKG, Hario V60 Buono, Brewista Artisan, Takahiro Shizuku |
 | `scale` | **yes** | all five scales |
 | `brewer-flat` | if time | Kalita Wave 185 (flat-bottom dripper) |
 | `brewer-chemex` | if time | Chemex 6-cup |
@@ -130,9 +133,10 @@ In `design/visual/references/`. **Reference only: never copy a composition, a ch
 - **Fit**: the object fills the footprint's height or width, whichever it meets first (a tall kettle and a flat scale both fill their box), centred across, **standing on the bottom edge**. A flat, hard ground shadow is allowed (§2.3); nothing soft.
 - **Background under it**: a grid of small dots on paper `#F4EDEA` (the shelf's ground). Keep the object's own edge clear against it (the app icon's outline does this).
 - **Files**: SVG, or PNG @2x / @3x at **137 × 192 pt** (274 × 384 / 411 × 576 px), transparent. Name `b5-<drawing>-large`.
+- **The same file, small, in the gear picker** (added 2026-12-09; Design Turn 41, 42a / 42b / 42c). When the user adds gear (Add gear, and the first setup's gear step), each catalogue row leads with a **60 × 80 pt thumbnail**: the shelf tile scaled down, so the brewer ticked is the one that then stands on the shelf. The large drawing goes in it unchanged, placed by the same footprint rule, which at this size is **43 × 60 pt**, standing about 6 pt above the thumbnail's foot. Under it, the same dots at **half pitch** (11 pt apart, the first at 5.5; `#DCCEC5` on paper `#F4EDEA`), no frame. A name and a one-line description stand beside it; the user picks by the picture as much as by the name. So the drawing must **read at 43 × 60**: the silhouette alone must tell a cone from a flat-bottom dripper, a Chemex from an AeroPress, a hand grinder from an electric one, a gooseneck kettle from a narrow-spout one. Inner lines may fill in at this size; the outline and the edge against the dots may not. No separate file: it is the large one scaled. Show it at this size on the contact sheet too.
 
 *(b) Small: the placeholder icon.* When a piece of gear has no photo, its page shows a square thumbnail at the top. The drawing goes there.
-- **Size**: **62 pt square** inside a 2 pt ink frame (today's `PhotoPlaceholder`, 66 with the frame); it must also hold at **46 pt** (the size of a thumbnail in lists and pickers).
+- **Size**: **62 pt square** inside a 2 pt ink frame (today's `PhotoPlaceholder`, 66 with the frame); it must also hold at **46 pt** (the size of a thumbnail in lists). The gear picker uses the large form, not this one (above).
 - **Form**: the same object as (a), **simplified** for the size (fewer inner lines; the silhouette carries it), centred, filling about 70 % of the square, on a filled square. The square's colour is yours to propose from §6 (today's placeholder grey is `#D9C7BB`).
 - **Files**: SVG preferred (square `viewBox`, the fill included), or PNG @2x / @3x at 62 pt (124 / 186 px). Name `b5-<drawing>-small`.
 
@@ -183,3 +187,4 @@ These exist in the repository but are **generic, provisional or retired**. Don't
 | D4 | Up to two colours beyond the icon's palette? | **Allowed**, approved per colour from Phase 1's swatches |
 | D5 | Slot sizes for B2, B3, B4 (today's numbers are starting points) | **Set after Phase 1**, with the art in hand |
 | D6 | The outline colour: the icon's `#250D0D` or the UI's ink `#273D22`? | **`#250D0D` in illustrations** (the brand's hand); UI icons take the UI's colours anyway (D1) |
+| D7 | B5: one drawing per shape or per catalogue model? (2026-12-09) | **By shape first** (the nine in §8 B5, the four required first), **by model later if there is time** (all twenty, each replacing its shape's drawing for that model). The picker's 60 × 80 thumbnail (42a–42c) uses the large drawing scaled to 43 × 60, so it must read there |
