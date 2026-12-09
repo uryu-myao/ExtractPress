@@ -215,6 +215,11 @@ export const texture = {
     pitch: 22,
     origin: 11,
     radius: 1,
+    /**
+     * Half pitch, under 3a's 60 × 80 thumbnails (Design Turn 41, 42a / 42c),
+     * so a thumbnail still shows the pattern. Same dot and colour.
+     */
+    half: { pitch: 11, origin: 5.5 },
   },
 } as const;
 
@@ -255,6 +260,8 @@ export const textStyle = {
 
   /** lineHeight UNDECLARED in source */
   title:         { fontFamily: 'Archivo', fontSize: 16, fontWeight: '700' },
+  /** 3a's / 36c's "Not listed — add your own" beside its dashed thumb (42a): 13 / 700 caps · 0.08em x 13. lineHeight UNDECLARED. 2026-12-09. */
+  addEntryCaps:  { fontFamily: 'Archivo', fontSize: 13, fontWeight: '700', letterSpacing: 1.04, textTransform: 'uppercase' },
   /**
    * lineHeight UNDECLARED · the label candidates' chips (Design Turn 38, 39d):
    * lead 15 / 600, quiet 14 / 500. No line height: on iOS a taller line box
@@ -501,7 +508,13 @@ export const size = {
   /** row (44): a button inside a row or card, e.g. 3d's Finish bag strip (2026-10-10). */
   button: { primary: 56, row: 44, compact: 40, small: 36 },
   control: { row: 52 },
-  field: { height: 46 },
+  /**
+   * textLift (2026-12-09, Uryu on device: "Search brewers" sat low): a
+   * framed search field lifts its line this much, an optical offset kept
+   * verbatim. Archivo's lowercase sits about 1 under the centre of its line
+   * box, and iOS's single-line input centres the box.
+   */
+  field: { height: 46, textLift: 2 },
   /**
    * An underlined form field's line box (BagForm's Field / DayField; Uryu,
    * 2026-11-15: the underline closer to the text): the text centred in 36
@@ -954,6 +967,18 @@ export const component = {
   gearTile: {
     icon: { share: 0.62, centreY: 0.56, master: 64, stroke: 2.5 },
   },
+  /**
+   * 3a's and 36c's rows with pictures (Design Turn 41, 42a / 42b, decided
+   * 2026-12-08; components/GearPickList.js). A `thumb` (3 : 4, the shelf
+   * tile's shape, the tile scaled down) on the half-pitch dots, no frame;
+   * the name and its line `textGap` apart, `gap` after the thumb; the 24
+   * checkbox at the right end. Rows are the thumb plus `padV` above and
+   * below (88; 42a's 92 and 2 apart tightened by Uryu on device,
+   * 2026-12-09), `apart` from each other, no rules. A row's pressed fill
+   * runs the screen's full width (out through layout.gutter). The add row (dashed
+   * thumb, dashed.addTile) sits `addTop` under the list.
+   */
+  gearPick: { thumb: { w: 60, h: 80 }, padV: space[4], gap: space[14], textGap: space[2], apart: 0, addTop: 10 },
   /**
    * The bag page's top (Design Round 31 v2, 37f–37h; components/BagTile.js
    * BagVisual, ScreenFrame's hero mode). The visual is visualHeight tall,

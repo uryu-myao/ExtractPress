@@ -1019,7 +1019,7 @@ Swiping horizontally moves between the four tab screens: Home → Records → Tr
 
 ### Add gear at the cap (3a; a build-time decision, 2026-11-18, Uryu)
 3a doesn't draw the zero-slot state; this was decided in the build rather than sent back to Design.
-- **Full only, a line at the top of the page, above the tabs and the list**: "No slots left. Uncheck one to choose another." (something is checked) or "No slots left. Remove gear from My gear to free one." (the shelf is already at 8). `body`, `text.secondary`. Not shown otherwise.
+- **Full only, a line at the top of the page, above the tabs and the list**: "No slots left. Uncheck one to choose another." (something is checked) or "No slots left. Remove gear from My gear to free one." (the shelf is already at 8). Not shown otherwise. **Since 2026-12-09 a status note** (base `StatusNote`; Uryu: it must read apart from the page's copy): the Required bar's box (`surface.muted`, 1.5 `border.muted` frame), the `info` glyph and the line in `body`, ink. Not drawn by Design (TODO(Design)); was `body` in `text.secondary`.
 - **Why there**: a tap on a locked row gives the warning haptic (§1 Selection limit, 3a's exception). On a 375 × 667 screen (SE) the footer is below the fold, so with the explanation down there the haptic fired with nothing visible to say why, which read as a bug rather than a limit. The only slot indicator always on screen at 375 is the header's "8 / 8 Selected", so the full-state message goes up with it.
 - **The footer stays as built**: "N slots left" under Save, "0 slots left" when full. It is right in the normal state.
 

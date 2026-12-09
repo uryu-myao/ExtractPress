@@ -14,7 +14,9 @@ import Glyph from './Glyph';
  * Height: a fixed size.field.height (46, as the form fields) with the input
  * stretched to it, so iOS centres the line in a box that fits it. Sized by
  * padding alone, the input took the font's line box, which on an iPhone 16
- * Pro / 15 Pro Max cut the text's lower half (2026-10-15).
+ * Pro / 15 Pro Max cut the text's lower half (2026-10-15). The line is lifted
+ * size.field.textLift (2) inside that box: on device it sat low (Uryu,
+ * 2026-12-09).
  *
  * With text, ClearButton's × at the right end (2026-10-17, ours) empties it;
  * iOS's own clear button stays off (clearButtonMode never), so the × is drawn
@@ -77,6 +79,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignSelf: 'stretch',
     color: color.text.primary,
-    paddingVertical: 0,
+    paddingTop: 0,
+    // Lifts the centred line by textLift: the box loses twice that at its foot.
+    paddingBottom: size.field.textLift * 2,
   },
 });

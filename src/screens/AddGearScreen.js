@@ -2,13 +2,13 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Keyboard, Platform, StyleSheet, View } from 'react-native';
 import { Field } from '../components/BagForm';
-import CheckboxList from '../components/CheckboxList';
 import DiscardSheet from '../components/DiscardSheet';
+import GearPickList from '../components/GearPickList';
 import { useRecordDraftIfAny } from '../components/RecordDraft';
-import AddButton from '../components/base/AddButton';
 import BottomSheet from '../components/base/BottomSheet';
 import Button from '../components/base/Button';
 import IconButton from '../components/base/IconButton';
+import StatusNote from '../components/base/StatusNote';
 import TextLink from '../components/base/TextLink';
 import SearchField from '../components/base/SearchField';
 import SegmentedControl from '../components/base/SegmentedControl';
@@ -17,7 +17,7 @@ import { GEAR_CATALOGUE, GEAR_CATEGORIES, GEAR_CATEGORY, GEAR_LIMIT } from '../c
 import { foldText, matchWordStart } from '../constants/match';
 import { useDatabase } from '../data/DatabaseProvider';
 import { insertGear, listGearWithUse, recordGearCapPush } from '../data/repository';
-import { icon, spacing } from '../theme/tokens';
+import { spacing } from '../theme/tokens';
 import ScreenFrame from './ScreenFrame';
 
 /**
@@ -35,15 +35,19 @@ import ScreenFrame from './ScreenFrame';
  *            (matchWordStart) over the active tab's names, the typed part in
  *            ink. The text stays when the tab changes ("Hario" across tabs).
  *   list     the tab's five catalogue rows (constants/gear.json) with their
- *            meta line, then any the user wrote in, multi-select checkboxes
- *            (CheckboxList). Checks persist across tabs. A row naming gear
+ *            meta line, then any the user wrote in, multi-select, each with
+ *            its picture (GearPickList; Design Turn 41, 42a / 42b, decided
+ *            2026-12-08: a 60 × 80 thumbnail, the checkbox at the right end;
+ *            written-in gear shows the ink block and type icon it will have
+ *            on the shelf). Checks persist across tabs. A row naming gear
  *            already on the shelf (same kind, same name ignoring case and
  *            accents) has an "On your shelf" badge after its name (Uryu,
  *            2026-11-20); it can still be checked.
- *   add      "Not listed — add your own" (AddButton) → the name sheet. With
- *            a search that matches nothing: "No brewers match “x”." and the
- *            button reads "Add “x” as a brewer" — the same button, no extra
- *            emphasis (confirmed 2026-11-17).
+ *   add      "Not listed — add your own", the list's last row: a dashed
+ *            thumb with a plus (42a) → the name sheet. With a search that
+ *            matches nothing: "No brewers match “x”." and the row reads
+ *            "Add “x” as a brewer" — the same row, no extra emphasis
+ *            (confirmed 2026-11-17).
  * Footer: "Save N items" and "N slots left" (as built; 3a's 8-segment meter
  * is not built). Full, a line at the top of the body says what frees a
  * slot (not drawn; design-system.md §9 "Add gear at the cap").
@@ -64,7 +68,7 @@ import ScreenFrame from './ScreenFrame';
  * The light impact the moment the cap is reached stays (§1 Selection limit).
  *
  * Save writes the checked gear in the order it was checked; a catalogue pick
- * copies name, maker and meta (insertGear). The first of a category becomes
+ * copies name, maker, meta and its art's key (insertGear; migration 19). The first of a category becomes
  * its default. From the Record sheet, the first of each kind added goes on
  * this cup (not only the defaults).
  *
@@ -147,6 +151,7 @@ export default function AddGearScreen({ onBack, setup, guardLeave }) {
       // same is a fair shelf).
       badge: ownedKeys.has(ownedKey(g.category, g.name)) ? ON_SHELF : undefined,
       hit: q ? matchWordStart(g.name, q) : null,
+      gear: { category: g.category, maker: g.maker, art: g.art },
     }));
     return q ? list.filter((r) => r.hit) : list;
   }, [rows, q, ownedKeys]);
@@ -183,7 +188,7 @@ export default function AddGearScreen({ onBack, setup, guardLeave }) {
       const all = [...CATALOGUE_ROWS, ...written];
       const items = selected.map((key) => {
         const g = all.find((r) => r.key === key);
-        return { name: g.name, category: g.category, maker: g.maker ?? null, meta: g.meta ?? null };
+        return { name: g.name, category: g.category, maker: g.maker ?? null, meta: g.meta ?? null, art: g.art ?? null };
       });
       const { added } = await insertGear(db, items, GEAR_LIMIT);
       // In the Record sheet the gear just added is what this cup is made
@@ -262,11 +267,7 @@ export default function AddGearScreen({ onBack, setup, guardLeave }) {
               {`Pick what you own now. This becomes your gear shelf — up to ${GEAR_LIMIT}, changeable any time.`}
             </Text>
           ) : null}
-          {fullLine ? (
-            <Text variant="body" color="secondary">
-              {fullLine}
-            </Text>
-          ) : null}
+          {fullLine ? <StatusNote text={fullLine} /> : null}
           <SegmentedControl compact options={TABS} value={tab} onChange={setTab} />
           {/* SearchField grows to fill a row (beside Back elsewhere); in this column it needs a row of its own to keep its height. */}
           <View style={styles.searchRow}>
@@ -276,23 +277,18 @@ export default function AddGearScreen({ onBack, setup, guardLeave }) {
             <Text variant="body" color="secondary">
               {`No ${PLURAL[tab]} match “${q}”.`}
             </Text>
-          ) : (
-            <CheckboxList
-              items={shown}
-              selected={selected}
-              locked={full}
-              lockedHint={n === 0 ? 'No slots left. Remove gear from My gear to free one.' : undefined}
-              onToggle={toggle}
-              onLockedPress={pushCap}
-            />
-          )}
-          <AddButton
-            icon="plus"
-            iconToken={icon.sm}
-            label={noMatch ? `Add “${q}” as a ${GEAR_CATEGORY[tab].toLowerCase()}` : 'Not listed — add your own'}
-            disabled={full}
-            onDisabledPress={pushCap}
-            onPress={() => setNaming({ category: tab, name: q })}
+          ) : null}
+          <GearPickList
+            items={noMatch ? [] : shown}
+            selected={selected}
+            locked={full}
+            lockedHint={n === 0 ? 'No slots left. Remove gear from My gear to free one.' : undefined}
+            onToggle={toggle}
+            onLockedPress={pushCap}
+            add={{
+              label: noMatch ? `Add “${q}” as a ${GEAR_CATEGORY[tab].toLowerCase()}` : 'Not listed — add your own',
+              onPress: () => setNaming({ category: tab, name: q }),
+            }}
           />
         </View>
       </ScreenFrame>

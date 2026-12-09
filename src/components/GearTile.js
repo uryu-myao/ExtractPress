@@ -5,6 +5,7 @@ import GearIcon from './GearIcon';
 import Text from './base/Text';
 import { formatLastUsed } from '../constants/dates';
 import { GEAR_CATEGORY } from '../constants/gear';
+import { gearArtOf } from '../constants/gearArt';
 import { photoUri } from '../data/photos';
 import { color, component } from '../theme/tokens';
 
@@ -14,15 +15,21 @@ const icon = component.gearTile.icon;
 /**
  * A piece of gear as a tile (Design Round 31 addendum, 2026-11-24: 37b on
  * Home, 37n in the grid, 37o "one system", 37p the icon). The bag tile's
- * box and caption (ShelfTile), filled with one of two objects:
+ * box and caption (ShelfTile), filled with the first of three objects
+ * (GearPicture; the order is Design Turn 41, 42c, 2026-12-08):
  *   a · photo     the print: the photo centre-cropped to the 5 : 7
  *                 footprint, in a white mat (tile.mat of its width), on the
  *                 baseline. Gear is never lifted: the print is the same
  *                 object the beans tab shows when a lift fails
- *   b · no photo  the ink block: the footprint in ink, the maker as its
- *                 eyebrow (paper at 72 %), the type's icon (GearIcon) in
- *                 paper, gearTile.icon.share of the block's width, centred
- *                 across, its centre at centreY of the block's height
+ *   b · art       a catalogue pick's picture (gear.art, constants/gearArt.js),
+ *                 filling the footprint, standing free on the dots like a
+ *                 lifted bag. This changes 37n, which drew the ink block
+ *   c · neither   the ink block (gear written in by hand, no photo; or a
+ *                 key whose picture isn't bundled yet): the footprint in
+ *                 ink, the maker as its eyebrow (paper at 72 %), the type's
+ *                 icon (GearIcon) in paper, gearTile.icon.share of the
+ *                 block's width, centred across, its centre at centreY of
+ *                 the block's height
  * Caption: the name; the type (Brewer / Grinder / Kettle / Scale); the
  * status (gearStatus).
  *
@@ -41,14 +48,22 @@ export default function GearTile({ gear, width, height, onPress }) {
       meta={kind}
       status={status?.text}
       statusColor={status?.color}>
-      <GearSubject gear={gear} width={width} height={height} />
+      <GearPicture gear={gear} width={width} height={height} />
     </ShelfTile>
   );
 }
 
-function GearSubject({ gear, width, height }) {
+/**
+ * What stands in a gear tile's footprint, photo → art → ink block (above),
+ * for a box `width` × `height`. Also 3a's 60 × 80 thumbnail (GearPickList:
+ * "the shelf tile scaled down", 42c), which passes eyebrow={false}: the
+ * maker at the tile's size doesn't fit a 43-wide block.
+ * gear: { category, maker?, art?, photo_uri? }.
+ */
+export function GearPicture({ gear, width, height, eyebrow = true }) {
   const f = footprintOf(width, height);
   const photo = useMemo(() => photoUri(gear.photo_uri), [gear.photo_uri]);
+  const art = gearArtOf(gear.art);
   if (photo) {
     return (
       <View style={[styles.print, { left: f.x, top: f.top, width: f.w, height: f.h, padding: f.w * tile.mat }]}>
@@ -56,11 +71,14 @@ function GearSubject({ gear, width, height }) {
       </View>
     );
   }
+  if (art) {
+    return <Image source={art} style={{ position: 'absolute', left: f.x, top: f.top, width: f.w, height: f.h }} resizeMode="contain" accessible={false} />;
+  }
   const size = f.w * icon.share;
   const inset = tile.letter.eyebrowInset;
   return (
     <View style={[styles.block, { left: f.x, top: f.top, width: f.w, height: f.h }]}>
-      {gear.maker ? (
+      {gear.maker && eyebrow ? (
         <Text variant="tileEyebrow" color="onInverse" truncate="meta" style={{ position: 'absolute', top: inset, left: inset, right: inset, opacity: tile.letter.eyebrowOpacity }}>
           {gear.maker}
         </Text>

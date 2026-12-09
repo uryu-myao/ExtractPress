@@ -8,8 +8,8 @@ import Text from './base/Text';
 /**
  * Checkbox list (catalogue #7 checkbox list, #8 checkbox): a multi-select
  * list in one 2px frame. No item dividers (Design Round 9, 2026-10-18):
- * rows are set apart by spacing.inset.listRow alone. Used by 3a's
- * Gear pick list (8c's generic gear) and the flavour search sheet.
+ * rows are set apart by spacing.inset.listRow alone. Used by the flavour
+ * search sheet. (3a's rows were these until 2026-12-09: GearPickList.)
  *
  * Row (8c): a 24 checkbox, the name (title) and an optional hint (meta,
  * text.muted) beside it. 3a's rows put a meta line UNDER the name instead

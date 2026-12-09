@@ -159,6 +159,7 @@ In the file, in order: screen shell · compact header · section rhythm · list 
 | Star rating: slide to pick, step haptics, dot burst from 3 up (2026-11-29/30) | Uryu; `component.starRating` | `StarRating`, `StarBurst` |
 | Notifications, notices, tips, bag reminders | Rounds 26 / 27 / 28 | `NotificationsScreen`, `Notice`, `TipScreen`, `StaleSwitchRow` |
 | Reanimated for timed motion (2026-12-02) | §1 Animation systems | `usePressScale`, `BottomSheet`, every timed animation |
+| Gear picker with pictures; gear tile photo → art → ink block (2026-12-08, Turn 41) | `design-response-next.md` "The gear picker, with pictures" (42a–42c) | `GearPickList`, `GearTile` `GearPicture`, `gearArt.js`, `component.gearPick` |
 
 ### §10 Exceptions
 
