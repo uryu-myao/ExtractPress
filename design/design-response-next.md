@@ -1,5 +1,41 @@
 # Design response — design-missing.md
 
+## Log a cup's Method sheet, with pictures (2026-12-09, Uryu's comment)
+
+**Decided (Uryu, 2026-12-09): build.** Boards: Turn 42, **43a** (the sheet) and **43b** (the shared row, and what a gear thumbnail shows). The art on the boards is drawn stand-ins, the same as 42a.
+
+The Method sheet in Log a cup now uses the Bag sheet's row as built. The measurements below were read off Uryu's screenshot of the build. If the code uses different numbers, the Bag sheet's numbers win, and the Method sheet copies them.
+
+### The row (the same in both sheets)
+
+- 64 tall, padding 16 at the sides, gaps of 12. No rules between rows, and all rows sit in one quiet box (2 px #C8BCB4).
+- **Checkbox** 24 at the left. Selected is an ink square inside the frame. That's the only change on select: the thumbnail never dims.
+- **Thumbnail** 44 × 44.
+- **Name** 16 / 700 ink, with the **Default** tag after it.
+- **Line under** 12 / 500 #6B5D55.
+  - Gear: how much it's used, e.g. "14 cups · last used today", "3 cups · Apr 2", "Not used yet".
+  - For gear you added yourself: "Added by you · 2 cups".
+  - It doesn't show the type, because the Brewer / Grinder eyebrow already says it.
+- **Add row**: inside the box, as the last row, 52 tall. The plus is in the checkbox column and "Add gear" is in the thumbnail column, the same as "Add a bag". The separate Add gear box goes.
+- Grinder: the same rows, under its own eyebrow.
+
+### Sheet height (Uryu, 2026-12-09)
+
+- The sheet opens at the height that shows all of its content (both Brewer and Grinder), with no scrolling. 43a shows 6 brewers and 1 grinder fully open.
+- If the content is taller than the largest sheet (top at 62, under the status bar), the sheet stops at that height and the list scrolls inside it. The title and Done stay pinned.
+- There's no half-height stop. To close, drag down or tap Done.
+
+### What a gear thumbnail shows
+
+1. Your own photo, cropped square (cover), the same as a bag photo.
+2. No photo of yours: the default image. For a catalogue item, that's its own image. For gear you added yourself, it's the default image for its type. That's the only rule for this slot; how the image sits in the square comes with the asset. There's no ink block here.
+
+### For Code
+
+- Make one row component for both sheets, with a thumbnail slot. The bag slot shows the photo. The gear slot shows your photo, or else the default image.
+- Use the catalogue's default image, the same asset as 42a and the shelf tile.
+- The shelf tile's rule (42c / 37n: the ink block for gear you added with no photo) is unchanged for now.
+
 ## The gear picker, with pictures (2026-12-08, Uryu's comment)
 
 **Decided (Uryu, 2026-12-08): build.**

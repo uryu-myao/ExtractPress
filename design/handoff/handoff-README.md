@@ -1,6 +1,6 @@
 # Handoff index: read this first
 
-Updated 2026-12-08 (gear picker with pictures, 42a–42c). Design's handoff files to Code, the latest version of each, and which file wins where they overlap.
+Updated 2026-12-09 (Log a cup's Method sheet with pictures, 43a–43b, decided). Design's handoff files to Code, the latest version of each, and which file wins where they overlap.
 
 ## Files and versions
 
@@ -23,8 +23,9 @@ Updated 2026-12-08 (gear picker with pictures, 42a–42c). Design's handoff file
 | Add a bag: label candidates | 2026-11-26 | No separate handoff: `design-response-next.md`, section "Add a bag: label candidates", "For Code". Boards 39a–39d, plus 38a's new line. **Decided 2026-11-27: build** |
 | First setup's bag step (36d) on the bag page | 2026-11-28 | No separate handoff: `design-response-next.md`, section "First setup's bag step (36d) on the bag page", "For Code". Boards 40a–40c. Supersedes 36d |
 | Taste DNA axes as a position | 2026-12-08 | No separate handoff: `design-response-next.md`, section "Taste DNA: the axes as a position", "For Code". **Decided: A (41b), a ruler and a pin.** Replaces the fill readout on the Home card, 8f and 5b / 2c readouts (31a–31g's drawing); 5b's sliders unchanged |
+| Log a cup's Method sheet, with pictures | 2026-12-09 | `design-response-next.md`, section "Log a cup's Method sheet, with pictures". Boards 43a–43b. **Decided 2026-12-09: build.** The Bag sheet's row (44 thumbnail) goes into the Method sheet; no photo → default image; Add gear moves into the box; the sheet opens as tall as its content and scrolls only past the largest height |
 | The gear picker, with pictures | 2026-12-08 | No separate handoff: `design-response-next.md`, section "The gear picker, with pictures", "For Code". Boards 42a–42c. **Decided 2026-12-08: build.** Changes 3a / 36c rows and 37n's tile order (catalogue art before the ink block) |
-| `ExtractPress-design.dc.html` | 2026-12-08 | Turn 41 (42a–42c) exists; Turn 40 (41a–41d) exists; Turn 39 (40a–40c) exists; Turn 38 (39a–39d) exists; Turn 37 (38a–38c) exists; Turn 36 (37a–37p, real cutouts, gear tab) exists; Turn 35 (36a–36e) exists; Turn 31 (32a–32d) exists; Turn 30 (31a–31g) and Turn 29 (30a–30d) exist; Turn 28 (29a–29e); Turn 27 (28a–28g); Turn 26 (27a–27b); 25e has no Backup row; Turn 24's 25a's tab body has an ink frame and a hard shadow |
+| `ExtractPress-design.dc.html` | 2026-12-09 | Turn 42 (43a–43b) exists; Turn 41 (42a–42c) exists; Turn 40 (41a–41d) exists; Turn 39 (40a–40c) exists; Turn 38 (39a–39d) exists; Turn 37 (38a–38c) exists; Turn 36 (37a–37p, real cutouts, gear tab) exists; Turn 35 (36a–36e) exists; Turn 31 (32a–32d) exists; Turn 30 (31a–31g) and Turn 29 (30a–30d) exist; Turn 28 (29a–29e); Turn 27 (28a–28g); Turn 26 (27a–27b); 25e has no Backup row; Turn 24's 25a's tab body has an ink frame and a hard shadow |
 
 A copy without these markers is stale. Take the current set from the artifact, not from an earlier chat attachment.
 
