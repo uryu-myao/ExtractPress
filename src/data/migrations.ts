@@ -715,6 +715,46 @@ export const migrations: readonly Migration[] = [
     name: 'first setup step: the bag is second',
     statements: [`ALTER TABLE device DROP COLUMN setup_step`, `ALTER TABLE device ADD COLUMN setup_step TEXT CHECK (setup_step IN ('bag'))`],
   },
+  {
+    /*
+     * The catalogue's art (Design Turn 41, 42a–42c, decided 2026-12-08): a
+     * catalogue pick shows its picture in 3a's row and, with no photo of
+     * its own, on its shelf tile. gear.art is the picture's key, COPIED at
+     * the pick as name, maker and meta are (constants/gear.json "art"); it
+     * names a picture, not a catalogue row. Gear picked before this gets
+     * its key back by kind, meta (never edited) and its maker or its name
+     * (either may have been edited, not usually both): two catalogue
+     * kettles and two scales share a meta. Written-in gear keeps NULL.
+     */
+    version: 19,
+    name: 'gear catalogue art',
+    statements: [
+      `ALTER TABLE gear ADD COLUMN art TEXT`,
+      `UPDATE gear SET art = CASE
+      WHEN category = 'brewer' AND meta = 'Ceramic · Cone dripper' AND (maker = 'Hario' OR name = 'Hario V60 02') THEN 'hario-v60-02'
+      WHEN category = 'brewer' AND meta = 'Immersion · Pressure' AND (maker = 'AeroPress' OR name = 'AeroPress') THEN 'aeropress'
+      WHEN category = 'brewer' AND meta = 'Stainless · Flat bed' AND (maker = 'Kalita' OR name = 'Kalita Wave 185') THEN 'kalita-wave-185'
+      WHEN category = 'brewer' AND meta = 'Glass · Thick filter' AND (maker = 'Chemex' OR name = 'Chemex 6-cup') THEN 'chemex-6-cup'
+      WHEN category = 'brewer' AND meta = 'Ceramic · Ribbed' AND (maker = 'Origami' OR name = 'Origami Dripper S') THEN 'origami-dripper-s'
+      WHEN category = 'grinder' AND meta = 'Conical steel · 39 mm' AND (maker = 'Comandante' OR name = 'Comandante C40') THEN 'comandante-c40'
+      WHEN category = 'grinder' AND meta = 'Conical steel · 48 mm' AND (maker = '1Zpresso' OR name = '1Zpresso JX-Pro') THEN '1zpresso-jx-pro'
+      WHEN category = 'grinder' AND meta = 'Conical steel · 38 mm' AND (maker = 'Timemore' OR name = 'Timemore C3') THEN 'timemore-c3'
+      WHEN category = 'grinder' AND meta = 'Steel cutter · Electric' AND (maker = 'Kalita' OR name = 'Kalita Nice Cut G') THEN 'kalita-nice-cut-g'
+      WHEN category = 'grinder' AND meta = 'Conical ceramic · Hand' AND (maker = 'Hario' OR name = 'Hario Mini Mill Slim') THEN 'hario-mini-mill-slim'
+      WHEN category = 'kettle' AND meta = 'Variable temp · Gooseneck' AND (maker = 'Fellow' OR name = 'Fellow Stagg EKG') THEN 'fellow-stagg-ekg'
+      WHEN category = 'kettle' AND meta = 'Stovetop · Gooseneck' AND (maker = 'Hario' OR name = 'Hario V60 Buono') THEN 'hario-v60-buono'
+      WHEN category = 'kettle' AND meta = 'Variable temp · Gooseneck' AND (maker = 'Brewista' OR name = 'Brewista Artisan') THEN 'brewista-artisan'
+      WHEN category = 'kettle' AND meta = 'Stovetop · Fine spout' AND (maker = 'Takahiro' OR name = 'Takahiro Shizuku 0.9 L') THEN 'takahiro-shizuku-0-9-l'
+      WHEN category = 'kettle' AND meta = 'Boil only · Narrow spout' AND (maker = 'Balmuda' OR name = 'Balmuda The Pot') THEN 'balmuda-the-pot'
+      WHEN category = 'scale' AND meta = '0.1 g · Built-in timer' AND (maker = 'Timemore' OR name = 'Timemore Black Mirror') THEN 'timemore-black-mirror'
+      WHEN category = 'scale' AND meta = '0.1 g · App-connected' AND (maker = 'Acaia' OR name = 'Acaia Pearl') THEN 'acaia-pearl'
+      WHEN category = 'scale' AND meta = '0.1 g · Built-in timer' AND (maker = 'Hario' OR name = 'Hario V60 Drip Scale') THEN 'hario-v60-drip-scale'
+      WHEN category = 'scale' AND meta = '0.1 g · Auto-start timer' AND (maker = 'Brewista' OR name = 'Brewista Smart Scale II') THEN 'brewista-smart-scale-ii'
+      WHEN category = 'scale' AND meta = '0.1 g · Flow rate' AND (maker = 'Felicita' OR name = 'Felicita Arc') THEN 'felicita-arc'
+      END
+      WHERE meta IS NOT NULL`,
+    ],
+  },
 ];
 
 /** The bookkeeping table. Created before any migration runs. */

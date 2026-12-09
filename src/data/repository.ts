@@ -663,7 +663,7 @@ export async function removeGear(db: SQLiteDatabase, id: number): Promise<void> 
  * past `limit`. Returns the rows added, in the order given (3a in the Record
  * sheet puts them on this cup).
  */
-export type NewGear = { name: string; category: GearCategory; maker?: string | null; meta?: string | null };
+export type NewGear = { name: string; category: GearCategory; maker?: string | null; meta?: string | null; art?: string | null };
 
 export async function insertGear(
   db: SQLiteDatabase,
@@ -676,11 +676,12 @@ export async function insertGear(
     if ((row?.n ?? 0) + items.length > limit) throw new Error(`Your shelf holds ${limit} pieces of gear.`);
     for (const item of items) {
       const taken = await tx.getFirstAsync('SELECT 1 FROM gear WHERE category = ? AND is_default = 1', [item.category]);
-      const result = await tx.runAsync('INSERT INTO gear (name, category, maker, meta, is_default, added_at) VALUES (?, ?, ?, ?, ?, ?)', [
+      const result = await tx.runAsync('INSERT INTO gear (name, category, maker, meta, art, is_default, added_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [
         item.name,
         item.category,
         item.maker ?? null,
         item.meta ?? null,
+        item.art ?? null,
         taken ? 0 : 1,
         Date.now(),
       ]);

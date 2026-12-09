@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { matchWordStart } from '../src/constants/match.js';
 
-type Entry = { category: string; name: string; maker: string; meta: string; verify?: boolean };
+type Entry = { category: string; name: string; maker: string; meta: string; art: string; verify?: boolean };
 
 const catalogue = JSON.parse(readFileSync(new URL('../src/constants/gear.json', import.meta.url), 'utf8')) as Entry[];
 
@@ -28,9 +28,10 @@ const BOARD_3A = [
 if (catalogue.length !== CATEGORIES.length * PER_CATEGORY) fail(`${catalogue.length} entries, expected ${CATEGORIES.length * PER_CATEGORY}`);
 
 const names = new Set<string>();
+const arts = new Set<string>();
 catalogue.forEach((g, i) => {
   const at = `gear[${i}] ${JSON.stringify(g.name)}`;
-  const extra = Object.keys(g).filter((k) => !['category', 'name', 'maker', 'meta', 'verify'].includes(k));
+  const extra = Object.keys(g).filter((k) => !['category', 'name', 'maker', 'meta', 'art', 'verify'].includes(k));
   if (extra.length) fail(`${at}: unknown keys ${extra}`);
   if (!CATEGORIES.includes(g.category)) fail(`${at}: category ${JSON.stringify(g.category)}`);
   for (const k of ['name', 'maker', 'meta'] as const) if (!clean(g[k])) fail(`${at}: ${k} ${JSON.stringify(g[k])}`);
@@ -39,6 +40,10 @@ catalogue.forEach((g, i) => {
   // 3a's meta line: exactly two facts.
   if (typeof g.meta === 'string' && (g.meta.split(' · ').length !== 2 || g.meta.split(' · ').some((f) => !clean(f)))) fail(`${at}: meta isn't "A · B": ${JSON.stringify(g.meta)}`);
   if ('verify' in g && g.verify !== true) fail(`${at}: verify is true or absent`);
+  // The art's key (42a–42c): kebab-case, one per entry, the file's name in assets/gear/.
+  if (typeof g.art !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(g.art)) fail(`${at}: art ${JSON.stringify(g.art)}`);
+  else if (arts.has(g.art)) fail(`${at}: art ${g.art} twice`);
+  else arts.add(g.art);
   if (names.has(fold(g.name))) fail(`${at}: twice`);
   names.add(fold(g.name));
 });

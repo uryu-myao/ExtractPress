@@ -256,6 +256,14 @@ export const schema = {
      * a catalogue id (migration 13). NULL: written by hand, or added before.
      */
     meta: { type: 'TEXT', nullable: true },
+    /**
+     * The catalogue art's key ("hario-v60-02"), copied at the pick with name,
+     * maker and meta (migration 19; Design Turn 41, 42a–42c): the picture in
+     * 3a's row and on the shelf tile when there is no photo
+     * (constants/gearArt.js). A key with no picture bundled draws as if
+     * NULL. NULL: written by hand.
+     */
+    art: { type: 'TEXT', nullable: true },
   },
 
   /**
