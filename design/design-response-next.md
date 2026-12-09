@@ -1,5 +1,36 @@
 # Design response — design-missing.md
 
+## The gear picker, with pictures (2026-12-08, Uryu's comment)
+
+**Decided (Uryu, 2026-12-08): build.**
+
+The boards are Turn 41: **42a** (3a, Add gear), **42b** (36c, the setup gear step) and **42c** (the thumbnail and the shelf tile). Every catalogue item now has art, so the picker leads with it. The art on the boards is drawn stand-ins.
+
+### The row
+
+- **Thumbnail**: 60 × 80 (3 : 4, the shelf tile's shape), on the dot grid at half pitch (11, origin 5.5, #DCCEC5), with no frame.
+  - The art is placed by 37i's footprint: the largest 5 : 7 box inside 72 % W × 76 % H, standing 8 % H above the bottom. At this size that's 43 × 60.
+- **Then the text**: the name in 16 / 700 ink, and the line under it in 12 / 500 #6B5D55.
+- **The checkbox moves to the right end**: 24, with a 2 px ink frame.
+- Rows are 92 tall (80 + 6 above and below) and 2 apart, with no rules between them.
+- **Selected**: only the checkbox changes (ink fill, paper check). The thumbnail never dims or tints.
+- **Not listed — add your own**: in the thumbnail column, a dashed 60 × 80 box with a plus. The line beside it: "Its type icon stands in until you add a photo".
+- Header, tabs, search and footer are unchanged on both 3a and 36c.
+
+### One picture, two sizes (42c)
+
+- The thumbnail is the shelf tile scaled down: the same art, under the same placement rule.
+- **What a gear tile shows, in order**:
+  1. Your own photo, as a print (37n).
+  2. The catalogue art, standing free on the dots like a lifted bag.
+  3. Neither (gear you added yourself, with no photo): the ink block with its type icon (37p).
+- **This changes 37n**: a catalogue item without your photo now shows its art, not the ink block.
+
+### For Code
+
+- Use the same art asset for the 60 × 80 thumbnail and for the 144 × 192 / 171 × 228 tile, placed by the same footprint function.
+- The thumbnail's dot ground is half pitch; the shelf's stays at 22.
+
 ## Taste DNA: the axes as a position (2026-12-02, Uryu's comment)
 
 **Decided (Uryu, 2026-12-08): A, a ruler and a pin (41b). Build it.** B (41c) and C (41d) stay on the canvas as a record.
