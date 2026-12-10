@@ -28,11 +28,13 @@ import GEAR_CATALOGUE from './gear.json';
  * Files: assets/gear/<shape>.png or assets/gear/<art key>.png, with
  * @2x / @3x, required below.
  *
- * THE ART (2026-12-10): the visual agent's phase-2 delivery, design/visual/
- * delivery/phase-2/gear-illustrated/ (b5-<shape>-large / -small, @2x / @3x),
- * copied in as <shape> / <shape>-small. Large: a 160 x 200 transparent
- * canvas, each object at its relative size (D8) and centred (D9). Small: a
- * 62 square on paper. (A sibling set, gear-d9/, has SVG masters and notes.)
+ * THE ART (2026-12-10): the visual agent's phase-2 delivery, copied in from
+ * design/visual/delivery/phase-2/ as <name> / <name>-small (@2x / @3x):
+ *   - gear-models/: all twenty catalogue models, one each (BY_ENTRY);
+ *   - gear-illustrated/: the nine shapes (BY_SHAPE), now drawn only for gear
+ *     written in by hand (its kind's: KIND_DEFAULT) and as a fallback.
+ * Large: a 160 x 200 transparent canvas, each object at its relative size
+ * (D8) and centred (D9). Small: a 62 square on paper.
  */
 // Large (B5 (a)): the shelf tile, 42's picker thumbnail, 43b's Method row.
 const BY_SHAPE = {
@@ -60,8 +62,51 @@ const BY_SHAPE_SMALL = {
   'kettle-narrow': require('../../assets/gear/kettle-narrow-small.png'),
 };
 
+// Each catalogue model's own drawing (gear.json "art"), large and small: wins over its shape's.
 const BY_ENTRY = {
-  // 'hario-v60-02': require('../../assets/gear/hario-v60-02.png'),
+  'hario-v60-02': require('../../assets/gear/hario-v60-02.png'),
+  'aeropress': require('../../assets/gear/aeropress.png'),
+  'kalita-wave-185': require('../../assets/gear/kalita-wave-185.png'),
+  'chemex-6-cup': require('../../assets/gear/chemex-6-cup.png'),
+  'origami-dripper-s': require('../../assets/gear/origami-dripper-s.png'),
+  'comandante-c40': require('../../assets/gear/comandante-c40.png'),
+  '1zpresso-jx-pro': require('../../assets/gear/1zpresso-jx-pro.png'),
+  'timemore-c3': require('../../assets/gear/timemore-c3.png'),
+  'kalita-nice-cut-g': require('../../assets/gear/kalita-nice-cut-g.png'),
+  'hario-mini-mill-slim': require('../../assets/gear/hario-mini-mill-slim.png'),
+  'fellow-stagg-ekg': require('../../assets/gear/fellow-stagg-ekg.png'),
+  'hario-v60-buono': require('../../assets/gear/hario-v60-buono.png'),
+  'brewista-artisan': require('../../assets/gear/brewista-artisan.png'),
+  'takahiro-shizuku-0-9-l': require('../../assets/gear/takahiro-shizuku-0-9-l.png'),
+  'balmuda-the-pot': require('../../assets/gear/balmuda-the-pot.png'),
+  'timemore-black-mirror': require('../../assets/gear/timemore-black-mirror.png'),
+  'acaia-pearl': require('../../assets/gear/acaia-pearl.png'),
+  'hario-v60-drip-scale': require('../../assets/gear/hario-v60-drip-scale.png'),
+  'brewista-smart-scale-ii': require('../../assets/gear/brewista-smart-scale-ii.png'),
+  'felicita-arc': require('../../assets/gear/felicita-arc.png'),
+};
+
+const BY_ENTRY_SMALL = {
+  'hario-v60-02': require('../../assets/gear/hario-v60-02-small.png'),
+  'aeropress': require('../../assets/gear/aeropress-small.png'),
+  'kalita-wave-185': require('../../assets/gear/kalita-wave-185-small.png'),
+  'chemex-6-cup': require('../../assets/gear/chemex-6-cup-small.png'),
+  'origami-dripper-s': require('../../assets/gear/origami-dripper-s-small.png'),
+  'comandante-c40': require('../../assets/gear/comandante-c40-small.png'),
+  '1zpresso-jx-pro': require('../../assets/gear/1zpresso-jx-pro-small.png'),
+  'timemore-c3': require('../../assets/gear/timemore-c3-small.png'),
+  'kalita-nice-cut-g': require('../../assets/gear/kalita-nice-cut-g-small.png'),
+  'hario-mini-mill-slim': require('../../assets/gear/hario-mini-mill-slim-small.png'),
+  'fellow-stagg-ekg': require('../../assets/gear/fellow-stagg-ekg-small.png'),
+  'hario-v60-buono': require('../../assets/gear/hario-v60-buono-small.png'),
+  'brewista-artisan': require('../../assets/gear/brewista-artisan-small.png'),
+  'takahiro-shizuku-0-9-l': require('../../assets/gear/takahiro-shizuku-0-9-l-small.png'),
+  'balmuda-the-pot': require('../../assets/gear/balmuda-the-pot-small.png'),
+  'timemore-black-mirror': require('../../assets/gear/timemore-black-mirror-small.png'),
+  'acaia-pearl': require('../../assets/gear/acaia-pearl-small.png'),
+  'hario-v60-drip-scale': require('../../assets/gear/hario-v60-drip-scale-small.png'),
+  'brewista-smart-scale-ii': require('../../assets/gear/brewista-smart-scale-ii-small.png'),
+  'felicita-arc': require('../../assets/gear/felicita-arc-small.png'),
 };
 
 /** art key → its B5 shape, from the catalogue. */
@@ -75,11 +120,13 @@ export const gearArtOf = (key) => (key ? BY_ENTRY[key] ?? BY_SHAPE[SHAPE_OF[key]
 
 /**
  * The gear page's placeholder (B5 (b), 19c / 3e): a catalogue model's
- * shape, else its kind's (written in by hand), drawn on its filled square;
+ * own drawing, else its shape's, else its kind's (written in by hand), on
+ * its filled square;
  * null (the cup placeholder) only when none is bundled. A photo still wins
  * (the caller's).
  */
-export const gearSmallArtOf = (gear) => BY_SHAPE_SMALL[SHAPE_OF[gear.art]] ?? BY_SHAPE_SMALL[KIND_DEFAULT[gear.category]] ?? null;
+export const gearSmallArtOf = (gear) =>
+  (gear.art ? BY_ENTRY_SMALL[gear.art] ?? BY_SHAPE_SMALL[SHAPE_OF[gear.art]] : null) ?? BY_SHAPE_SMALL[KIND_DEFAULT[gear.category]] ?? null;
 
 /** A gear row's ({ category, art }) picture: its own, else its kind's (written in by hand); null when none is bundled. Shelf tile, picker, Method row. */
 export const gearThumbArtOf = (gear) => gearArtOf(gear.art) ?? BY_SHAPE[KIND_DEFAULT[gear.category]] ?? null;
