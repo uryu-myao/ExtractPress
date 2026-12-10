@@ -39,3 +39,9 @@ const SHAPE_OF = Object.fromEntries(GEAR_CATALOGUE.map((g) => [g.art, g.shape]))
 
 /** A gear row's (or catalogue entry's) picture, or null when none is bundled. */
 export const gearArtOf = (key) => (key ? BY_ENTRY[key] ?? BY_SHAPE[SHAPE_OF[key]] ?? null : null);
+
+/** Each kind's default drawing (B5's required four): 43b's stand-in for gear with no picture of its own. */
+const KIND_DEFAULT = { brewer: 'brewer-cone', grinder: 'grinder-hand', kettle: 'kettle-gooseneck', scale: 'scale' };
+
+/** 43b's default image for a gear row ({ category, art }): its own picture, else its kind's; null until any is bundled. */
+export const gearThumbArtOf = (gear) => gearArtOf(gear.art) ?? BY_SHAPE[KIND_DEFAULT[gear.category]] ?? null;

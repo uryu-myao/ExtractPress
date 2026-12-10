@@ -13,7 +13,7 @@ import StarRating from '../components/base/StarRating';
 import Text from '../components/base/Text';
 import CafeSheet from '../components/CafeSheet';
 import DiscardSheet from '../components/DiscardSheet';
-import PickerSheet from '../components/PickerSheet';
+import PickerSheet, { gearItem, methodSections } from '../components/PickerSheet';
 import RequiredBar from '../components/RequiredBar';
 import SearchSheet, { withChosen } from '../components/SearchSheet';
 import { useRecordDraft } from '../components/RecordDraft';
@@ -527,29 +527,24 @@ export default function RecordCoffeeScreen({ onClose, onAddNote, onAddBag, onAdd
         visible={picking === 'gear'}
         onClose={() => setPicking(null)}
         label="Method"
-        sections={[
+        sections={methodSections({
           // One section per kind on the shelf (Uryu, 2026-11-18: kettles and
           // scales too); a kind with no gear has none.
-          ...CUP_GEAR.filter((r) => shelf.gear[r.category]?.length).map((r) => ({
+          kinds: CUP_GEAR.filter((r) => shelf.gear[r.category]?.length).map((r) => ({
             label: GEAR_CATEGORY[r.category],
-            items: shelf.gear[r.category].map((g) => ({ key: g.id, label: g.name, badge: g.is_default ? 'Default' : undefined })),
+            items: shelf.gear[r.category].map(gearItem),
             selected: defaults[r.category]?.id ?? null,
             onPick: (id) => chooseGear({ [r.category]: shelf.gear[r.category].find((g) => g.id === id) }),
           })),
-          {
-            // Its own row after every category: 3a adds any gear, not a grinder only.
-            items: [],
-            selected: null,
-            onPick: () => {},
-            add: {
-              label: 'Add gear',
-              onPress: () => {
-                setPicking(null);
-                onAddGear();
-              },
+          // 3a adds any gear, not a grinder only.
+          add: {
+            label: 'Add gear',
+            onPress: () => {
+              setPicking(null);
+              onAddGear();
             },
           },
-        ]}
+        })}
       />
       <SearchSheet
         visible={picking === 'product'}

@@ -14,7 +14,7 @@ import CafeSheet from '../components/CafeSheet';
 import DateSheet from '../components/DateSheet';
 import DiscardSheet from '../components/DiscardSheet';
 import NoteField from '../components/NoteField';
-import PickerSheet from '../components/PickerSheet';
+import PickerSheet, { gearItem } from '../components/PickerSheet';
 import SaveBar from '../components/SaveBar';
 import SearchSheet, { useKept, withChosen } from '../components/SearchSheet';
 import { dayLine, dayTimeLine } from '../components/WhenMeta';
@@ -434,7 +434,7 @@ export default function EditCupScreen({ cup, onBack, onDeleted, guardLeave }) {
           const kind = GEAR_CATEGORY[r.category];
           return {
             label: kind,
-            items: [{ key: NONE_KEY, label: `No ${kind.toLowerCase()}` }, ...list.map((g) => ({ key: g.id, label: g.name, badge: g.is_default ? 'Default' : undefined }))],
+            items: [{ key: NONE_KEY, label: `No ${kind.toLowerCase()}` }, ...list.map(gearItem)],
             selected: gear[r.category] ? pickedGear(gear[r.category], list) : NONE_KEY,
             onPick: (id) => setGear((prev) => ({ ...prev, [r.category]: id === NONE_KEY ? null : list.find((g) => g.id === id) })),
           };

@@ -575,9 +575,20 @@ export async function listGearWithUse(db: SQLiteDatabase): Promise<GearWithUse[]
   );
 }
 
-/** Gear of one category, defaults first, then oldest added: the Method picker's rows. */
-export async function listGear(db: SQLiteDatabase, category: GearCategory): Promise<Gear[]> {
-  return db.getAllAsync<Gear>('SELECT * FROM gear WHERE category = ? ORDER BY is_default DESC, added_at, id', [category]);
+/**
+ * Gear of one category, defaults first, then oldest added: the Method
+ * picker's rows, with each one's cups and last use (43b's line under the
+ * name, gearUseLine).
+ */
+export async function listGear(db: SQLiteDatabase, category: GearCategory): Promise<GearWithUse[]> {
+  return db.getAllAsync<GearWithUse>(
+    `SELECT g.*, COUNT(c.id) AS cups, MAX(c.logged_at) AS last_used_at
+       FROM gear g LEFT JOIN cups c ON c.brewer_id = g.id OR c.grinder_id = g.id OR c.kettle_id = g.id OR c.scale_id = g.id
+      WHERE g.category = ?
+      GROUP BY g.id
+      ORDER BY g.is_default DESC, g.added_at, g.id`,
+    [category]
+  );
 }
 
 /** Gear on the shelf: what takes 3a's 8 slots. */

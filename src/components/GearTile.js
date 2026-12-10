@@ -106,6 +106,27 @@ export function gearStatus(g) {
   return null;
 }
 
+/**
+ * A gear row's line in Log a cup's Method sheet (Design Turn 42, 43b,
+ * 2026-12-09): how much it's used, never its kind (the sheet's Brewer /
+ * Grinder eyebrow says it).
+ *   "14 cups · last used today" (today, yesterday, N days ago: "last used"
+ *   before formatLastUsed's words), "3 cups · Apr 2" (a date stands alone),
+ *   "Not used yet"; gear written in by hand (no catalogue line, meta NULL):
+ *   "Added by you · 2 cups", "Added by you · Not used yet".
+ * TODO(Design): 43b words today and a date only; "last used yesterday",
+ * "last used 6 days ago" and the written-in, unused line are ours.
+ * g: listGear's row (cups, last_used_at, meta).
+ */
+export function gearUseLine(g) {
+  const cups = g.cups ? (g.cups === 1 ? '1 cup' : `${g.cups} cups`) : null;
+  if (g.meta == null) return `Added by you · ${cups ?? 'Not used yet'}`;
+  if (!cups) return 'Not used yet';
+  if (g.last_used_at == null) return cups;
+  const when = formatLastUsed(g.last_used_at);
+  return /\d$/.test(when) ? `${cups} · ${when}` : `${cups} · last used ${when}`;
+}
+
 const styles = StyleSheet.create({
   print: {
     position: 'absolute',

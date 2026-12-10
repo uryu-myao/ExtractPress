@@ -6,7 +6,9 @@ import { spacing } from '../theme/tokens';
 import BottomSheet from './base/BottomSheet';
 import Button from './base/Button';
 import Text from './base/Text';
-import RadioList from './RadioList';
+import { gearUseLine } from './GearTile';
+import GearThumb from './GearThumb';
+import RadioList, { THUMB } from './RadioList';
 
 /**
  * Picker sheet (stage 3, decided 2026-10-11): choose this cup's bag or gear
@@ -20,6 +22,16 @@ import RadioList from './RadioList';
  * Each section is one RadioList with an optional eyebrow (Method: Brewer /
  * Grinder). A pick applies at once; with `closeOnPick` (one
  * section) it also closes. The list scrolls when taller than the sheet.
+ * Height (Design Turn 42, 43a, 2026-12-09): the sheet opens as tall as all
+ * of its content, with no half-height stop; past the largest sheet (its top
+ * just under the status bar, BottomSheet's top line) it stops there and the
+ * list scrolls inside, the title and Done pinned above it. That is
+ * BottomSheet's wrapping form as built.
+ *
+ * Method (43a / 43b): the Bag sheet's row (RadioList) with a gear thumbnail
+ * (gearItem: GearThumb, its use under the name, the Default tag), Add gear
+ * the last row inside the last kind's box (methodSections), as "Add a bag".
+ *
  * Closing: "Done", a tap on the dimmed page, or a swipe down (BottomSheet
  * swipeToClose, 2026-10-22, as 2b / 5b's search / 15b). The list is gesture
  * handler's ScrollView, so the list's scroll and the swipe take turns.
@@ -30,6 +42,25 @@ import RadioList from './RadioList';
  *   sections     [{ label?, items, selected, onPick, add? }] — see RadioList
  *   closeOnPick
  */
+/** A Method row (43b): a shelf gear row (listGear) as a RadioList item. */
+export const gearItem = (g) => ({
+  key: g.id,
+  label: g.name,
+  badge: g.is_default ? 'Default' : undefined,
+  meta: gearUseLine(g),
+  thumb: <GearThumb gear={g} size={THUMB} />,
+});
+
+/**
+ * Method's sections (43a): one per kind, `add` the last row inside the last
+ * kind's box (the separate Add gear box went, 2026-12-09); with no gear at
+ * all, a box holding only that row.
+ */
+export function methodSections({ kinds, add }) {
+  if (kinds.length === 0) return [{ items: [], selected: null, onPick: () => {}, add }];
+  return kinds.map((kind, i) => (i === kinds.length - 1 ? { ...kind, add } : kind));
+}
+
 export default function PickerSheet({ visible, onClose, label, sections, closeOnPick = false }) {
   return (
     <BottomSheet visible={visible} onClose={onClose} swipeToClose>
