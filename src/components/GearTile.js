@@ -5,7 +5,7 @@ import GearIcon from './GearIcon';
 import Text from './base/Text';
 import { formatLastUsed } from '../constants/dates';
 import { GEAR_CATEGORY } from '../constants/gear';
-import { gearArtOf } from '../constants/gearArt';
+import { gearThumbArtOf } from '../constants/gearArt';
 import { photoUri } from '../data/photos';
 import { color, component } from '../theme/tokens';
 
@@ -22,10 +22,17 @@ const icon = component.gearTile.icon;
  *                 baseline. Gear is never lifted: the print is the same
  *                 object the beans tab shows when a lift fails
  *   b · art       a catalogue pick's picture (gear.art, constants/gearArt.js),
- *                 filling the footprint, standing free on the dots like a
- *                 lifted bag. This changes 37n, which drew the ink block
- *   c · neither   the ink block (gear written in by hand, no photo; or a
- *                 key whose picture isn't bundled yet): the footprint in
+ *                 free on the dots. Not in the footprint: the drawing's
+ *                 4 : 5 canvas fits the tile's box whole (contain), each
+ *                 object at its relative size and centred in it (B5 (a),
+ *                 Uryu 2026-12-10: the 5 : 7 footprint, made for tall bags,
+ *                 left wide gear small and the top of the tile empty). My
+ *                 gear's grid box is 4 : 5 itself (gearTile.grid); Home's
+ *                 3 : 4 shelf and the picker's 60 x 80 centre it. This
+ *                 changes 37n, which drew the ink block
+ *                 Gear written in by hand takes its kind's drawing
+ *                 (gearThumbArtOf; Uryu 2026-12-10, changing 42c)
+ *   c · neither   the ink block (only when no drawing is bundled): the footprint in
  *                 ink, the maker as its eyebrow (paper at 72 %), the type's
  *                 icon (GearIcon) in paper, gearTile.icon.share of the
  *                 block's width, centred across, its centre at centreY of
@@ -63,7 +70,7 @@ export default function GearTile({ gear, width, height, onPress }) {
 export function GearPicture({ gear, width, height, eyebrow = true }) {
   const f = footprintOf(width, height);
   const photo = useMemo(() => photoUri(gear.photo_uri), [gear.photo_uri]);
-  const art = gearArtOf(gear.art);
+  const art = gearThumbArtOf(gear);
   if (photo) {
     return (
       <View style={[styles.print, { left: f.x, top: f.top, width: f.w, height: f.h, padding: f.w * tile.mat }]}>
@@ -72,7 +79,8 @@ export function GearPicture({ gear, width, height, eyebrow = true }) {
     );
   }
   if (art) {
-    return <Image source={art} style={{ position: 'absolute', left: f.x, top: f.top, width: f.w, height: f.h }} resizeMode="contain" accessible={false} />;
+    // Sized by number: a bare absolute fill leaves an Image at its file's own size (160 x 200), from the corner.
+    return <Image source={art} style={[styles.art, { width, height }]} resizeMode="contain" accessible={false} />;
   }
   const size = f.w * icon.share;
   const inset = tile.letter.eyebrowInset;
@@ -128,6 +136,12 @@ export function gearUseLine(g) {
 }
 
 const styles = StyleSheet.create({
+  // The art: its canvas fit whole in the tile's box.
+  art: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+  },
   print: {
     position: 'absolute',
     backgroundColor: color.surface.raised,

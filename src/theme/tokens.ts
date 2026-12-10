@@ -963,9 +963,15 @@ export const component = {
    * `share` of the block's width (64 on the shelf, 76 in the grid), centred
    * across, its centre at `centreY` of the block's height. The icons are
    * drawn on a `master` square at `stroke`, which scales with them.
+   *
+   * `grid`: My gear's grid apart from the beans' (Uryu, 2026-12-10): three
+   * columns, the picture box `aspect` (w / h) 4 : 5, so the drawings (simple,
+   * icon-like) sit smaller and closer, with less empty paper round them.
+   * The beans grid keeps two 3 : 4 columns.
    */
   gearTile: {
     icon: { share: 0.62, centreY: 0.56, master: 64, stroke: 2.5 },
+    grid: { columns: 3, aspect: 4 / 5 },
   },
   /**
    * 3a's and 36c's rows with pictures (Design Turn 41, 42a / 42b, decided

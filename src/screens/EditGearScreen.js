@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { Field } from '../components/BagForm';
 import DiscardSheet from '../components/DiscardSheet';
 import ItemCups, { useFilteredCups } from '../components/ItemCups';
@@ -18,6 +18,7 @@ import Switch from '../components/base/Switch';
 import Text from '../components/base/Text';
 import { formatDay } from '../constants/dates';
 import { GEAR_CATEGORIES, GEAR_CATEGORY } from '../constants/gear';
+import { gearSmallArtOf } from '../constants/gearArt';
 import { gearFilter } from '../constants/search';
 import { useDatabase } from '../data/DatabaseProvider';
 import { deletePhoto, keepPhoto } from '../data/photos';
@@ -39,6 +40,9 @@ import ScreenFrame from './ScreenFrame';
  *              bar; beside it the sub line, category · added date ("Grinder ·
  *              added Apr 10": 3e must say what the gear is, Design Round 12,
  *              7), and with no photo 19c's "No photo yet. Tap to add one."
+ *              With no photo, a catalogue model shows its B5 small drawing
+ *              (gearSmallArtOf: its shape on the filled square) in place of
+ *              the cup; gear written in by hand its kind's (2026-12-10).
  *              3e's "Shows on every cup logged with this grinder" is not
  *              used: no cup shows its gear's photo. "Added on" stays in the
  *              sub line only, no Details row (Uryu, 2026-11-18).
@@ -197,7 +201,12 @@ export default function EditGearScreen({ gear, onBack, onRemoved, guardLeave }) 
                 accessibilityLabel={stored.photo_uri ? `${GEAR_CATEGORY[stored.category]} photo, change or remove` : `Add a photo of the ${kind}`}>
                 {({ pressed }) => (
                   <View style={styles.photoFrame}>
-                    <PhotoPlaceholder size={size.thumbnail.list - 2 * shape.borderWidth.box} photo={stored.photo_uri} />
+                    {/* B5 (b): a catalogue model's drawing on its square stands in for the cup until a photo is added. */}
+                    {!stored.photo_uri && gearSmallArtOf(stored) ? (
+                      <Image source={gearSmallArtOf(stored)} style={styles.photoArt} accessible={false} />
+                    ) : (
+                      <PhotoPlaceholder size={PHOTO_SIDE} photo={stored.photo_uri} />
+                    )}
                     {pressed ? <View style={styles.photoPressed} /> : null}
                   </View>
                 )}
@@ -356,6 +365,9 @@ export default function EditGearScreen({ gear, onBack, onRemoved, guardLeave }) 
   );
 }
 
+/** The photo square inside its 2 pt ink frame (62). */
+const PHOTO_SIDE = size.thumbnail.list - 2 * shape.borderWidth.box;
+
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -377,6 +389,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[14],
+  },
+  photoArt: {
+    width: PHOTO_SIDE,
+    height: PHOTO_SIDE,
   },
   photoFrame: {
     borderWidth: shape.borderWidth.box,

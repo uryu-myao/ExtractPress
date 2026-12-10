@@ -17,7 +17,8 @@ const pick = component.gearPick;
  *   thumb     gearPick.thumb (60 × 80, 3 : 4: the shelf tile scaled down) on
  *             the half-pitch dots (DotGround half), no frame. What stands in
  *             it is the tile's own rule (GearTile's GearPicture: the
- *             catalogue art placed by the footprint, 43 × 60 here; with no
+ *             catalogue art's 4 : 5 canvas fit whole in the thumb, 60 × 75,
+ *             centred (B5 (a)); a photo or, with no
  *             art, the ink block and the type's icon), so the V60 ticked is
  *             the V60 that then stands on the shelf
  *   text      the name (title, 16 / 700, ink) over its line (bodySm, 12 /

@@ -5,8 +5,9 @@ import GEAR_CATALOGUE from './gear.json';
  * the picture for a gear row's (or catalogue entry's) "art" key, the key a
  * pick copies onto the gear row (schema.ts gear.art). The same picture is
  * 3a's 60 × 80 thumbnail and the shelf tile's subject, placed by the tile's
- * footprint (BagTile footprintOf): free-standing, transparent, on a 5 : 7
- * canvas the footprint's shape (visual-assets.md B5 (a)).
+ * box: free-standing, transparent, on a 4 : 5 canvas (160 x 200), fit whole
+ * in the tile's box (visual-assets.md B5 (a), Uryu 2026-12-10; it was the
+ * bag footprint's 5 : 7 until then).
  *
  * BY SHAPE FIRST, BY ENTRY LATER (Uryu, 2026-12-09): the drawings come one
  * per shape (B5: brewer-cone, grinder-hand, kettle-gooseneck, scale
@@ -16,18 +17,47 @@ import GEAR_CATALOGUE from './gear.json';
  * its shape's: add it to BY_ENTRY under the entry's art key and nothing else
  * changes (the row already holds that key).
  *
- * A key whose shape isn't drawn yet (one of the "if time" five) has no
- * picture: the ink block and the type's icon, as gear written in by hand
- * (42c). Never another shape's drawing: a Chemex isn't drawn as a cone.
+ * Gear written in by hand has no art key, so it takes its KIND'S DEFAULT
+ * drawing, the four required ones (gearThumbArtOf, gearSmallArtOf),
+ * everywhere: the shelf tile, 42's picker, 43b's Method row, the gear page
+ * (Uryu, 2026-12-10, on device: the ink block read as the old picture next
+ * to the drawn ones; this changes 42c, which kept it the ink block outside
+ * 43b's Method sheet). A photo still wins. The ink block stays only as the
+ * fallback when no drawing is bundled at all.
  *
  * Files: assets/gear/<shape>.png or assets/gear/<art key>.png, with
  * @2x / @3x, required below.
  *
- * EMPTY UNTIL THE ART IS CHOSEN (2026-12-09): the visual agent's phase 1
- * has three drawings in several styles, none chosen.
+ * THE ART (2026-12-10): the visual agent's phase-2 delivery, design/visual/
+ * delivery/phase-2/gear-illustrated/ (b5-<shape>-large / -small, @2x / @3x),
+ * copied in as <shape> / <shape>-small. Large: a 160 x 200 transparent
+ * canvas, each object at its relative size (D8) and centred (D9). Small: a
+ * 62 square on paper. (A sibling set, gear-d9/, has SVG masters and notes.)
  */
+// Large (B5 (a)): the shelf tile, 42's picker thumbnail, 43b's Method row.
 const BY_SHAPE = {
-  // 'brewer-cone': require('../../assets/gear/brewer-cone.png'),
+  'brewer-cone': require('../../assets/gear/brewer-cone.png'),
+  'grinder-hand': require('../../assets/gear/grinder-hand.png'),
+  'kettle-gooseneck': require('../../assets/gear/kettle-gooseneck.png'),
+  'scale': require('../../assets/gear/scale.png'),
+  'brewer-flat': require('../../assets/gear/brewer-flat.png'),
+  'brewer-chemex': require('../../assets/gear/brewer-chemex.png'),
+  'brewer-aeropress': require('../../assets/gear/brewer-aeropress.png'),
+  'grinder-electric': require('../../assets/gear/grinder-electric.png'),
+  'kettle-narrow': require('../../assets/gear/kettle-narrow.png'),
+};
+
+// Small (B5 (b)): the gear page's placeholder square, the fill drawn in.
+const BY_SHAPE_SMALL = {
+  'brewer-cone': require('../../assets/gear/brewer-cone-small.png'),
+  'grinder-hand': require('../../assets/gear/grinder-hand-small.png'),
+  'kettle-gooseneck': require('../../assets/gear/kettle-gooseneck-small.png'),
+  'scale': require('../../assets/gear/scale-small.png'),
+  'brewer-flat': require('../../assets/gear/brewer-flat-small.png'),
+  'brewer-chemex': require('../../assets/gear/brewer-chemex-small.png'),
+  'brewer-aeropress': require('../../assets/gear/brewer-aeropress-small.png'),
+  'grinder-electric': require('../../assets/gear/grinder-electric-small.png'),
+  'kettle-narrow': require('../../assets/gear/kettle-narrow-small.png'),
 };
 
 const BY_ENTRY = {
@@ -37,11 +67,19 @@ const BY_ENTRY = {
 /** art key → its B5 shape, from the catalogue. */
 const SHAPE_OF = Object.fromEntries(GEAR_CATALOGUE.map((g) => [g.art, g.shape]));
 
-/** A gear row's (or catalogue entry's) picture, or null when none is bundled. */
-export const gearArtOf = (key) => (key ? BY_ENTRY[key] ?? BY_SHAPE[SHAPE_OF[key]] ?? null : null);
-
 /** Each kind's default drawing (B5's required four): 43b's stand-in for gear with no picture of its own. */
 const KIND_DEFAULT = { brewer: 'brewer-cone', grinder: 'grinder-hand', kettle: 'kettle-gooseneck', scale: 'scale' };
 
-/** 43b's default image for a gear row ({ category, art }): its own picture, else its kind's; null until any is bundled. */
+/** A gear row's (or catalogue entry's) picture, or null when none is bundled. */
+export const gearArtOf = (key) => (key ? BY_ENTRY[key] ?? BY_SHAPE[SHAPE_OF[key]] ?? null : null);
+
+/**
+ * The gear page's placeholder (B5 (b), 19c / 3e): a catalogue model's
+ * shape, else its kind's (written in by hand), drawn on its filled square;
+ * null (the cup placeholder) only when none is bundled. A photo still wins
+ * (the caller's).
+ */
+export const gearSmallArtOf = (gear) => BY_SHAPE_SMALL[SHAPE_OF[gear.art]] ?? BY_SHAPE_SMALL[KIND_DEFAULT[gear.category]] ?? null;
+
+/** A gear row's ({ category, art }) picture: its own, else its kind's (written in by hand); null when none is bundled. Shelf tile, picker, Method row. */
 export const gearThumbArtOf = (gear) => gearArtOf(gear.art) ?? BY_SHAPE[KIND_DEFAULT[gear.category]] ?? null;

@@ -8,6 +8,7 @@ import { GEAR_CATEGORY, GEAR_LIMIT } from '../constants/gear';
 import { color, component, dashed, icon, layout, shape, space, state } from '../theme/tokens';
 
 const grid = component.bagTile.grid;
+const own = component.gearTile.grid;
 
 /**
  * 3b's body — the gear side of Beans & gear, as a grid of gear tiles (Design
@@ -15,9 +16,13 @@ const grid = component.bagTile.grid;
  * count says "N / 8 On the shelf".
  *
  * The beans grid's layout (BeansList), gear in it: the dots edge to edge
- * from the tabs' divider, two columns of 3 : 4 tiles, grid.gap apart, rows
+ * from the tabs' divider, tiles grid.gap apart, rows
  * grid.rowGap apart, the same 66 caption, defaults first, then oldest added
  * (listGearWithUse). Each tile is GearTile (the print or the icon block).
+ * Not the beans' two 3 : 4 columns but three 4 : 5 ones (gearTile.grid;
+ * Uryu, 2026-12-10): the drawings are simple, they don't need the room.
+ * TODO(Design): the 66 caption at a third of the width truncates longer
+ * names (14 / 700 on ~100–120 pt); not drawn at this size.
  * No buttons: gear has nothing to do from the list. A tile opens 3e.
  * The last cell, with a slot free: a dashed Add gear tile (dashed.addTile)
  * with "N slots left" on its caption line → 3a; hidden at 8 / 8, as before.
@@ -31,8 +36,8 @@ export function gearLine(g) {
 
 export default function GearList({ gear, onAddGear, onEditGear }) {
   const { width } = useWindowDimensions();
-  const w = (width - 2 * layout.gutter - grid.gap) / 2;
-  const h = (w * 4) / 3;
+  const w = (width - 2 * layout.gutter - (own.columns - 1) * grid.gap) / own.columns;
+  const h = w / own.aspect;
   const left = GEAR_LIMIT - gear.length;
   return (
     <View style={styles.side}>
