@@ -13,6 +13,7 @@ import StarRating from '../components/base/StarRating';
 import Text from '../components/base/Text';
 import CafeSheet from '../components/CafeSheet';
 import DiscardSheet from '../components/DiscardSheet';
+import BagThumb from '../components/BagThumb';
 import GearStack from '../components/GearStack';
 import PickerSheet, { gearItem, methodSections } from '../components/PickerSheet';
 import RequiredBar from '../components/RequiredBar';
@@ -132,7 +133,7 @@ function MadeItFields({ defaults, onAddBag, onAddGear, onPick }) {
     <Section label="From my shelf" status={filled ? 'prefilled' : undefined} plain={!filled}>
       <View style={styles.card}>
         {bag ? (
-          <FieldRow swatch photo={bag.photo_uri} label="Bag" value={bag.name} meta={bagMeta(bag)} onPress={() => onPick('bag')} />
+          <FieldRow thumb={<BagThumb bag={bag} size={size.field.height} />} label="Bag" value={bag.name} meta={bagMeta(bag)} onPress={() => onPick('bag')} />
         ) : (
           <FieldRow swatch label="Bag" value="Add a bag" placeholder onPress={onAddBag} />
         )}
@@ -519,7 +520,7 @@ export default function RecordCoffeeScreen({ onClose, onAddNote, onAddBag, onAdd
         closeOnPick
         sections={[
           {
-            items: shelf.bags.map((b) => ({ key: b.id, label: b.name, meta: bagMeta(b), swatch: true, photo: b.photo_uri })),
+            items: shelf.bags.map((b) => ({ key: b.id, label: b.name, meta: bagMeta(b), thumb: <BagThumb bag={b} size={size.field.height} /> })),
             selected: defaults.bag?.id ?? null,
             onPick: (id) => chooseBag(shelf.bags.find((b) => b.id === id)),
             add: {

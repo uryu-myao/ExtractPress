@@ -298,18 +298,18 @@ export async function getCup(db: SQLiteDatabase, id: number): Promise<CupRecord 
 }
 
 /**
- * What a cup's "What I logged" draws (2c): its bag's photo and, per gear
+ * What a cup's "What I logged" draws (2c): its bag's photo and cutout and, per gear
  * role, the gear row's picture ({ category, art, photo_uri }), read through
  * the cup's ids. A bag or gear deleted since (its id set null) has none: the
  * bag shows the placeholder, the gear its kind's drawing.
  */
 export type CupPictures = {
-  bagPhoto: string | null;
+  bag: { photo_uri: string | null; photo_cutout: number | null } | null;
   gear: Partial<Record<'brewer' | 'grinder' | 'kettle' | 'scale', { art: string | null; photo_uri: string | null }>>;
 };
 
 export async function getCupPictures(db: SQLiteDatabase, cup: CupRecord): Promise<CupPictures> {
-  const bag = cup.bag_id != null ? await db.getFirstAsync<{ photo_uri: string | null }>('SELECT photo_uri FROM bags WHERE id = ?', [cup.bag_id]) : null;
+  const bag = cup.bag_id != null ? await db.getFirstAsync<{ photo_uri: string | null; photo_cutout: number | null }>('SELECT photo_uri, photo_cutout FROM bags WHERE id = ?', [cup.bag_id]) : null;
   const ids = [cup.brewer_id, cup.grinder_id, cup.kettle_id, cup.scale_id].filter((v): v is number => v != null);
   const rows = ids.length
     ? await db.getAllAsync<{ category: 'brewer' | 'grinder' | 'kettle' | 'scale'; art: string | null; photo_uri: string | null }>(
@@ -317,7 +317,7 @@ export async function getCupPictures(db: SQLiteDatabase, cup: CupRecord): Promis
         ids
       )
     : [];
-  return { bagPhoto: bag?.photo_uri ?? null, gear: Object.fromEntries(rows.map((g) => [g.category, { art: g.art, photo_uri: g.photo_uri }])) };
+  return { bag: bag ?? null, gear: Object.fromEntries(rows.map((g) => [g.category, { art: g.art, photo_uri: g.photo_uri }])) };
 }
 
 /** Opened, not finished bags, newest opened first: the bag picker's rows (a cup is logged from an opened bag). */

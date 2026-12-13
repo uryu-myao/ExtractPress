@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import AxisReadout, { AxisReadouts } from '../components/base/AxisReadout';
 import Badge from '../components/base/Badge';
+import BagThumb from '../components/BagThumb';
 import FieldRow from '../components/base/FieldRow';
 import Chevron from '../components/base/Chevron';
 import DashedRule from '../components/base/DashedRule';
@@ -20,7 +21,7 @@ import { AXIS_SCALE, stepWordOf, TASTE_AXES } from '../constants/tasteAxes';
 import { useDatabase } from '../data/DatabaseProvider';
 import { getCup, getCupPictures, onCupsChanged, onShelfChanged } from '../data/repository';
 import { requestPush } from '../navigation';
-import { color, dashed, icon, layout, shape, space, spacing, state } from '../theme/tokens';
+import { color, dashed, icon, layout, shape, size, space, spacing, state } from '../theme/tokens';
 import { RATING_COPY } from './RecordCoffeeScreen';
 import ScreenFrame from './ScreenFrame';
 
@@ -95,7 +96,7 @@ export function Stars({ rating, size = 'md' }) {
  * "What I logged": the shelf part, I made it only (Packaged: Round 7;
  * Barista: Round 16, B4). The rows are From my shelf's, read only (Uryu,
  * 2026-12-13, on device: they still had the old look, no pictures): the Bag
- * row with the bag's photo, the Method row with the cup's gear as pictures
+ * row with the bag's cutout (BagThumb, else its photo), the Method row with the cup's gear as pictures
  * (GearStack, Design Turn 43, 44a / 44b) and its words (methodText: the
  * brewer, the grinder or "No grinder" under it). The names are the cup's own
  * copies; the pictures are read through its ids (getCupPictures), so gear
@@ -121,8 +122,7 @@ function Logged({ cup, pictures }) {
       {cup.bean_name ? (
         <FieldRow
           readOnly
-          swatch
-          photo={pictures?.bagPhoto ?? undefined}
+          thumb={<BagThumb bag={pictures?.bag ?? {}} size={size.field.height} />}
           label="Bag"
           value={cup.bean_name}
           // "from my shelf": the cup still points at a bag on the shelf.

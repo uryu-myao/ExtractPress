@@ -227,7 +227,7 @@ export function pageGeometry(width, barLine, height = component.bagPage.visualHe
 
 /** A cutout's width ÷ height, read from its file once per URI. */
 const aspects = new Map();
-function useAspect(uri) {
+export function useAspect(uri) {
   const [aspect, setAspect] = useState(() => (uri ? aspects.get(uri) ?? null : null));
   useEffect(() => {
     if (!uri) return undefined;

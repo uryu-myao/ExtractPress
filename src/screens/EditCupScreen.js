@@ -3,6 +3,7 @@ import { Alert, Keyboard, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AxisReadout, { AxisReadouts } from '../components/base/AxisReadout';
 import Badge from '../components/base/Badge';
+import BagThumb from '../components/BagThumb';
 import BottomSheet from '../components/base/BottomSheet';
 import Button from '../components/base/Button';
 import DashedRule from '../components/base/DashedRule';
@@ -25,7 +26,7 @@ import { CUP_GEAR, GEAR_CATEGORY } from '../constants/gear';
 import { AXIS_SCALE, stepWordOf, TASTE_AXES } from '../constants/tasteAxes';
 import { useDatabase } from '../data/DatabaseProvider';
 import { deleteCup, deleteDropsLockIn, getBag, listDrinkHistory, listGear, listOpenBags, listProductHistory, updateCup } from '../data/repository';
-import { color, dashed, layout, shape, space, spacing } from '../theme/tokens';
+import { color, dashed, layout, shape, size, space, spacing } from '../theme/tokens';
 import { Stars } from './CupRecordScreen';
 import { RATING_COPY } from './RecordCoffeeScreen';
 import ScreenFrame from './ScreenFrame';
@@ -309,7 +310,7 @@ export default function EditCupScreen({ cup, onBack, onDeleted, guardLeave }) {
               <Section label="From my shelf">
                 <View style={styles.card}>
                   {bag ? (
-                    <FieldRow swatch photo={bag.photo_uri} label="Bag" value={bag.name} meta={bagMeta(bag)} onPress={() => setSheet('bag')} />
+                    <FieldRow thumb={<BagThumb bag={bag} size={size.field.height} />} label="Bag" value={bag.name} meta={bagMeta(bag)} onPress={() => setSheet('bag')} />
                   ) : (
                     <FieldRow swatch label="Bag" value="No bag noted" placeholder onPress={() => setSheet('bag')} />
                   )}
@@ -411,8 +412,7 @@ export default function EditCupScreen({ cup, onBack, onDeleted, guardLeave }) {
                   label: b.name,
                   // 23: only this cup's own bag can be a finished one here.
                   meta: b.finished_at != null ? [`Finished ${formatDay(b.finished_at)}`, meta].filter(Boolean).join(' · ') : meta,
-                  swatch: true,
-                  photo: b.photo_uri,
+                  thumb: <BagThumb bag={b} size={size.field.height} />,
                   disabled: after,
                   disabledHint: after ? 'Roasted after this cup' : undefined,
                 };

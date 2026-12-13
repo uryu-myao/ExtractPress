@@ -20,7 +20,7 @@ import Text from './base/Text';
  * the checkbox's tick.
  * Row: the marker, an optional thumbnail in a size.field.height (46) slot
  * (the bag's photo or 10a's placeholder; `thumb`, what the item puts there:
- * a gear row's GearThumb), the name
+ * a bag's BagThumb, a gear row's GearThumb), the name
  * (title; ink when selected, text.secondary otherwise, as CheckboxList) and
  * an optional meta line (meta, text.muted). The row is the pressable.
  *
