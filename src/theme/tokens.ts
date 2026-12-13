@@ -995,6 +995,17 @@ export const component = {
    * the slot 53 / 73 / 93 wide for 2 / 3 / 4.
    */
   gearStack: { piece: { w: 33, h: 46 }, step: 20 },
+  /**
+   * Log a cup's "Who made it?" chips with the category icons (visual-assets.md
+   * A1 (a), the visual agent's tab PNGs, 2026-12-13): the icon `icon` square
+   * before the label, `gap` apart. `padH`: the chips' side padding
+   * (SegmentedControl `tight`): `min` at the narrowest phone (`fitWidth`,
+   * 375), where the three just hold one line (318 of the row's 331 measured;
+   * about 381 at inset.control's 16), and each pt of screen beyond it shared
+   * among the six sides, up to `max` (10 at 430 and wider; Uryu,
+   * 2026-12-13, on device: 6 read cramped).
+   */
+  modeChip: { icon: 14, gap: 5, padH: { min: space[6], max: 10 }, fitWidth: 375 },
   gearPick: { thumb: { w: 60, h: 80 }, padV: space[4], gap: space[14], textGap: space[2], apart: 0, addTop: 10 },
   /**
    * The bag page's top (Design Round 31 v2, 37f–37h; components/BagTile.js

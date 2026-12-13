@@ -23,6 +23,7 @@ import { cupTitle } from '../constants/cups';
 import { formatDay, startOfDay } from '../constants/dates';
 import { drinkItems, normalizeDrink, normalizeProduct } from '../constants/drinks';
 import { CUP_GEAR, GEAR_CATEGORY } from '../constants/gear';
+import { MODE_ICON } from '../constants/modeIcons';
 import { AXIS_SCALE, stepWordOf, TASTE_AXES } from '../constants/tasteAxes';
 import { useDatabase } from '../data/DatabaseProvider';
 import { deleteCup, deleteDropsLockIn, getBag, listDrinkHistory, listGear, listOpenBags, listProductHistory, updateCup } from '../data/repository';
@@ -327,8 +328,7 @@ export default function EditCupScreen({ cup, onBack, onDeleted, guardLeave }) {
               <Section label="Product" variant="plain">
                 <View style={styles.card}>
                   <FieldRow
-                    swatch
-                    icon="can"
+                    image={MODE_ICON.packaged.records}
                     label="Product"
                     value={productName ?? 'No product noted'}
                     placeholder={!productName}
@@ -350,7 +350,7 @@ export default function EditCupScreen({ cup, onBack, onDeleted, guardLeave }) {
                 <View style={styles.card}>
                   {/* TODO(Design Round 16, B5): the short address as meta. None
                       is stored yet (todo.md T-15); no distance or visit count. */}
-                  <FieldRow icon="pin" label="Café" value={cafe?.name ?? 'No café noted'} placeholder={!cafe} onPress={() => setSheet('cafe')} />
+                  <FieldRow image={MODE_ICON.barista.records} label="Café" value={cafe?.name ?? 'No café noted'} placeholder={!cafe} onPress={() => setSheet('cafe')} />
                   <FieldRow
                     label="Drink"
                     value={drinkType ?? 'No drink noted'}

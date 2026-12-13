@@ -24,6 +24,7 @@ import { useDatabase } from '../data/DatabaseProvider';
 import { listDrinkHistory, listGear, listOpenBags, listProductHistory } from '../data/repository';
 import { drinkItems, normalizeDrink, normalizeProduct } from '../constants/drinks';
 import { CUP_GEAR, GEAR_CATEGORY, methodText } from '../constants/gear';
+import { MODE_ICON } from '../constants/modeIcons';
 import { distanceLine, visitLine } from '../constants/places';
 import { color, icon, motion, shape, size, space, spacing, state } from '../theme/tokens';
 import ScreenFrame from './ScreenFrame';
@@ -46,10 +47,11 @@ import { FRESHNESS_WORDS, freshnessOf } from '../data/freshness';
  * Section spacing is gap.section (12); the source's 16 / 18 / 20 is drift.md D-13.
  */
 /** Values are cups.mode (design/data-model.md). */
+// The category icons before the labels (visual-assets.md A1 (a), 2026-12-13).
 const MAKERS = [
-  { value: 'made_it', label: 'I made it' },
-  { value: 'barista', label: 'Barista' },
-  { value: 'packaged', label: 'Packaged' },
+  { value: 'made_it', label: 'I made it', icon: MODE_ICON.made_it.tab },
+  { value: 'barista', label: 'Barista', icon: MODE_ICON.barista.tab },
+  { value: 'packaged', label: 'Packaged', icon: MODE_ICON.packaged.tab },
 ];
 
 const expandEasing = Easing.bezier(...motion.expand.controlPoints);
@@ -168,10 +170,10 @@ function BaristaFields({ cafe, drink, onPickCafe, onPickDrink, missing }) {
     <Section label="Café details" status={cafe ? 'set' : error ? 'required' : undefined}>
       <View style={styles.card}>
         {cafe ? (
-          <FieldRow icon="pin" label="Café" value={cafe.name} meta={cafeMeta} onPress={onPickCafe} />
+          <FieldRow image={MODE_ICON.barista.records} label="Café" value={cafe.name} meta={cafeMeta} onPress={onPickCafe} />
         ) : (
           <FieldRow
-            icon="pin"
+            image={MODE_ICON.barista.records}
             label="Café"
             value="Which café?"
             meta={error ? 'Pick it from the map or type its name.' : undefined}
@@ -208,9 +210,9 @@ function PackagedFields({ productName, onPickProduct, missing }) {
     <Section label="Product" status={productName ? 'set' : error ? 'required' : undefined}>
       <View style={styles.card}>
         {productName ? (
-          <FieldRow swatch icon="can" label="Product" value={productName} onPress={onPickProduct} />
+          <FieldRow image={MODE_ICON.packaged.records} label="Product" value={productName} onPress={onPickProduct} />
         ) : (
-          <FieldRow swatch icon="can" label="Product" value="Add a product" placeholder error={error} onPress={onPickProduct} />
+          <FieldRow image={MODE_ICON.packaged.records} label="Product" value="Add a product" placeholder error={error} onPress={onPickProduct} />
         )}
       </View>
     </Section>
@@ -487,7 +489,7 @@ export default function RecordCoffeeScreen({ onClose, onAddNote, onAddBag, onAdd
           </Section>
 
           <Section label="Who made it?" status="set">
-            <SegmentedControl options={MAKERS} value={maker} onChange={setMaker} />
+            <SegmentedControl options={MAKERS} value={maker} onChange={setMaker} tight />
           </Section>
 
           <ExpandingBlock>

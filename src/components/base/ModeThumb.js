@@ -1,21 +1,27 @@
 import { useMemo } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
+import { MODE_ICON } from '../../constants/modeIcons';
 import { photoUri } from '../../data/photos';
 import { color, component, dashed, icon } from '../../theme/tokens';
 import Glyph from './Glyph';
 
 const archive = component.archive;
 
-/** Each mode's glyph (handoff-records §0). */
-export const MODE_GLYPH = { made_it: 'dripperCone', barista: 'cupSaucer', packaged: 'canTall' };
+/** The empty archive's example glyph (34b), in text.placeholder: not one of the category icons. */
+const GHOST_GLYPH = 'dripperCone';
 
 /**
  * Records' thumb (handoff-records §3, 34c): the mode is shown, not read.
  * A 48 square in a 1.5 border.muted frame.
- *   No photo:   the mode's tint, its glyph at 22 / 2 in the mode's ink.
+ *   No photo:   the mode's tint, its category icon (MODE_ICON records,
+ *               icon.mode's 22, centred) in the mode's ink, which the PNG
+ *               carries.
  *   With photo: the photo fills it; the mode becomes a 20 corner mark at the
- *               bottom-left (tint, the same frame, the glyph at 12 / 2.4),
- *               laid over the thumb's own frame.
+ *               bottom-left (tint, the same frame, MODE_ICON corner at
+ *               icon.mark's 12, centred), laid over the thumb's own frame.
+ * The icons: visual-assets.md A1 (b) / (c), the visual agent's PNGs
+ * (2026-12-13), in place of the generic glyphs (dripperCone, cupSaucer,
+ * canTall).
  *   ghost:      the empty archive's example (34b): dashed frame, no fill,
  *               the dripper in text.placeholder. Not a thing to press.
  * Replaces 10a's generic cup on a beige tile in Records (PhotoPlaceholder
@@ -29,25 +35,25 @@ export default function ModeThumb({ mode, photo, ghost = false }) {
   if (ghost) {
     return (
       <View style={[styles.box, styles.ghost]} accessible={false}>
-        <Glyph name={MODE_GLYPH.made_it} token={icon.mode} color={color.text.placeholder} />
+        <Glyph name={GHOST_GLYPH} token={icon.mode} color={color.text.placeholder} />
       </View>
     );
   }
   const pair = archive.mode[mode] ?? archive.mode.made_it;
-  const glyph = MODE_GLYPH[mode] ?? MODE_GLYPH.made_it;
+  const art = MODE_ICON[mode] ?? MODE_ICON.made_it;
   if (uri) {
     return (
       <View style={styles.box} accessible={false}>
         <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
         <View style={[styles.corner, { backgroundColor: pair.tint }]}>
-          <Glyph name={glyph} token={icon.mark} color={pair.ink} />
+          <Image source={art.corner} style={styles.mark} resizeMode="contain" accessible={false} />
         </View>
       </View>
     );
   }
   return (
     <View style={[styles.box, { backgroundColor: pair.tint }]} accessible={false}>
-      <Glyph name={glyph} token={icon.mode} color={pair.ink} />
+      <Image source={art.records} style={styles.mode} resizeMode="contain" accessible={false} />
     </View>
   );
 }
@@ -61,6 +67,14 @@ const styles = StyleSheet.create({
     borderWidth: archive.frame.width,
     borderColor: archive.frame.color,
     overflow: 'hidden',
+  },
+  mode: {
+    width: icon.mode.size,
+    height: icon.mode.size,
+  },
+  mark: {
+    width: icon.mark.size,
+    height: icon.mark.size,
   },
   ghost: {
     borderStyle: dashed.ghost.style,
