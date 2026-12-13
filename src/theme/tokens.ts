@@ -992,9 +992,14 @@ export const component = {
    * 44a / 44b, decided 2026-12-10; components/GearStack.js). One piece: the
    * field row's 46 square. Two to four: each piece a `piece` box (5 : 7, the
    * row's full 46 high), the next `step` further right, the first on top;
-   * the slot 53 / 73 / 93 wide for 2 / 3 / 4.
+   * the slot 53 / 73 / 93 wide for 2 / 3 / 4. A kettle's or a scale's
+   * drawing (`wideKinds`, drawn lying wide) widens its box to its own width
+   * at the full height, up to `wideW` (the single piece's 46), so it isn't
+   * shrunk to the 33 (Uryu, 2026-12-13, on device: they read a size
+   * smaller); the slot widens with it, by up to 13. A brewer or grinder
+   * keeps 33, or a wide dripper (a V60) would cover the grinder behind it.
    */
-  gearStack: { piece: { w: 33, h: 46 }, step: 20 },
+  gearStack: { piece: { w: 33, h: 46 }, step: 20, wideW: 46, wideKinds: ['kettle', 'scale'] },
   /**
    * Log a cup's "Who made it?" chips with the category icons (visual-assets.md
    * A1 (a), the visual agent's tab PNGs, 2026-12-13): the icon `icon` square
