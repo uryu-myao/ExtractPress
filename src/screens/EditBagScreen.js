@@ -32,7 +32,7 @@ import ScreenFrame from './ScreenFrame';
  * (finished bags too) or a cup's bag; its details can be corrected in place.
  *
  * Top (Design Round 31 v2, 37f–37h; ScreenFrame's hero): the bag itself
- * on the dots (BagVisual: the cutout, the print or the letter block), the
+ * on the dots (BagVisual: the cutout, the print or the drawn bag, B6), the
  * name under it (displayLg, user data, 2 lines) and "Roaster · 250 g"
  * (37f). No bar at rest: ‹ and the photo button float over the visual,
  * and stay over the bar once scrolled past it, when the bar fades in with

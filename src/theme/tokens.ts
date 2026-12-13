@@ -929,9 +929,9 @@ export const component = {
    *              (the baseline); its top is the top line every bag starts at
    *   snapWidth  the widest a cutout snapped to an edge may be
    *   mat        the print's white mat (state b), a share of its width
-   *   letter     the no-photo block (state c): the letter's size as a share
-   *              of the block's width, Latin and CJK, its line height as a
-   *              share of its size, and its insets (37a: 7 / 8 at 104 wide)
+   *   letter     the gear tile's ink block (GearTile, only when no drawing
+   *              is bundled): its eyebrow's inset and opacity. The bag's
+   *              letter block went with B6's drawn bag (2026-12-13)
    *   fade       not here: the cut's fade is made with the cutout
    *              (data/photos.ts CUTOUT)
    *   home       Home's row: tiles, their gap, the section's padding
@@ -942,7 +942,7 @@ export const component = {
     footprint: { aspect: 5 / 7, maxW: 0.72, maxH: 0.76, lift: 0.08 },
     snapWidth: 0.86,
     mat: 0.035,
-    letter: { latin: 1.08, cjk: 0.8, lineHeight: 0.78, insetX: 0.067, insetY: 0.077, eyebrowInset: 9, eyebrowOpacity: 0.72 },
+    letter: { eyebrowInset: 9, eyebrowOpacity: 0.72 },
     // Home's row: 144 x 160 (37a's 192; Uryu, 2026-12-13, on device: the
     // pictures smaller, less paper over them), space[8] under the divider (16).
     home: { w: 144, h: 160, gap: space[12], top: space[8], bottom: space[28] },
@@ -1015,8 +1015,7 @@ export const component = {
    * target, 104 at 402 × 874): the tile's maxH and 5 : 7 of that area,
    * standing the tile's lift of the visual's height above its foot (152 ×
    * 213, top line 140, at 402 × 874). Only the bottom snaps: the subject
-   * stays centred. The print's mat is `mat`; the letter block's eyebrow
-   * sits `eyebrowInset` in.
+   * stays centred. The print's mat is `mat`.
    *   bar      no bar at rest; past the threshold (the visual's foot at
    *            the bar's line) the bar's paper, its hairline and the
    *            title fade in over `fade`. The bar runs `below` past the
@@ -1032,7 +1031,6 @@ export const component = {
   bagPage: {
     visualHeight: 384,
     mat: 7,
-    eyebrowInset: 14,
     bar: { fade: 24, below: space[8] },
     pull: { max: 120, dots: 132 },
     title: { top: 18, gap: space[4] },

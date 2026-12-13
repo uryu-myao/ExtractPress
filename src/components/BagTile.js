@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, Image, Pressable, Text as RNText, StyleSheet, View } from 'react-native';
+import { Animated, Image, Pressable, StyleSheet, View } from 'react-native';
 import Reanimated from 'react-native-reanimated';
+import { BAG_ART } from '../constants/bagArt';
 import { bestBeforeStatus } from '../constants/bagDates';
 import { FRESHNESS_WORDS, freshnessOf } from '../data/freshness';
 import { cutoutEdges, cutoutUri, photoUri } from '../data/photos';
@@ -22,8 +23,13 @@ const tile = component.bagTile;
  *                  footprint, in a white mat (tile.mat of its width), on the
  *                  baseline. No subject was found, or the cutout ran into
  *                  three or four sides of the photo (a close-up)
- *   c · no photo   a letter block: the footprint filled in ink, the name's
- *                  first character in paper, the roaster as an eyebrow
+ *   c · no photo   the drawn bag (BAG_ART large, visual-assets.md B6; Uryu,
+ *                  2026-12-13), placed as a cutout with no edge: fit into
+ *                  the footprint (it is 5 : 7 itself, so it fills it),
+ *                  centred, on the baseline, standing where a photo's bag
+ *                  stands. It replaces 37a's letter block (the footprint in
+ *                  ink, the name's first letter, the roaster as an eyebrow);
+ *                  the name stays in the caption
  *
  * The rule (37i, "For Code"). The footprint is the largest 5 : 7 box inside
  * maxW × maxH of the tile, standing `lift` of its height above its foot (the
@@ -134,15 +140,16 @@ export function placeCutout(aspect, edges, width, height) {
 
 function Subject({ bag, width, height }) {
   const f = footprintOf(width, height);
-  return <Drawn bag={bag} which="small" footprint={f} place={(aspect, edges) => placeCutout(aspect, edges, width, height)} mat={f.w * tile.mat} eyebrowInset={tile.letter.eyebrowInset} />;
+  return <Drawn bag={bag} which="small" footprint={f} place={(aspect, edges) => placeCutout(aspect, edges, width, height)} mat={f.w * tile.mat} />;
 }
 
 /**
  * The bag in one of its three states (see the top of this file), in a
  * footprint: the cutout (`which` file) where `place` puts it, else the print
- * with a `mat`, else the letter block.
+ * with a `mat`, else the drawn bag (B6) where `place` puts a cutout with no
+ * edge.
  */
-export function Drawn({ bag, which, footprint: f, place, mat, eyebrowInset }) {
+export function Drawn({ bag, which, footprint: f, place, mat }) {
   const edges = cutoutEdges(bag.photo_cutout);
   const cut = useMemo(() => (edges ? cutoutUri(bag.photo_uri, which) : null), [bag.photo_uri, bag.photo_cutout, which]); // eslint-disable-line react-hooks/exhaustive-deps
   const photo = useMemo(() => (cut ? null : photoUri(bag.photo_uri)), [cut, bag.photo_uri]);
@@ -160,8 +167,11 @@ export function Drawn({ bag, which, footprint: f, place, mat, eyebrowInset }) {
       </View>
     );
   }
-  return <LetterBlock bag={bag} footprint={f} eyebrowInset={eyebrowInset} />;
+  const at = place(BAG_ART.aspect, NO_EDGES);
+  return <Image source={BAG_ART.large} style={{ position: 'absolute', left: at.x, top: at.y, width: at.w, height: at.h }} accessible={false} />;
 }
+
+const NO_EDGES = { top: false, right: false, bottom: false, left: false };
 
 /**
  * The bag page's visual (Design Round 31 v2, 37f–37h; component.bagPage):
@@ -194,7 +204,7 @@ export function BagVisual({ bag, width, barLine, scrollY }) {
       </View>
       <View style={[styles.reach, styles.clip, { top: -dots }]}>
         <Animated.View style={{ position: 'absolute', left: 0, top: dots, width, height, transformOrigin: [width / 2, baseline, 0], transform: [{ scale }] }}>
-          <Drawn bag={bag} which="large" footprint={f} place={place} mat={page.mat} eyebrowInset={page.eyebrowInset} />
+          <Drawn bag={bag} which="large" footprint={f} place={place} mat={page.mat} />
         </Animated.View>
       </View>
     </View>
@@ -251,51 +261,6 @@ export function useAspect(uri) {
   return aspect;
 }
 
-const CJK = /[぀-ヿ㐀-鿿豈-﫿가-힯ｦ-ﾟ]/;
-const LEADING = /^(?:\s|["'“”‘’「」『』（）()]|the\s+)+/i;
-
-/**
- * The letter on a no-photo block (Design Round 31 v2): skip leading spaces,
- * quotes and "the "; uppercase a Latin letter; keep a digit as it is.
- * 「森彦の時間」→ 森, キリマンジャロブレンド → キ.
- */
-export function firstCharacter(name) {
-  const rest = String(name ?? '').replace(LEADING, '');
-  const [first = '?'] = Array.from(rest || String(name ?? '?'));
-  return first.toLocaleUpperCase();
-}
-
-function LetterBlock({ bag, footprint: f, eyebrowInset }) {
-  const letter = firstCharacter(bag.name);
-  const cjk = CJK.test(letter);
-  const { latin, cjk: cjkShare, lineHeight, insetX, insetY, eyebrowOpacity } = tile.letter;
-  const size = f.w * (cjk ? cjkShare : latin);
-  return (
-    <View style={[styles.block, { left: f.x, top: f.top, width: f.w, height: f.h }]}>
-      {bag.roaster ? (
-        <Text variant="tileEyebrow" color="onInverse" truncate="meta" style={{ position: 'absolute', top: eyebrowInset, left: eyebrowInset, right: eyebrowInset, opacity: eyebrowOpacity }}>
-          {bag.roaster}
-        </Text>
-      ) : null}
-      <RNText
-        allowFontScaling={false}
-        style={{
-          position: 'absolute',
-          left: f.w * insetX,
-          bottom: f.w * insetY,
-          fontFamily: cjk ? CJK_FONT : textStyle.displayLg.fontFamily,
-          fontSize: size,
-          lineHeight: size * lineHeight,
-          color: color.text.onInverse,
-        }}>
-        {letter}
-      </RNText>
-    </View>
-  );
-}
-
-/** Hiragino Mincho ProN W6, the CJK letter (Design Round 31 v2). An iOS system font. */
-const CJK_FONT = 'HiraMinProN-W6';
 
 /**
  * The tile's status line (Design Round 31 v2, 37l), the full set: "Day 7 ·
@@ -346,11 +311,6 @@ const styles = StyleSheet.create({
     bottom: 0,
   },
   clip: {
-    overflow: 'hidden',
-  },
-  block: {
-    position: 'absolute',
-    backgroundColor: color.surface.inverse,
     overflow: 'hidden',
   },
 });

@@ -4,7 +4,7 @@ import DashedRule from '../components/base/DashedRule';
 import Glyph from '../components/base/Glyph';
 import IconButton from '../components/base/IconButton';
 import InlineAction from '../components/base/InlineAction';
-import PhotoPlaceholder from '../components/base/PhotoPlaceholder';
+import BagThumb from '../components/BagThumb';
 import Text from '../components/base/Text';
 import { formatDay } from '../constants/dates';
 import { useDatabase } from '../data/DatabaseProvider';
@@ -82,7 +82,7 @@ export default function FinishedBagsScreen({ onBack }) {
         {(data?.bags ?? []).map((bag) => (
           <View key={bag.id} style={styles.card}>
             <View style={styles.top}>
-              <PhotoPlaceholder size={size.field.height} photo={bag.photo_uri} />
+              <BagThumb bag={bag} size={size.field.height} />
               <View style={styles.text}>
                 <Text variant="title" truncate="name">
                   {bag.name}

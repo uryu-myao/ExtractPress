@@ -12,7 +12,8 @@ import Text from './Text';
  * The 3b / 3d rows' shape (GearList's), with an optional right column.
  *
  *   thumbnail  FieldRow's swatch (size.field.height, 46, as 3b / 3d's rows
- *              and 18c / 19a's 46)
+ *              and 18c / 19a's 46); `thumb`, an element in its place (search's
+ *              BEANS rows: BagThumb, the bag's cutout, photo or drawn bag)
  *   title      user data, `title`, 2 lines (§3.1 name)
  *   meta       one line, bodySm muted ("Bag · Blue Bottle · day 7")
  *   rating /   the right column, as ArchiveRow's: the star and the serif
@@ -22,7 +23,7 @@ import Text from './Text';
  *              pressed (state.pressed.row, out through the gutter)
  * No item dividers (Design Round 9).
  */
-export default function ItemRow({ title, meta, rating, label, onPress, accessibilityLabel }) {
+export default function ItemRow({ title, meta, rating, label, thumb, onPress, accessibilityLabel }) {
   return (
     <Pressable
       onPress={onPress}
@@ -32,7 +33,7 @@ export default function ItemRow({ title, meta, rating, label, onPress, accessibi
       style={({ pressed }) => [styles.touch, pressed && styles.pressed]}>
       <View style={styles.row}>
         {/* TODO(photos): show photo_uri here once photos can be added. */}
-        <PhotoPlaceholder size={size.field.height} />
+        {thumb ?? <PhotoPlaceholder size={size.field.height} />}
         <View style={styles.text}>
           <Text variant="title" truncate="name">
             {title}

@@ -108,6 +108,7 @@ In `design/visual/references/`. **Reference only: never copy a composition, a ch
 | B3 | **Records, empty**: before the first cup is logged (34b, `RecordsScreen`) | above "Nothing in the archive yet", content width × about 160 pt (**D5**) | paper `#F4EDEA` (transparent background) | an invitation, not a sad empty state: the table set for the first cup |
 | B4 | **Page foot**: at the very end of Home and Records, full width, anchored to the bottom | screen width (375–440 pt) × about 140 pt (**D5**); deliver **440 pt wide**, keep the subject inside the central **375 pt**, sides may crop | paper (transparent top edge, so it rises out of the ground) | the "you reached the end" moment: a counter, a shelf edge, a horizon of cups. The floating bar covers the **lowest ~90 pt**: keep only ground (a tabletop, a floor) there, nothing that needs to be seen |
 | B5 | **Gear** (one drawing per shape of gear, two forms: §8 B5 below) | (a) **large**: My gear's grid tile (37n, `GearTile`), Home's gear shelf (37b) and, scaled down, the gear picker's thumbnail (42a / 42b, `GearPickList`); (b) **small**: the gear page's placeholder (19c / 3e, `EditGearScreen`) | (a) the shelf's dot ground on paper (transparent background); (b) a filled square | replaces the ink block with Design's stand-in type icons (37p) and the generic cup placeholder. A gear photo, when there is one, still wins |
+| B6 | **A bag with no photo** (one stand-in drawing, §8 B6 below; added 2026-12-13, Uryu) | wherever a bag shows its picture: the shelf tiles, the bag page's visual, and the 46 pt thumbnail in rows | the shelf's dot ground on paper; the rows' raised surface (transparent background) | replaces the cup glyph on a grey square in rows (10a) and the letter block on the shelf and the bag page (37a state c). A bag's photo, cut out or not, still wins. **Delivered 2026-12-13** (`phase-2/bag-no-photo/`: large, small), in the app for review (`constants/bagArt.js`; `BagTile` `Drawn`, `BagThumb`) |
 
 **B5 · Gear, in detail** (added 2026-12-05, Uryu; `todo.md` T-23)
 
@@ -154,6 +155,27 @@ In `design/visual/references/`. **Reference only: never copy a composition, a ch
 - **Size**: **62 pt square** inside a 2 pt ink frame (today's `PhotoPlaceholder`, 66 with the frame); it must also hold at **46 pt** (the size of a thumbnail in lists). The gear picker uses the large form, not this one (above).
 - **Form**: the same object as (a), **simplified** for the size (fewer inner lines; the silhouette carries it), centred, filling about 70 % of the square, on a filled square. The square's colour is yours to propose from §6 (today's placeholder grey is `#D9C7BB`).
 - **Files**: SVG preferred (square `viewBox`, the fill included), or PNG @2x / @3x at 62 pt (124 / 186 px). Name `b5-<drawing>-small`.
+
+**B6 · A bag with no photo, in detail** (added 2026-12-13, Uryu)
+
+*What it is.* A bag the user added without a photo. Today rows show a cup glyph on a grey square (`PhotoPlaceholder`, 10a: the wrong object, a cup) and the shelf and the bag page show the letter block (the footprint in ink, the name's first letter, the roaster as an eyebrow; 37a state c). One drawing of **a generic coffee bag** replaces both. Its name is always set by the app beside or under it (the tile's caption, the page's title, the row's text), so the drawing carries no text, no logo, no letter. The bag's kind isn't recorded (pouch, box, tin), so there is one drawing for every bag. **Style: Uryu's, given with the brief.**
+
+*How the app places it.* As a bag photo that was cut out cleanly: **a free-standing object on a transparent background**, fit whole into the bag's **5 : 7 footprint**, centred across, standing on its baseline; no frame, no tile behind it. So it must sit well next to real cut-out bag photos and next to B5's gear drawings.
+
+*Canvas.* **5 : 7, 160 × 224 pt** (@2x 320 × 448, @3x 480 × 672 px), transparent. The bag **fills the canvas height** (top to bottom, its white outline included) and is centred across, its width the bag's own (not wider than the canvas). Draw it for the largest place and check it at the smallest.
+
+| Where | File / component | The drawing's size on screen (pt) | On |
+|---|---|---|---|
+| The bag page's top (19a / 37f) and first setup's bag step (40a) | `BagVisual` | **152 × 213** (the largest) | the dot ground on paper |
+| Beans & gear → My beans, two columns (37c) | `BeansList`, `BagTile` | **113 × 159** at 375 · **133 × 187** at 430 · **137 × 192** at 440 | the dot ground on paper |
+| Home's My beans shelf (37a; tiles 144 × 160 since 2026-12-13) | `ShelfBlock`, `BagTile` | **87 × 122** | the dot ground on paper |
+| A row's 46 pt thumbnail: Log a cup's From my shelf Bag row and Bag sheet, Edit cup, a cup's What I logged (2c), Finished bags, Search's beans | `BagThumb`, `FieldRow`, `RadioList` | **33 × 46** (the canvas fit in the 46 square; the smallest) | the raised surface `#FFFCFA` |
+
+Grounds: paper `#F4EDEA` with dots `#DCCEC5` (1 pt, 22 pt apart) on the shelf and the page; `#FFFCFA` in rows, no dots.
+
+*Must read at 33 × 46*, beside the Method row's gear drawings (each about 33 × 46 there too) and beside real bags' cutouts. If one drawing can't hold both 213 and 46 tall, deliver a simplified small one as well (same canvas, fewer inner lines).
+
+*Files.* `b6-bag-large@2x.png` / `@3x.png` (and `b6-bag-small@2x.png` / `@3x.png` if needed), or SVG; to `design/visual/delivery/phase-2/bag-no-photo/`, with a contact sheet showing it at the four sizes above on their grounds, next to a cut-out bag photo, and a `notes.md`.
 
 **Not in this round**, but the style must extend to them: the bag tiles and the rest of the shelf (37a–37p, provisional today), the tab bar icons, the rest of the glyph set.
 

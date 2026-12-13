@@ -39,6 +39,7 @@ import FilterToken from './base/FilterToken';
 import Glyph from './base/Glyph';
 import IconButton from './base/IconButton';
 import ItemRow from './base/ItemRow';
+import BagThumb from './BagThumb';
 import ArchiveRow from './base/ArchiveRow';
 import SearchField from './base/SearchField';
 import SectionLabel from './base/SectionLabel';
@@ -344,7 +345,7 @@ function Results({ query, data, tab, onTab, onBag, onGear, onCup }) {
   }
   const rows = (key, list) =>
     list.map((item) => {
-      if (key === 'beans') return <ItemRow key={item.id} title={item.name} meta={bagLine(item)} onPress={() => onBag(item)} />;
+      if (key === 'beans') return <ItemRow key={item.id} thumb={<BagThumb bag={item} size={size.field.height} />} title={item.name} meta={bagLine(item)} onPress={() => onBag(item)} />;
       if (key === 'gear') return <ItemRow key={item.id} title={item.name} meta={gearLine(item)} onPress={() => onGear(item)} />;
       return <CupRow key={item.id} cup={item} onPress={() => onCup(item.id)} />;
     });
