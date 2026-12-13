@@ -1250,7 +1250,11 @@ export const component = {
    * mode:    the mode shown on the thumb, not read (the I MADE IT / BARISTA /
    *          PACKAGED badge is gone from the row): the existing badge pairs,
    *          tint behind, ink for the glyph. Packaged's ink is text.secondary
-   *          (the same value as badge.fg.neutral).
+   *          (the same value as badge.fg.neutral). The tints are Records'
+   *          own since 2026-12-13 (Uryu, plan A, with the A1 icons): sage
+   *          #DAE7CF, sky #CDE4F2, apricot #F1CBB1, behind the 48 thumb with
+   *          no photo and the photo's 20 corner mark alike (ModeThumb); the
+   *          badges and Who made it? keep theirs.
    */
   archive: {
     row: { minHeight: 56, inset: space[6], gap: space[12] },
@@ -1262,9 +1266,9 @@ export const component = {
     gutter: { width: 40, gap: space[12], top: space[8], dayGap: space[6] },
     frame: { width: shape.borderWidth.weak, color: color.border.muted },
     mode: {
-      made_it: { tint: color.badge.bg.success, ink: color.badge.fg.success },
-      barista: { tint: color.badge.bg.info, ink: color.badge.fg.info },
-      packaged: { tint: color.badge.bg.neutral, ink: color.text.secondary },
+      made_it: { tint: '#DAE7CF', ink: color.badge.fg.success },
+      barista: { tint: '#CDE4F2', ink: color.badge.fg.info },
+      packaged: { tint: '#F1CBB1', ink: color.text.secondary },
     },
     /** My words' pen (34g, A): border.accent, space.4 before the words. */
     pen: { color: color.border.accent, gap: space[4] },
