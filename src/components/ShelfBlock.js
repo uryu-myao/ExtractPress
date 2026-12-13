@@ -23,8 +23,9 @@ import Text from './base/Text';
  * not swiped pages (37a): each side's row scrolls sideways itself, so it
  * can't sit in a sideways pager. A tab's underline fades over motion.expand.
  *
- * Both sides are one shelf (37o): a row of tiles (144 × 192, space.12
- * apart) that scrolls sideways out to the screen's edges, the next tile
+ * Both sides are one shelf (37o): a row of tiles (144 × 160, 37a's 192
+ * cut down by Uryu on device 2026-12-13, so the pictures are smaller and
+ * sit closer under the divider; space.12 apart) that scrolls sideways out to the screen's edges, the next tile
  * peeking, on the dot grid (DotGround), which runs edge to edge from the
  * tabs' divider (shape.borderWidth.divider, border.soft; the open tab's
  * underline sits centred on it) to below the captions. A tile opens its

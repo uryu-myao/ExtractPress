@@ -28,7 +28,7 @@ const icon = component.gearTile.icon;
  *                 Uryu 2026-12-10: the 5 : 7 footprint, made for tall bags,
  *                 left wide gear small and the top of the tile empty). My
  *                 gear's grid box is 4 : 5 itself (gearTile.grid); Home's
- *                 3 : 4 shelf and the picker's 60 x 80 centre it. This
+ *                 144 x 160 shelf and the picker's 60 x 80 centre it. This
  *                 changes 37n, which drew the ink block
  *                 Gear written in by hand takes its kind's drawing
  *                 (gearThumbArtOf; Uryu 2026-12-10, changing 42c)

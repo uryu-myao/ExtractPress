@@ -374,7 +374,8 @@ export const textStyle = {
   /** A bag tile's caption (Design Round 31, 37a): the name, the status under it ("Day 7 · drink now"), and the roaster over a letter block. */
   tileName:      { fontFamily: 'Archivo', fontSize: 14, fontWeight: '700', lineHeight: 18 },
   tileMeta:      { fontFamily: 'Archivo', fontSize: 12, fontWeight: '500', lineHeight: 16 },
-  tileStatus:    { fontFamily: 'Archivo', fontSize: 10, fontWeight: '700', lineHeight: 14, letterSpacing: 1.6, textTransform: 'uppercase' },
+  /** The tile's status caps: 0.06em x 10 (was 0.16em; Uryu, 2026-12-13, on device: too far apart under the name). */
+  tileStatus:    { fontFamily: 'Archivo', fontSize: 10, fontWeight: '700', lineHeight: 14, letterSpacing: 0.6, textTransform: 'uppercase' },
   tileEyebrow:   { fontFamily: 'Archivo', fontSize: 9, fontWeight: '700', lineHeight: 11, letterSpacing: 1.26, textTransform: 'uppercase' },
   /** The bag camera's title over the feed (Design Round 31 v2, 37j): serif 26, white. */
   cameraTitle:   { fontFamily: 'Instrument Serif', fontSize: 26, fontWeight: '400', lineHeight: 28 },
@@ -942,7 +943,9 @@ export const component = {
     snapWidth: 0.86,
     mat: 0.035,
     letter: { latin: 1.08, cjk: 0.8, lineHeight: 0.78, insetX: 0.067, insetY: 0.077, eyebrowInset: 9, eyebrowOpacity: 0.72 },
-    home: { w: 144, h: 192, gap: space[12], top: space[16], bottom: space[28] },
+    // Home's row: 144 x 160 (37a's 192; Uryu, 2026-12-13, on device: the
+    // pictures smaller, less paper over them), space[8] under the divider (16).
+    home: { w: 144, h: 160, gap: space[12], top: space[8], bottom: space[28] },
     /**
      * The caption, fixed at 66 whatever it holds (37c): space[8] above, the
      * name (18), nameGap, the roaster (16), statusGap, the status (14), each
