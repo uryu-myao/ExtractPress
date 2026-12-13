@@ -10,14 +10,15 @@ import IconButton from '../components/base/IconButton';
 import SectionLabel from '../components/base/SectionLabel';
 import Text from '../components/base/Text';
 import DnaChange from '../components/DnaChange';
+import GearStack from '../components/GearStack';
 import { whenLine } from '../components/WhenMeta';
 import { MODE_LABEL, NONE, cupTitle, tidyNote } from '../constants/cups';
 import { daysBetween, formatDay } from '../constants/dates';
 import { FLAVOUR_LIMIT } from '../constants/flavours';
-import { cupGearNames } from '../constants/gear';
+import { CUP_GEAR, cupGearNames, methodText } from '../constants/gear';
 import { AXIS_SCALE, stepWordOf, TASTE_AXES } from '../constants/tasteAxes';
 import { useDatabase } from '../data/DatabaseProvider';
-import { getCup, onCupsChanged } from '../data/repository';
+import { getCup, getCupPictures, onCupsChanged, onShelfChanged } from '../data/repository';
 import { requestPush } from '../navigation';
 import { color, dashed, icon, layout, shape, space, spacing, state } from '../theme/tokens';
 import { RATING_COPY } from './RecordCoffeeScreen';
@@ -90,9 +91,28 @@ export function Stars({ rating, size = 'md' }) {
   );
 }
 
-/** "What I logged": the shelf part, I made it only (Packaged: Round 7; Barista: Round 16, B4). */
-function Logged({ cup }) {
-  const method = cupGearNames(cup).join(' · ');
+/**
+ * "What I logged": the shelf part, I made it only (Packaged: Round 7;
+ * Barista: Round 16, B4). The rows are From my shelf's, read only (Uryu,
+ * 2026-12-13, on device: they still had the old look, no pictures): the Bag
+ * row with the bag's photo, the Method row with the cup's gear as pictures
+ * (GearStack, Design Turn 43, 44a / 44b) and its words (methodText: the
+ * brewer, the grinder or "No grinder" under it). The names are the cup's own
+ * copies; the pictures are read through its ids (getCupPictures), so gear
+ * deleted since shows its kind's drawing and a bag deleted since the
+ * placeholder.
+ * TODO(Design): 2c isn't drawn with pictures; this copies 5a's rows.
+ */
+function Logged({ cup, pictures }) {
+  // The cup's gear in the sheet's order (CUP_GEAR), each its name copy and its row's picture.
+  const byCategory = Object.fromEntries(
+    CUP_GEAR.filter((r) => cup[r.name]).map((r) => [
+      r.category,
+      { id: r.category, category: r.category, name: cup[r.name], art: null, photo_uri: null, ...pictures?.gear[r.category] },
+    ])
+  );
+  const pieces = CUP_GEAR.map((r) => byCategory[r.category]).filter(Boolean);
+  const method = pieces.length ? methodText(byCategory) : null;
   return (
     <View style={styles.card}>
       {/* No bag: the Bag row is hidden, since a row reading "—" looks like
@@ -102,13 +122,18 @@ function Logged({ cup }) {
         <FieldRow
           readOnly
           swatch
+          photo={pictures?.bagPhoto ?? undefined}
           label="Bag"
           value={cup.bean_name}
           // "from my shelf": the cup still points at a bag on the shelf.
           meta={[cup.bean_roaster, cup.bag_id != null ? 'from my shelf' : null].filter(Boolean).join(' · ') || undefined}
         />
       ) : null}
-      <FieldRow readOnly divided={Boolean(cup.bean_name)} label="Method" value={method || NONE} />
+      {method ? (
+        <FieldRow readOnly divided={Boolean(cup.bean_name)} thumb={<GearStack pieces={pieces} />} label="Method" value={method.value} meta={method.meta} />
+      ) : (
+        <FieldRow readOnly divided={Boolean(cup.bean_name)} label="Method" value={NONE} />
+      )}
     </View>
   );
 }
@@ -116,15 +141,29 @@ function Logged({ cup }) {
 export default function CupRecordScreen({ id, onBack, onEdit }) {
   const db = useDatabase();
   const [cup, setCup] = useState(null);
+  const [pictures, setPictures] = useState(null);
 
   useEffect(() => {
     const load = () =>
-      getCup(db, id).then(setCup, (error) => {
-        console.error('[cup] could not read', error);
-        Alert.alert("Couldn't read this cup", String(error?.message ?? error));
-      });
+      getCup(db, id)
+        // Both at once, so the rows don't first draw the kinds' drawings.
+        .then(async (row) => {
+          const pics = row ? await getCupPictures(db, row) : null;
+          setPictures(pics);
+          setCup(row);
+        })
+        .catch((error) => {
+          console.error('[cup] could not read', error);
+          Alert.alert("Couldn't read this cup", String(error?.message ?? error));
+        });
     load();
-    return onCupsChanged(load);
+    // A bag's or gear's photo changed on the shelf changes the pictures here.
+    const offCups = onCupsChanged(load);
+    const offShelf = onShelfChanged(load);
+    return () => {
+      offCups();
+      offShelf();
+    };
   }, [db, id]);
 
   if (!cup) return null;
@@ -172,7 +211,7 @@ export default function CupRecordScreen({ id, onBack, onEdit }) {
         {cup.mode === 'made_it' && (cup.bean_name || cupGearNames(cup).length) ? (
           <View style={styles.section}>
             <SectionLabel variant="plain" label="What I logged" />
-            <Logged cup={cup} />
+            <Logged cup={cup} pictures={pictures} />
           </View>
         ) : null}
 

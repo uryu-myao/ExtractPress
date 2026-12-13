@@ -161,7 +161,7 @@ In the file, in order: screen shell · compact header · section rhythm · list 
 | Reanimated for timed motion (2026-12-02) | §1 Animation systems | `usePressScale`, `BottomSheet`, every timed animation |
 | Gear picker with pictures; gear tile photo → art → ink block (2026-12-08, Turn 41) | `design-response-next.md` "The gear picker, with pictures" (42a–42c) | `GearPickList`, `GearTile` `GearPicture`, `gearArt.js`, `component.gearPick` |
 | Method sheet with pictures: the Bag sheet's row, gear use under the name, Add gear in the box (2026-12-09, Turn 42) | `design-response-next.md` "Log a cup's Method sheet, with pictures" (43a–43b) | `PickerSheet` (`gearItem`, `methodSections`), `RadioList` `thumb`, `GearThumb`, `gearUseLine`, `gearArt.js` `gearThumbArtOf` |
-| From my shelf: Method with pictures, the Bag row; one to four pieces overlapping (2026-12-10, Turn 43) | `design-response-next.md` "From my shelf: Method with pictures" (44a–44b; 44c not chosen) | `RecordCoffeeScreen` `MadeItFields`, `GearStack`, `GearThumb` `fill` (each drawing cropped to its object: `gearArtBounds.json`, `npm run gen:gearbounds`; Uryu 2026-12-12), `FieldRow` `thumb`, `component.gearStack` |
+| From my shelf: Method with pictures, the Bag row; one to four pieces overlapping (2026-12-10, Turn 43) | `design-response-next.md` "From my shelf: Method with pictures" (44a–44b; 44c not chosen) | `RecordCoffeeScreen` `MadeItFields`; 2c's What I logged the same rows, read only (`CupRecordScreen` `Logged`, `getCupPictures`; Uryu 2026-12-13); `GearStack`, `GearThumb` `fill` (each drawing cropped to its object: `gearArtBounds.json`, `npm run gen:gearbounds`; Uryu 2026-12-12), `FieldRow` `thumb`, `component.gearStack` |
 
 ### §10 Exceptions
 

@@ -69,3 +69,18 @@ export const CUP_GEAR = [
 
 /** A cup's gear names in role order: Method's line ("Hario V60 02 · Comandante C40 · Stagg EKG"). */
 export const cupGearNames = (cup) => CUP_GEAR.map((r) => cup[r.name]).filter(Boolean);
+
+/**
+ * The Method row's words with pictures (Design Turn 43, 44a / 44b, decided
+ * 2026-12-10): the brewer as the title, the grinder (or "No grinder") under
+ * it. `byCategory`: { brewer, grinder, kettle, scale }, each { name } or
+ * absent. From my shelf (5a) and the cup's What I logged (2c).
+ * TODO(Design): 44a / 44b name only the brewer and the grinder. A kettle or a
+ * scale shows only in the pictures; with no brewer the title is the other
+ * pieces' names and there is no line under it (ours).
+ */
+export function methodText(byCategory) {
+  const { brewer, grinder } = byCategory;
+  if (brewer) return { value: brewer.name, meta: grinder?.name ?? 'No grinder' };
+  return { value: CUP_GEAR.map((r) => byCategory[r.category]?.name).filter(Boolean).join(' · '), meta: undefined };
+}

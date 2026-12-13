@@ -22,7 +22,7 @@ import WhenMeta from '../components/WhenMeta';
 import { useDatabase } from '../data/DatabaseProvider';
 import { listDrinkHistory, listGear, listOpenBags, listProductHistory } from '../data/repository';
 import { drinkItems, normalizeDrink, normalizeProduct } from '../constants/drinks';
-import { CUP_GEAR, GEAR_CATEGORY } from '../constants/gear';
+import { CUP_GEAR, GEAR_CATEGORY, methodText } from '../constants/gear';
 import { distanceLine, visitLine } from '../constants/places';
 import { color, icon, motion, shape, size, space, spacing, state } from '../theme/tokens';
 import ScreenFrame from './ScreenFrame';
@@ -119,17 +119,9 @@ function bagMeta(bag) {
  * 2026-12-10): the same FieldRow, its thumbnail the cup's gear as pictures
  * (GearStack: one piece a 46 square, two to four overlapping), the title
  * the brewer, the line under it the grinder or "No grinder". "Your default
- * brewer" is gone: the Pre-filled mark above the box says it.
- * TODO(Design): 44a / 44b name only the brewer and the grinder. A kettle or
- * a scale shows only in the pictures; with no brewer the title is the other
- * pieces' names and there is no line under it (ours).
+ * brewer" is gone: the Pre-filled mark above the box says it (methodText,
+ * constants/gear.js, with its TODO(Design)).
  */
-function methodText(defaults) {
-  const { brewer, grinder } = defaults;
-  if (brewer) return { value: brewer.name, meta: grinder?.name ?? 'No grinder' };
-  return { value: CUP_GEAR.map((r) => defaults[r.category]?.name).filter(Boolean).join(' · '), meta: undefined };
-}
-
 function MadeItFields({ defaults, onAddBag, onAddGear, onPick }) {
   const { bag } = defaults;
   // The cup's gear in the sheet's order (CUP_GEAR): brewer, grinder, kettle, scale.
