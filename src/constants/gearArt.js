@@ -32,7 +32,10 @@ import GEAR_CATALOGUE from './gear.json';
  * design/visual/delivery/phase-2/ as <name> / <name>-small (@2x / @3x):
  *   - gear-models/: all twenty catalogue models, one each (BY_ENTRY);
  *   - gear-illustrated/: the nine shapes (BY_SHAPE), now drawn only for gear
- *     written in by hand (its kind's: KIND_DEFAULT) and as a fallback.
+ *     written in by hand (its kind's: KIND_DEFAULT) and as a fallback;
+ *   - gear-custom-defaults/: the four kinds' defaults drawn again in a
+ *     lighter ink, #386D9B against the models' #0A4884, so gear written in
+ *     by hand reads as a stand-in, not a model (replacing those four).
  * Large: a 160 x 200 transparent canvas, each object at its relative size
  * (D8) and centred (D9). Small: a 62 square on paper.
  */
