@@ -1,4 +1,5 @@
 import GEAR_CATALOGUE from './gear.json';
+import ART_BOUNDS from './gearArtBounds.json';
 
 /**
  * The gear catalogue's art (Design Turn 41, 42a–42c, decided 2026-12-08):
@@ -26,7 +27,8 @@ import GEAR_CATALOGUE from './gear.json';
  * fallback when no drawing is bundled at all.
  *
  * Files: assets/gear/<shape>.png or assets/gear/<art key>.png, with
- * @2x / @3x, required below.
+ * @2x / @3x, required below. After replacing or adding a large drawing, run
+ * npm run gen:gearbounds (gearArtBounds.json: where its object sits).
  *
  * THE ART (2026-12-10): the visual agent's phase-2 delivery, copied in from
  * design/visual/delivery/phase-2/ as <name> / <name>-small (@2x / @3x):
@@ -131,5 +133,26 @@ export const gearArtOf = (key) => (key ? BY_ENTRY[key] ?? BY_SHAPE[SHAPE_OF[key]
 export const gearSmallArtOf = (gear) =>
   (gear.art ? BY_ENTRY_SMALL[gear.art] ?? BY_SHAPE_SMALL[SHAPE_OF[gear.art]] : null) ?? BY_SHAPE_SMALL[KIND_DEFAULT[gear.category]] ?? null;
 
+/** The large drawing's file name for a gear row: its model's, else its shape's, else its kind's; null when none is bundled. */
+const thumbKeyOf = (gear) => {
+  if (gear.art && BY_ENTRY[gear.art]) return gear.art;
+  if (gear.art && BY_SHAPE[SHAPE_OF[gear.art]]) return SHAPE_OF[gear.art];
+  return BY_SHAPE[KIND_DEFAULT[gear.category]] ? KIND_DEFAULT[gear.category] : null;
+};
+
 /** A gear row's ({ category, art }) picture: its own, else its kind's (written in by hand); null when none is bundled. Shelf tile, picker, Method row. */
-export const gearThumbArtOf = (gear) => gearArtOf(gear.art) ?? BY_SHAPE[KIND_DEFAULT[gear.category]] ?? null;
+export const gearThumbArtOf = (gear) => {
+  const key = thumbKeyOf(gear);
+  return key ? BY_ENTRY[key] ?? BY_SHAPE[key] : null;
+};
+
+/**
+ * Where gearThumbArtOf's object sits on its canvas, [x, y, w, h] as shares of
+ * it, the white outline included (gearArtBounds.json, from
+ * npm run gen:gearbounds); null when unknown. From my shelf's Method row
+ * crops to it (GearThumb `fill`).
+ */
+export const gearThumbBoundsOf = (gear) => {
+  const key = thumbKeyOf(gear);
+  return (key && ART_BOUNDS[key]) ?? null;
+};

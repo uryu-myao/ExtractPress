@@ -13,6 +13,7 @@ import StarRating from '../components/base/StarRating';
 import Text from '../components/base/Text';
 import CafeSheet from '../components/CafeSheet';
 import DiscardSheet from '../components/DiscardSheet';
+import GearStack from '../components/GearStack';
 import PickerSheet, { gearItem, methodSections } from '../components/PickerSheet';
 import RequiredBar from '../components/RequiredBar';
 import SearchSheet, { withChosen } from '../components/SearchSheet';
@@ -113,11 +114,27 @@ function bagMeta(bag) {
  * section drops its required mark: a mark promises "always filled", and an
  * empty shelf cannot keep that promise (design-system.md §1 Required marks).
  * Neither blocks Save. "Add a bag" opens 3c (minimal), "Add gear" 3a (minimal).
+ *
+ * The Method row is the Bag row (Design Turn 43, 44a / 44b, decided
+ * 2026-12-10): the same FieldRow, its thumbnail the cup's gear as pictures
+ * (GearStack: one piece a 46 square, two to four overlapping), the title
+ * the brewer, the line under it the grinder or "No grinder". "Your default
+ * brewer" is gone: the Pre-filled mark above the box says it.
+ * TODO(Design): 44a / 44b name only the brewer and the grinder. A kettle or
+ * a scale shows only in the pictures; with no brewer the title is the other
+ * pieces' names and there is no line under it (ours).
  */
+function methodText(defaults) {
+  const { brewer, grinder } = defaults;
+  if (brewer) return { value: brewer.name, meta: grinder?.name ?? 'No grinder' };
+  return { value: CUP_GEAR.map((r) => defaults[r.category]?.name).filter(Boolean).join(' · '), meta: undefined };
+}
+
 function MadeItFields({ defaults, onAddBag, onAddGear, onPick }) {
-  const { bag, brewer } = defaults;
-  // Every kind this cup holds, in role order (CUP_GEAR): "Hario V60 02 · Comandante C40 · Stagg EKG".
-  const method = CUP_GEAR.map((r) => defaults[r.category]?.name).filter(Boolean).join(' · ');
+  const { bag } = defaults;
+  // The cup's gear in the sheet's order (CUP_GEAR): brewer, grinder, kettle, scale.
+  const pieces = CUP_GEAR.map((r) => defaults[r.category]).filter(Boolean);
+  const method = pieces.length > 0 ? methodText(defaults) : null;
   const filled = Boolean(bag && method);
   return (
     <Section label="From my shelf" status={filled ? 'prefilled' : undefined} plain={!filled}>
@@ -128,7 +145,7 @@ function MadeItFields({ defaults, onAddBag, onAddGear, onPick }) {
           <FieldRow swatch label="Bag" value="Add a bag" placeholder onPress={onAddBag} />
         )}
         {method ? (
-          <FieldRow label="Method" value={method} meta={brewer?.is_default ? 'Your default brewer' : undefined} onPress={() => onPick('gear')} />
+          <FieldRow thumb={<GearStack pieces={pieces} />} label="Method" value={method.value} meta={method.meta} onPress={() => onPick('gear')} />
         ) : (
           <FieldRow label="Method" value="Add gear" placeholder onPress={onAddGear} />
         )}

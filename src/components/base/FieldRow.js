@@ -20,6 +20,8 @@ import Text from './Text';
  *   swatch    show the 46px thumbnail frame
  *   photo     a photo's id for the swatch (data/photos.ts); the placeholder without one
  *   icon      Glyph name drawn inside the swatch (implies `swatch`)
+ *   thumb     an element in the swatch's place, its own width (From my
+ *             shelf's Method row: GearStack, Design Turn 43, 44a / 44b)
  *   divided   the divider above the row (read-only rows only)
  *   error     5d missing-field state: dashed swatch with a plus, error-toned text
  *   placeholder  the value is an invitation, not a value ("Add a bag" when the
@@ -37,6 +39,7 @@ export default function FieldRow({
   swatch = false,
   photo,
   icon: iconName,
+  thumb,
   divided = false,
   error = false,
   placeholder = false,
@@ -54,6 +57,7 @@ export default function FieldRow({
       accessibilityLabel={[label, value, meta].filter(Boolean).join(', ')}
       testOnly_pressed={testOnly_pressed}
       style={({ pressed }) => [styles.row, divided && styles.divided, pressed && styles.pressed]}>
+      {thumb ?? null}
       {/* A plain swatch is a photo slot with no photo: the placeholder (10a). */}
       {hasSwatch && !error && !iconName ? <PhotoPlaceholder size={size.field.height} photo={photo} /> : null}
       {hasSwatch && (error || iconName) ? (

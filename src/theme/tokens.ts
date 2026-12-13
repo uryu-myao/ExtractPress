@@ -984,6 +984,14 @@ export const component = {
    * runs the screen's full width (out through layout.gutter). The add row (dashed
    * thumb, dashed.addTile) sits `addTop` under the list.
    */
+  /**
+   * Log a cup's Method row in From my shelf with pictures (Design Turn 43,
+   * 44a / 44b, decided 2026-12-10; components/GearStack.js). One piece: the
+   * field row's 46 square. Two to four: each piece a `piece` box (5 : 7, the
+   * row's full 46 high), the next `step` further right, the first on top;
+   * the slot 53 / 73 / 93 wide for 2 / 3 / 4.
+   */
+  gearStack: { piece: { w: 33, h: 46 }, step: 20 },
   gearPick: { thumb: { w: 60, h: 80 }, padV: space[4], gap: space[14], textGap: space[2], apart: 0, addTop: 10 },
   /**
    * The bag page's top (Design Round 31 v2, 37f–37h; components/BagTile.js
