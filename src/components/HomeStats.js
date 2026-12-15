@@ -1,126 +1,119 @@
-import { StyleSheet, View } from 'react-native';
-import { startOfDay } from '../constants/dates';
-import { color, icon, shape, size, space, spacing, textStyle } from '../theme/tokens';
-import Glyph from './base/Glyph';
+import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { MODE_ICON } from '../constants/modeIcons';
+import { MODE_LABEL } from '../constants/cups';
+import { color, component, shape, space, spacing, textStyle } from '../theme/tokens';
 import Text from './base/Text';
 
+const stats = component.homeStats;
+const MODES = ['made_it', 'barista', 'packaged'];
+
 /**
- * 1b's top block (Design Round 21, 23b / 23c; a panel since Round 22 §5,
- * 2026-11-07): "Cups total" over the numeral, beside a column of three
- * stats, then the month strip under both, all in one panel: surface.raised,
- * a 2px border.muted frame (Round 22's quiet frame), inset.container.
+ * Home's top block, plan A "the recent mix" (design/visual/delivery/phase-2/
+ * home-stats-abc: home-a@3x, home-a-empty@3x, home-a-empty-375; Uryu,
+ * 2026-12-15). Replaces Round 21 / 22's Cups total, This month, Bags, Cafés
+ * and the month strip. One panel as before: surface.raised, a 2px
+ * border.container frame, square, component.homeStats.height (136) tall
+ * with or without cups, so Record a coffee never moves.
  *
- * Row, centre-aligned, space.20 apart:
- *   left   "Cups total" space.12 above the numeral (D-34; §4: serif ink sets
- *          its own space), numeralLg (64 / 52) in accent
- *   right  the stat column (size.statColumn; from a four-digit total it
- *          hugs its content — Design Round 21 build questions, 5; at 64 a
- *          four-digit total fits beside it, Round 22 §5), rows space.6
- *          apart, no rule under them: [icon.sm] space.6 [label] ……… [value].
- *          Label labelEyebrow muted, value numeralInline ink, through
- *          Intl.NumberFormat.
- *            This month  cups since the 1st (local), all three modes
- *            Bags        every bag I've added, and deleted ones my cups
- *                        still name (countBags; Uryu, 2026-11-06)
- *            Cafés       distinct cafés my cups point at (countCupCafes);
- *                        0 shows as 0
- *          No week streak (Design: a streak counts what you missed).
- *          Counts of records: Taste DNA's reset doesn't touch them.
- * Month strip, space.14 under the row, full width: one equal cell per day
- * of this month, a size.dot.bullet square centred in it and, gap.tight
- * under it, today's ink underline (the square + 2 wide, borderWidth.box
- * tall; the other days keep its room empty). Square: a day with a cup
- * text.accent; a past day or today without one border.muted; days to come
- * border.subtle. No label. Local calendar days, as the old weekday strip.
- * The screen reader hears the strip as one element, "6 days with a cup this
- * month, out of 8 so far." (build questions, 9), never a list of days.
+ * Three layers:
+ *   1  the numerals' row: on the left the cups of the last 30 days
+ *      (numeralStat 50, ink) beside two caps lines (labelEyebrowStacked):
+ *      "Cups" (ink; "Cup" at 1, as the board) over "Last 30 days" (muted);
+ *      on the right All time's
+ *      count (numeralCount 24) and "All time" (muted caps). The board's ›
+ *      after All time is left out until Coffee stats exists: no way in that
+ *      goes nowhere (drift.md).
+ *   2  the mix bar: the 30 days' cups by category, each piece as wide as its
+ *      share, in a fixed order — I made it, Barista, Packaged — 3 apart,
+ *      13 tall, square, in Records' tints (component.archive.mode). A
+ *      category with no cups has no piece (one category alone fills the
+ *      bar); a piece is never under bar.minPiece wide. No cups in 30 days:
+ *      the whole track in homeStats.bar.empty.
+ *   3  the three categories in one row: the A1 icon (MODE_ICON records, the
+ *      mode's ink in the PNG), the name (categoryLabel), the count
+ *      (numeralCount). All three always shown, 0 included.
+ * Under homeStats.narrowBelow (the board's 394 container query; 375 phones)
+ * the panel's side inset is 13, the icon 15, the name 11, the count 20 and
+ * the gaps tighter, so the three hold one row with three-digit counts.
  *
- * Gone with Round 21: the This week panel (its count and Mon–Sun strip) and
- * "A slow start is still a start." (already dropped for V1, Round 10 C10).
- * Gone with Round 22 §5: the 96 hero numeral, the bottom-aligned row and the
- * hairline under each stat (built 2026-11-06 from Round 21 §3, which went out
- * without §5).
+ * Last 30 days: today and the 29 calendar days before it, local time
+ * (last30Start). The screen reader hears the panel as one element.
  *
- * Props: total, monthCupTimes (logged_at of this month's cups), bags, cafes,
- * now
+ * Props: total (every cup), recent ({ made_it, barista, packaged }: the
+ * last 30 days' cups by category, cupModeCountsSince)
  */
 /*
  * The serif numerals' authored boxes (§3: Instrument Serif ascent 990,
  * descent 310 per 1000). On iOS they render on the natural box, 1.3 em
  * (§3.2); CSS centres the glyphs in the shorter line box, taking half the
- * difference off each side. This takes the same off, so the total's box is
- * the mock's 52 ("Cups total" space.12 above it, D-34) and each stat row the
- * mock's 22; on iOS's 28.6 rows the panel stood 20 taller than 23b and the
- * Taste DNA card missed 369 (Round 22 §5). From the measured metrics, not tokens.
+ * difference off each side. This takes the same off, so each numeral stands
+ * in the board's box. From the measured metrics, not tokens.
  */
 const trimToLineHeight = ({ fontSize, lineHeight }) => -(((990 + 310) / 1000) * fontSize - lineHeight) / 2;
 
-/** Local midnight of the 1st of this month: the month strip and This month. */
-export function monthStart(now) {
+/** Local midnight 29 calendar days before today: the start of "Last 30 days" (safe across DST). */
+export function last30Start(now) {
   const d = new Date(now);
-  return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 29).getTime();
 }
 
-const countFormat = new Intl.NumberFormat();
-/** Today's underline: the square and one more each side (Design Round 21: "square + 2"). */
-const UNDERLINE_W = size.dot.bullet + 2;
+const countFormat = new Intl.NumberFormat('en-US');
 
-function Stat({ glyph, label, value }) {
-  const shown = countFormat.format(value);
+export default function HomeStats({ total, recent }) {
+  const narrow = useWindowDimensions().width < stats.narrowBelow;
+  const counts = MODES.map((mode) => recent[mode] ?? 0);
+  const last30 = counts.reduce((a, b) => a + b, 0);
+  const cupWord = last30 === 1 ? 'Cup' : 'Cups';
+  const countVariant = narrow ? 'numeralCountCompact' : 'numeralCount';
+  const iconSide = narrow ? stats.mix.iconNarrow : stats.mix.icon;
+  const label = [
+    `${countFormat.format(last30)} ${cupWord.toLowerCase()} in the last 30 days, ${countFormat.format(total)} all time.`,
+    ...MODES.map((mode, i) => `${MODE_LABEL[mode]}, ${countFormat.format(counts[i])}.`),
+  ].join(' ');
   return (
-    <View style={styles.stat} accessible accessibilityLabel={`${label}, ${shown}`}>
-      <View style={styles.statLabel}>
-        <Glyph name={glyph} token={icon.sm} color={color.icon.muted} />
-        <Text variant="labelEyebrow" color="muted">
-          {label}
-        </Text>
-      </View>
-      <Text variant="numeralInline" color="primary" style={styles.value}>
-        {shown}
-      </Text>
-    </View>
-  );
-}
-
-export default function HomeStats({ total, monthCupTimes, bags, cafes, now }) {
-  const start = new Date(monthStart(now));
-  const today = startOfDay(new Date(now));
-  const cupDays = new Set(monthCupTimes.map((t) => startOfDay(new Date(t))));
-  const length = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
-  const days = Array.from({ length }, (_, i) => {
-    const ms = new Date(start.getFullYear(), start.getMonth(), i + 1).getTime(); // calendar days, safe across DST
-    return { ms, cup: cupDays.has(ms), today: ms === today, future: ms > today };
-  });
-  const logged = days.filter((d) => d.cup).length;
-  const soFar = days.filter((d) => !d.future).length;
-  return (
-    <View style={styles.block}>
-      <View style={styles.row}>
-        <View>
-          <Text variant="labelEyebrow" color="primary" style={styles.totalLabel}>
-            Cups total
+    <View style={[styles.block, narrow && styles.blockNarrow]} accessible accessibilityLabel={label}>
+      <View style={styles.top}>
+        <View style={styles.hero}>
+          <Text variant="numeralStat" color="primary" style={styles.heroNumeral}>
+            {countFormat.format(last30)}
           </Text>
-          <Text variant="numeralLg" color="accent" style={styles.numeral}>
-            {String(total)}
-          </Text>
+          <View>
+            <Text variant="labelEyebrowStacked" color="primary">
+              {cupWord}
+            </Text>
+            <Text variant="labelEyebrowStacked" color="muted">
+              Last 30 days
+            </Text>
+          </View>
         </View>
-        {/* TODO: Design Round 21 build questions, 5 — if hugging isn't enough,
-            the gap drops to space.12, then the stats go under the numeral as
-            one row. Not drawn yet (Design draws it near 1,000 cups). */}
-        <View style={[styles.stats, total < 1000 && styles.statsFixed]}>
-          <Stat glyph="calendar" label="This month" value={monthCupTimes.length} />
-          <Stat glyph="beanBag" label="Bags" value={bags} />
-          <Stat glyph="store" label="Cafés" value={cafes} />
+        <View style={styles.allTime}>
+          <Text variant="numeralCount" color="primary" style={styles.count}>
+            {countFormat.format(total)}
+          </Text>
+          <Text variant="labelEyebrow" color="muted">
+            All time
+          </Text>
+          {/* TODO(Design): the board's › into Coffee stats, once that page is built. */}
         </View>
       </View>
-      <View
-        style={styles.strip}
-        accessible
-        accessibilityLabel={`${logged} ${logged === 1 ? 'day' : 'days'} with a cup this month, out of ${soFar} so far.`}>
-        {days.map((d) => (
-          <View key={d.ms} style={styles.day}>
-            <View style={[styles.square, { backgroundColor: d.cup ? color.text.accent : d.future ? color.border.subtle : color.border.muted }]} />
-            <View style={[styles.underline, d.today && styles.underlineToday]} />
+      <View style={[styles.bar, last30 === 0 && styles.barEmpty]}>
+        {MODES.map((mode, i) =>
+          counts[i] ? <View key={mode} style={[styles.piece, { flex: counts[i], backgroundColor: component.archive.mode[mode].tint }]} /> : null
+        )}
+      </View>
+      <View style={styles.mix}>
+        {MODES.map((mode, i) => (
+          <View key={mode} style={[styles.mixItem, narrow && styles.mixItemNarrow]}>
+            <Image source={MODE_ICON[mode].records} style={{ width: iconSide, height: iconSide }} resizeMode="contain" accessible={false} />
+            <Text variant={narrow ? 'categoryLabelCompact' : 'categoryLabel'} color="primary">
+              {MODE_LABEL[mode]}
+            </Text>
+            <Text
+              variant={countVariant}
+              color="primary"
+              style={[narrow ? styles.mixCountNarrow : styles.mixCount, { marginVertical: trimToLineHeight(textStyle[countVariant]) }]}>
+              {countFormat.format(counts[i])}
+            </Text>
           </View>
         ))}
       </View>
@@ -133,63 +126,71 @@ const styles = StyleSheet.create({
   // starts inset.container.v below it.
   block: {
     marginTop: space[4] - spacing.inset.container.v,
-    gap: space[14],
-    paddingVertical: spacing.inset.container.v,
-    paddingHorizontal: spacing.inset.container.h,
+    height: stats.height,
+    paddingTop: stats.inset.top,
+    paddingBottom: stats.inset.bottom,
+    paddingHorizontal: stats.inset.h,
     borderWidth: shape.borderWidth.box,
-    borderColor: color.border.muted,
+    borderColor: color.border.container,
     backgroundColor: color.surface.raised,
+    overflow: 'hidden',
   },
-  row: {
+  blockNarrow: {
+    paddingHorizontal: stats.inset.hNarrow,
+  },
+  top: {
+    height: stats.top.height,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space[20],
+    gap: spacing.gap.section,
   },
-  numeral: {
-    marginVertical: trimToLineHeight(textStyle.numeralLg),
+  hero: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: stats.top.heroGap,
   },
-  value: {
-    marginVertical: trimToLineHeight(textStyle.numeralInline),
+  heroNumeral: {
+    marginVertical: trimToLineHeight(textStyle.numeralStat),
   },
-  totalLabel: {
-    // §4: the numeral's ink fills its box, so the space is set here (D-34).
-    marginBottom: space[12],
+  allTime: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: stats.top.allTimeGap,
   },
-  stats: {
-    gap: space[6],
+  count: {
+    marginVertical: trimToLineHeight(textStyle.numeralCount),
   },
-  statsFixed: {
-    width: size.statColumn,
+  bar: {
+    flexDirection: 'row',
+    gap: stats.bar.gap,
+    height: stats.bar.height,
+    marginTop: stats.bar.top,
+    marginBottom: stats.bar.bottom,
   },
-  stat: {
+  piece: {
+    minWidth: stats.bar.minPiece,
+  },
+  barEmpty: {
+    backgroundColor: stats.bar.empty,
+  },
+  mix: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.gap.row,
   },
-  statLabel: {
+  mixItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space[6],
+    gap: stats.mix.gap,
   },
-  strip: {
-    flexDirection: 'row',
+  mixItemNarrow: {
+    gap: stats.mix.gapNarrow,
   },
-  day: {
-    flex: 1,
-    alignItems: 'center',
-    gap: spacing.gap.tight,
+  mixCount: {
+    marginLeft: stats.mix.countGap,
   },
-  square: {
-    width: size.dot.bullet,
-    height: size.dot.bullet,
-  },
-  underline: {
-    width: UNDERLINE_W,
-    height: shape.borderWidth.box,
-  },
-  underlineToday: {
-    backgroundColor: color.border.strong,
+  mixCountNarrow: {
+    marginLeft: stats.mix.countGapNarrow,
   },
 });

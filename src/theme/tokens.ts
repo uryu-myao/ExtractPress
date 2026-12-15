@@ -238,6 +238,12 @@ export const textStyle = {
   /** Home's cups total in its panel (Design Round 22 §5, 2026-11-07): 64 at the hero's 0.82. */
   numeralLg:     { fontFamily: 'Instrument Serif', fontSize: 64, fontWeight: '400', lineHeight: 52 },
   numeralInline: { fontFamily: 'Instrument Serif', fontSize: 22, fontWeight: '400', lineHeight: 22 },
+  /** Home's cups in the last 30 days (phase-2 home-stats A, 2026-12-15): serif 50 on 49 (the board's line-height .98). */
+  numeralStat:   { fontFamily: 'Instrument Serif', fontSize: 50, fontWeight: '400', lineHeight: 49 },
+  /** A count beside its label in Home's stats (home-stats A): All time, each category's cups. Serif 24 on 24. */
+  numeralCount:  { fontFamily: 'Instrument Serif', fontSize: 24, fontWeight: '400', lineHeight: 24 },
+  /** numeralCount under 394 wide (home-stats A's narrow board): 20 on 20, so the three categories hold one row at 375. */
+  numeralCountCompact: { fontFamily: 'Instrument Serif', fontSize: 20, fontWeight: '400', lineHeight: 20 },
   /**
    * My words (5b's and 11a's input, 2c's display) and 3e's My settings note
    * (the same NoteField). ITALIC again since 2026-12-08 (Uryu, on device),
@@ -283,6 +289,10 @@ export const textStyle = {
   /** bodySm with tabular numerals: 8l's result heading, whose count changes as you type (Design Round 10, 19). */
   bodySmTabular: { fontFamily: 'Archivo', fontSize: 12, fontWeight: '500', lineHeight: 18, fontVariant: ['tabular-nums'] },
   meta:          { fontFamily: 'Archivo', fontSize: 12, fontWeight: '600', lineHeight: 17 },
+  /** A category's name beside its icon and count (Home's stats, home-stats A, 2026-12-15): 12 / 600, sentence case. */
+  categoryLabel: { fontFamily: 'Archivo', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  /** categoryLabel under 394 wide (home-stats A's narrow board): 11 / 600. */
+  categoryLabelCompact: { fontFamily: 'Archivo', fontSize: 11, fontWeight: '600', lineHeight: 15 },
   /** A count read against others in a column: 8g's My numbers, "14 notes" (Design Round 17, 21a; 14 / 600, tabular). */
   countTabular:  { fontFamily: 'Archivo', fontSize: 14, fontWeight: '600', lineHeight: 21, fontVariant: ['tabular-nums'] },
   /** lineHeight UNDECLARED · 0.08em x 12 */
@@ -369,6 +379,8 @@ export const textStyle = {
   rowWhen:       { fontFamily: 'Archivo', fontSize: 11, fontWeight: '600', letterSpacing: 0.44, fontVariant: ['tabular-nums'] },
   /** lineHeight UNDECLARED · 0.12em x 10 (was 0.16em; tightened on Uryu's ask, 2026-11-09) */
   labelEyebrow:  { fontFamily: 'Archivo', fontSize: 10, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
+  /** labelEyebrow as two stacked lines on 15 (Home's "Cups / Last 30 days", home-stats A, 2026-12-15). */
+  labelEyebrowStacked: { fontFamily: 'Archivo', fontSize: 10, fontWeight: '700', lineHeight: 15, letterSpacing: 1.2, textTransform: 'uppercase' },
   /** lineHeight UNDECLARED · 9 / 700 caps, .14em: the Optional tag (Design Turn 37, 38a; Badge placement 'tag') */
   tagCaps:       { fontFamily: 'Archivo', fontSize: 9, fontWeight: '700', letterSpacing: 1.26, textTransform: 'uppercase' },
   /** A bag tile's caption (Design Round 31, 37a): the name, the status under it ("Day 7 · drink now"), and the roaster over a letter block. */
@@ -1275,6 +1287,31 @@ export const component = {
   },
 } as const;
 
+  /**
+   * Home's stats panel, plan A "the recent mix" (design/visual/delivery/
+   * phase-2/home-stats-abc, home-a@3x / home-a-empty@3x; Uryu, 2026-12-15).
+   * Values from the board's CSS, which draws them off the space scale.
+   *   height   the panel, frame included, with or without cups (136)
+   *   inset    13 above, 12 below, 16 a side (13 under `narrowBelow`)
+   *   top      the numerals' row: 48 tall; the 30-day numeral space.12 from
+   *            its two caps lines; All time's count `allTimeGap` from its caps
+   *   bar      13 tall, its pieces 3 apart and never under `minPiece` wide
+   *            (one cup among 99 still shows), 9 under the row, 10 over the
+   *            categories; `empty` the whole track with no cups in 30 days
+   *            (the value of badge.bg.neutral; named for what it means here)
+   *   mix      icon, name and count, `gap` apart (4 narrow), the count
+   *            `countGap` further on (0 narrow); the icon 17 (15 narrow)
+   *   narrowBelow  the screen width under which the narrow values apply:
+   *            the board's 394 container query (375 is drawn narrow, 430 not)
+   */
+  homeStats: {
+    height: 136,
+    inset: { top: 13, bottom: 12, h: space[16], hNarrow: 13 },
+    top: { height: 48, heroGap: space[12], allTimeGap: 7 },
+    bar: { height: 13, gap: 3, minPiece: 3, top: 9, bottom: 10, empty: '#EDE4DF' },
+    mix: { gap: space[6], gapNarrow: space[4], countGap: space[2], countGapNarrow: 0, icon: 17, iconNarrow: 15 },
+    narrowBelow: 394,
+  },
 export const tokens = {
   color, state, texture, textStyle, space, spacing, layout, opticalMargin,
   size, icon, shadow, shape, dashed, motion, rotation, component,

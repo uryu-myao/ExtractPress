@@ -1047,10 +1047,22 @@ export async function countCups(db: SQLiteDatabase): Promise<number> {
   return row?.n ?? 0;
 }
 
-/** When each cup since `from` was logged: 1b's This month count and month strip. */
-export async function cupTimesSince(db: SQLiteDatabase, from: number): Promise<number[]> {
-  const rows = await db.getAllAsync<{ logged_at: number }>('SELECT logged_at FROM cups WHERE logged_at >= ?', [from]);
-  return rows.map((r) => r.logged_at);
+/**
+ * Cups logged since `from`, by category: Home's last 30 days and its mix
+ * (home-stats A, 2026-12-15). Every mode is keyed, 0 when none. A count of
+ * records, as countCups: Taste DNA's reset_at doesn't apply.
+ */
+export async function cupModeCountsSince(
+  db: SQLiteDatabase,
+  from: number
+): Promise<{ made_it: number; barista: number; packaged: number }> {
+  const rows = await db.getAllAsync<{ mode: string; n: number }>(
+    'SELECT mode, COUNT(*) AS n FROM cups WHERE logged_at >= ? GROUP BY mode',
+    [from]
+  );
+  const counts = { made_it: 0, barista: 0, packaged: 0 };
+  for (const r of rows) if (r.mode in counts) counts[r.mode as keyof typeof counts] = r.n;
+  return counts;
 }
 
 /**

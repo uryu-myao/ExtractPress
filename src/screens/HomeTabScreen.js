@@ -1,19 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import Button from '../components/base/Button';
 import ArchiveRow from '../components/base/ArchiveRow';
 import Text from '../components/base/Text';
-import HomeStats, { monthStart } from '../components/HomeStats';
+import HomeStats, { last30Start } from '../components/HomeStats';
 import ShelfBlock from '../components/ShelfBlock';
 import TasteDnaCard from '../components/TasteDnaCard';
 import TryNextCard from '../components/TryNextCard';
 import { archiveLines } from '../constants/cups';
 import { useDatabase } from '../data/DatabaseProvider';
 import {
-  countBags,
-  countCupCafes,
   countCups,
-  cupTimesSince,
+  cupModeCountsSince,
   dismissTryNext,
   listCups,
   loadTasteDna,
@@ -35,8 +33,8 @@ import ScreenFrame from './ScreenFrame';
  *     afternoon" / "Good evening" ours, confirmed (Design Round 7); eyebrow
  *     the app's name, "Extract Press" (1b's mock says "MoreCoffee"; renamed
  *     2026-11-08)
- *   - HomeStats: cups total; This month, Bags, Cafés; the month strip
- *     (Design Round 21, 23b)
+ *   - HomeStats: the last 30 days' cups, All time, and their mix by
+ *     category (plan A, phase-2 home-stats-abc; Uryu, 2026-12-15)
  *   - "Record a coffee" (primary) → the Record sheet, as the bar's +
  *   - the Taste DNA card; its stamp opens 15b's sheet (over the bar, so
  *     AppShell hosts it: DnaInfoHost); its foot row "Open my taste DNA ›"
@@ -59,7 +57,9 @@ import ScreenFrame from './ScreenFrame';
  * Screens opened from Home — Beans & gear (17c / 17d), 3c (Add a bag), 3a
  * (Add gear) — are pushed over Home and the bottom bar (ShellStack; their mocks
  * draw no bar). Back or a swipe from the left edge returns.
- * Everything is read on open and again whenever a cup or the shelf changes.
+ * Everything is read on open, again whenever a cup or the shelf changes,
+ * when Home is left, and when the app comes back to the front (a new day
+ * moves Last 30 days and the greeting).
  */
 /**
  * The greeting by the hour (Design Round 7, 16): morning before 12:00,
@@ -88,22 +88,21 @@ export default function HomeTabScreen() {
     Promise.all([
       loadTasteDna(db),
       countCups(db),
-      cupTimesSince(db, monthStart(now)),
-      countBags(db),
-      countCupCafes(db),
+      cupModeCountsSince(db, last30Start(now)),
       listCups(db),
       loadTryNext(db, now),
     ]).then(
-      ([dna, total, month, bags, cafes, cups, tryNext]) => setData({ dna, total, month, bags, cafes, recent: cups.slice(0, 3), tryNext, now }),
+      ([dna, total, last30, cups, tryNext]) => setData({ dna, total, last30, recent: cups.slice(0, 3), tryNext, now }),
       (error) => console.error('[home] could not read', error)
     );
   }, [db]);
 
   useEffect(() => {
     load();
-    // The shelf too: adding a bag changes Bags without touching a cup.
+    // The shelf too: its own block below reads it, and Try next follows it.
     const offCups = onCupsChanged(load);
     const offShelf = onShelfChanged(load);
+    const app = AppState.addEventListener('change', (next) => next === 'active' && load());
     const offLeave = onTabLeave((tab) => {
       if (tab !== 'home') return;
       setDismissed(null);
@@ -113,6 +112,7 @@ export default function HomeTabScreen() {
       offCups();
       offShelf();
       offLeave();
+      app.remove();
     };
   }, [load]);
 
@@ -142,7 +142,7 @@ export default function HomeTabScreen() {
       <ScreenFrame scroll scrollRef={scrollRef} title={greeting} eyebrow="Extract Press" trailing={<BellButton />}>
         {data ? (
           <View style={styles.body}>
-            <HomeStats total={data.total} monthCupTimes={data.month} bags={data.bags} cafes={data.cafes} now={data.now} />
+            <HomeStats total={data.total} recent={data.last30} />
             <Button label="Record a coffee" onPress={() => requestShell({ record: true })} />
             <TasteDnaCard dna={data.dna} onStampPress={() => requestDnaInfo(data.dna)} onOpen={() => push('dna')} />
             {tryNext ? <TryNextCard suggestion={tryNext} hidden={dismissed != null} onDismiss={() => dismiss(tryNext)} onUndo={undo} /> : null}
