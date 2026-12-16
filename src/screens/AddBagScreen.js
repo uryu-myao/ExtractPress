@@ -178,7 +178,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
     setLift(undefined);
     setSettled(false);
     setSettledAt(null);
-    cameraIn.setValue(0);
+    cameraIn.value = 0;
     const run = liftPhoto(next).then(
       (result) => result,
       (error) => {
@@ -199,7 +199,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
     setLift(undefined);
     setSettled(false);
     setSettledAt(null);
-    cameraIn.setValue(0);
+    cameraIn.value = 0;
   };
   // The text on the bag, as candidates for Bean name and Roaster (2026-11-26;
   // the bar, Design Turn 38, 39a–39d). A tap replaces the focused field's text.
@@ -281,7 +281,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
         setLift(undefined);
         setSettled(false);
         setSettledAt(null);
-        cameraIn.setValue(0);
+        cameraIn.value = 0;
         lifting.current = null;
       }
       guardLeave?.(false);
