@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import IconButton from '../components/base/IconButton';
 import InlineAction from '../components/base/InlineAction';
+import MenuRow from '../components/base/MenuRow';
 import SectionLabel from '../components/base/SectionLabel';
 import Text from '../components/base/Text';
 import { DnaAxes, DnaStamp, dnaNoneLine } from '../components/TasteDnaCard';
@@ -9,7 +10,7 @@ import { formatDay, daysSince } from '../constants/dates';
 import { axisById, STEP_WORDS, stepWordOf, TASTE_AXES } from '../constants/tasteAxes';
 import { useDatabase } from '../data/DatabaseProvider';
 import { loadDnaPage, onCupsChanged } from '../data/repository';
-import { requestDnaInfo, requestPush } from '../navigation';
+import { requestDnaInfo, requestPush, requestResetDna } from '../navigation';
 import { color, layout, shape, space, spacing } from '../theme/tokens';
 import ScreenFrame from './ScreenFrame';
 
@@ -53,6 +54,12 @@ import ScreenFrame from './ScreenFrame';
  *            explainer needn't stay in reach, and alone in a bar it looks
  *            unfinished. The bar comes back with Try next (V2), this link at
  *            its left.
+ *   Reset my taste DNA  under How it is built, the page's end (moved from
+ *            Profile's Taste DNA block with profile A; brief of 2026-12-16):
+ *            the same row as there, red label and glyph (Design Round 24),
+ *            Round 12's line, no chevron (it asks first: ResetDnaSheet), in
+ *            a framed block of its own. Not drawn on an 8f board.
+ *            TODO(Design): its place and frame on 8f.
  *
  * Not built:
  *   - "What you keep saying": My words' counts. Never (2026-10-31, Uryu):
@@ -79,14 +86,32 @@ export function shiftedLabel(at) {
  * noted axes, then the weakest when a third is noted, each as "‹step word›
  * ‹axis›" ("Bold acidity, medium body, light bitterness"). Ties keep the
  * registry's order. Null when nothing is noted.
+ * merge (Profile's card, profile A, 2026-12-16): picks at the same step are
+ * written once, "Bold bitterness, medium body and sweetness". 8f keeps the
+ * plain form. An axis with no value is never written (no invented Medium).
  */
-export function dnaSummary(dna) {
+export function dnaSummary(dna, { merge = false } = {}) {
   const noted = TASTE_AXES.map((a) => ({ a, value: dna.axes[a.id].value }))
     .filter(({ value }) => value != null)
     .sort((x, y) => y.value - x.value);
   if (!noted.length) return null;
   const picked = noted.length > 2 ? [...noted.slice(0, 2), noted[noted.length - 1]] : noted;
-  const words = picked.map(({ a, value }) => `${stepWordOf(value).toLowerCase()} ${a.label.toLowerCase()}`);
+  let words;
+  if (merge) {
+    // Profile A (2026-12-16): axes at the same step share it, "medium body and
+    // sweetness". The picks and their order are the rule above; the sort puts
+    // equal steps side by side, so only neighbours merge.
+    const groups = [];
+    for (const { a, value } of picked) {
+      const step = stepWordOf(value).toLowerCase();
+      const last = groups[groups.length - 1];
+      if (last && last.step === step) last.axes.push(a.label.toLowerCase());
+      else groups.push({ step, axes: [a.label.toLowerCase()] });
+    }
+    words = groups.map(({ step, axes }) => `${step} ${axes.length > 1 ? `${axes.slice(0, -1).join(', ')} and ${axes[axes.length - 1]}` : axes[0]}`);
+  } else {
+    words = picked.map(({ a, value }) => `${stepWordOf(value).toLowerCase()} ${a.label.toLowerCase()}`);
+  }
   words[0] = words[0][0].toUpperCase() + words[0].slice(1);
   return words.join(', ');
 }
@@ -176,6 +201,9 @@ export default function TasteDnaScreen({ onBack }) {
           <View style={styles.howBuilt}>
             <InlineAction label="How it is built" onPress={() => requestPush({ name: 'dnaBuilt' })} />
           </View>
+          <View style={styles.frame}>
+            <MenuRow icon="reset" destructive chevron={false} label="Reset my taste DNA" sub="Counts from today. Older cups stay in Records." onPress={requestResetDna} />
+          </View>
         </View>
       ) : null}
     </ScreenFrame>
@@ -189,6 +217,12 @@ const styles = StyleSheet.create({
   },
   howBuilt: {
     flexDirection: 'row',
+  },
+  // Profile's block frame: 2 border.container on raised; the row's padding is its own.
+  frame: {
+    borderWidth: shape.borderWidth.box,
+    borderColor: color.border.container,
+    backgroundColor: color.surface.raised,
   },
   card: {
     borderWidth: shape.borderWidth.box,

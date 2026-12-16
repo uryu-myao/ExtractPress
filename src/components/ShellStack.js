@@ -137,7 +137,7 @@ export default function ShellStack() {
       case 'notifications':
         return <NotificationsScreen onBack={goBack} onOpen={(id, order) => push({ name: 'notification', id, order })} />;
       case 'stats':
-        return <CoffeeStatsScreen onBack={goBack} onOpenCup={(id) => push({ name: 'cup', id })} />;
+        return <CoffeeStatsScreen scope={entry.scope} onBack={goBack} onOpenCup={(id) => push({ name: 'cup', id })} />;
       case 'notification':
         return <NotificationScreen id={entry.id} order={entry.order} onBack={goBack} />;
       case 'addBag':

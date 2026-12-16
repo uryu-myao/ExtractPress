@@ -44,3 +44,13 @@ Built to phase-2 coffee-stats-periods (stats.html, the @3x boards). Where the bo
 5. **The rows in the sheets** are Records' row (ArchiveRow, as the brief asks: reuse), not the prototype's 44 tile row: a Barista cup is titled by its drink, the café under it (the First cup row too; the board's First cup puts the café first).
 6. **Small departures, from the system's rules**: the back control is the app's ‹ IconButton (the board draws ←); the chips' label is `labelCaps` 12 (the board 11); "Avg" is `labelEyebrow` (Archivo caps; the prototype's renders in the serif); the category name is `categoryLabel` 600 (Home's; the board 700); the sheet's rule under its head is `divider.hairline` (the board `#C8BCB4`).
 
+## Profile A: questions from the build (2026-12-16, Code)
+
+Built to phase-2 profile-overview, plan A. Where the board is silent or the build differs:
+
+1. **The summary's line break.** The board breaks after the comma ("Bold bitterness, / medium body and sweetness"); built, the line wraps where the words fall ("Bold bitterness, medium body / and sweetness" at 430), as the brief asks, and on iOS each serif line is 39 tall, not 35 (drift D-98). Should a break prefer the comma between steps when the summary takes two lines?
+2. **Reset my taste DNA on 8f** (drift D-100): Profile's row in a frame of its own under How it is built. Draw its place on 8f, or confirm.
+3. **The Bag reminders sub line** now uses the board's words ("At 9:00, 3 weeks after opening and 1 week before the best-before date."), replacing 29d's; the rules are unchanged. Confirm.
+4. **Dividers** stay divider.hairline where the board draws #D8C9BF (drift D-99).
+5. **The header** is Profile's ScreenFrame as before: the title and the card sit about 10 lower than profile-a@3x, the same as every tab.
+

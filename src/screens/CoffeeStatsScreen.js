@@ -32,11 +32,13 @@ const cs = component.coffeeStats;
 /**
  * Coffee stats (design/visual/delivery/phase-2/coffee-stats-periods; Uryu,
  * 2026-12-16; todo.md T-24): the page behind Home's stats panel (HomeStats,
- * its ›), pushed over the tabs and the bar (ShellStack 'stats').
+ * its ›) and behind Profile's Coffee stats row (profile A, 2026-12-16),
+ * pushed over the tabs and the bar (ShellStack 'stats').
  *
  * Header: compact, "Coffee stats" beside Back. Under it, pinned (the
  * prototype's .top: only the page under it scrolls), Month · Year · All
- * time, three equal chips (SegmentedControl `fill`). Month and Year open on
+ * time, three equal chips (SegmentedControl `fill`). The page opens on
+ * `scope`: Month from Home, All time from Profile. Month and Year open on
  * the present; the three share one date, so Year shows the year Month was
  * on, and back.
  *
@@ -67,7 +69,8 @@ const cs = component.coffeeStats;
  * changes (a new, edited or deleted cup), and when the app comes back to
  * the front (a new day moves today).
  *
- * Props: onBack, onOpenCup (id) → 2c
+ * Props: onBack, onOpenCup (id) → 2c, scope ('month' | 'year' | 'all',
+ * the period it opens on; default 'month')
  */
 const SCOPES = [
   { value: 'month', label: 'Month' },
@@ -79,7 +82,7 @@ const shortDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeri
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const cupsWord = (n) => `${n} ${n === 1 ? 'cup' : 'cups'}`;
 
-export default function CoffeeStatsScreen({ onBack, onOpenCup }) {
+export default function CoffeeStatsScreen({ onBack, onOpenCup, scope: initialScope = 'month' }) {
   const db = useDatabase();
   const insets = useSafeAreaInsets();
   const narrow = useWindowDimensions().width < cs.narrowBelow;
@@ -87,7 +90,7 @@ export default function CoffeeStatsScreen({ onBack, onOpenCup }) {
   const [data, setData] = useState(null); // { cups, bags, gear, now }
   const [view, setView] = useState(() => {
     const t = dayParts(Date.now());
-    return { scope: 'month', y: t.y, m: t.m };
+    return { scope: initialScope, y: t.y, m: t.m };
   });
   const [path, setPath] = useState([]);
   // The sheet's subject, kept while it slides out: { type: 'day', d } |

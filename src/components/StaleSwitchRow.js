@@ -10,7 +10,8 @@ import Text from './base/Text';
 /**
  * 6c's "Bag reminders" (Design Round 26 B1 / B2, 28a / 28b; renamed in Round
  * 27 C3, 29d: it sends both reminders): 8i's one switch, folded into 6c's
- * App section.
+ * App section; since profile A (2026-12-16) the last row of Profile's My
+ * shelf.
  *
  *   off      the default (A3). Turning it on is what asks iOS
  *   on       allowed: the reminders are planned (data/notifications.js)
@@ -19,9 +20,14 @@ import Text from './base/Text';
  *            haptic); under the row, the reason and "Open Settings" (the
  *            app's page in iOS Settings). Back from Settings with permission
  *            on, the row is off, ready to flip
- * The sub line states both rules (29d).
+ * The sub line states both rules (29d), in profile A's words since
+ * 2026-12-16 ("3 weeks after opening and 1 week before the best-before
+ * date"): the rules are unchanged.
+ *
+ * Props: leading (MenuRow's: a node in the bell glyph's place; Profile A
+ * puts the bell in My shelf's picture column)
  */
-export default function StaleSwitchRow() {
+export default function StaleSwitchRow({ leading }) {
   const db = useDatabase();
   const { on, permission, refresh } = useStaleSwitch(db);
   const denied = permission === 'denied';
@@ -42,8 +48,9 @@ export default function StaleSwitchRow() {
     <View>
       <MenuRow
         icon="bell"
+        leading={leading}
         label="Bag reminders"
-        sub={denied ? undefined : 'At 9:00, when a bag has been open 3 weeks, and a week before a best-before date'}
+        sub={denied ? undefined : 'At 9:00, 3 weeks after opening and 1 week before the best-before date.'}
         subWraps
         trailing={<Switch value={on} onValueChange={flip} disabled={denied} warnWhenDisabled accessibilityLabel="Bag reminders" />}
       />

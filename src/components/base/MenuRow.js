@@ -30,11 +30,27 @@ import Text from './Text';
  *   subWraps  the sub line wraps instead of truncating to one line: a sub
  *          that states a rule and must be read whole (6c's Bag reminders,
  *          29d draws it on three lines)
+ *   leading  a node in the glyph's place: Profile A's Bag reminders, its
+ *          bell in My shelf's picture column (2026-12-16)
  *
- * Props: icon (Glyph name), label, sub, subWraps, value, valueNote, onPress,
- * disabled, destructive, chevron, external, trailing
+ * Props: icon (Glyph name), leading, label, sub, subWraps, value, valueNote,
+ * onPress, disabled, destructive, chevron, external, trailing
  */
-export default function MenuRow({ icon: glyph, label, sub, subWraps = false, value, valueNote, onPress, disabled = false, destructive = false, chevron = true, external = false, trailing }) {
+export default function MenuRow({
+  icon: glyph,
+  leading,
+  label,
+  sub,
+  subWraps = false,
+  value,
+  valueNote,
+  onPress,
+  disabled = false,
+  destructive = false,
+  chevron = true,
+  external = false,
+  trailing,
+}) {
   const pressable = Boolean(onPress);
   return (
     <Pressable
@@ -44,7 +60,7 @@ export default function MenuRow({ icon: glyph, label, sub, subWraps = false, val
       accessibilityState={pressable ? { disabled } : undefined}
       accessibilityLabel={[label, sub, value, valueNote].filter(Boolean).join(', ')}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      {glyph ? <Glyph name={glyph} token={icon.md} color={destructive ? color.icon.destructive : color.text.primary} /> : null}
+      {leading ?? (glyph ? <Glyph name={glyph} token={icon.md} color={destructive ? color.icon.destructive : color.text.primary} /> : null)}
       <View style={styles.text}>
         <Text variant="label" color={destructive ? 'destructive' : 'primary'} truncate="name">
           {label}

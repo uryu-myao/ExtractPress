@@ -245,6 +245,15 @@ export const textStyle = {
   /** numeralCount under 394 wide (home-stats A's narrow board): 20 on 20, so the three categories hold one row at 375. */
   numeralCountCompact: { fontFamily: 'Instrument Serif', fontSize: 20, fontWeight: '400', lineHeight: 20 },
   /**
+   * Profile A (phase-2 profile-overview, 2026-12-16). tasteSummary: the DNA
+   * summary on Profile's card, serif 30 on 35 (the board's 1.16), 28 on 32
+   * under component.profile.narrowBelow. displayXsCompact: "Nov 2026" beside
+   * the title under "Logging since" is displayXs (24); 22 narrow.
+   */
+  tasteSummary:  { fontFamily: 'Instrument Serif', fontSize: 30, fontWeight: '400', lineHeight: 35 },
+  tasteSummaryCompact: { fontFamily: 'Instrument Serif', fontSize: 28, fontWeight: '400', lineHeight: 32 },
+  displayXsCompact: { fontFamily: 'Instrument Serif', fontSize: 22, fontWeight: '400', lineHeight: 22 },
+  /**
    * Coffee stats (phase-2 coffee-stats-periods, 2026-12-16). periodTitle:
    * the period over the panel ("October 2026", "Since March 2023"), serif 36
    * on 40 (the board's 1.1). panelTitle: a block's title inside the panel
@@ -428,6 +437,10 @@ export const textStyle = {
   buttonCapsBar: { fontFamily: 'Archivo', fontSize: 14, fontWeight: '700', letterSpacing: 0.84, textTransform: 'uppercase' },
   /** The Save bar's count, "1 change" (32a): 13 / 600, tabular so the bar holds still as it counts. 2026-11-14. */
   saveCount:     { fontFamily: 'Archivo', fontSize: 13, fontWeight: '600', lineHeight: 18, fontVariant: ['tabular-nums'] },
+  /** A flavour word with its count on Profile's card ("Peach 4", profile A, 2026-12-16): 13 / 600 on 17. 8f's tags stay meta. */
+  flavourWord:   { fontFamily: 'Archivo', fontSize: 13, fontWeight: '600', lineHeight: 17 },
+  /** My shelf's "5 of 5" on Profile (profile A): 13 / 600 on 17; meta (12) under component.profile.narrowBelow. */
+  shelfCount:    { fontFamily: 'Archivo', fontSize: 13, fontWeight: '600', lineHeight: 17 },
   /** lineHeight UNDECLARED · 0.06em x 16 */
   buttonCaps:    { fontFamily: 'Archivo', fontSize: 16, fontWeight: '700', letterSpacing: 0.96, textTransform: 'uppercase' },
   /**
@@ -1428,6 +1441,52 @@ export const component = {
     first: { inset: { top: space[12], h: 15, bottom: 9 }, top: space[12], rowTop: 10, rowBottom: 5, insetBottom: 10 },
     chevron: space[14],
     narrowBelow: 398,
+  },
+
+  /**
+   * Profile, plan A "flavour first" (design/visual/delivery/phase-2/
+   * profile-overview, profile-a@3x, profile.html's .a; brief of 2026-12-16).
+   * The board's CSS, some of it off the space scale.
+   *   since   "Logging since" over the month, `gap` apart (the header's meta)
+   *   dna     the card's upper part: 16 all round; its head (title, stamp,
+   *           chevron) `headGap` apart (8 narrow); the summary 11 under the
+   *           head and 9 over "Built from…"
+   *   flavours  the dashed rule 16 under "Built from…", the heading 14 under
+   *           it, the words 9 under the heading, `gap` apart (6 narrow)
+   *   word    a flavour and its count: 1.5 border.muted, 6 × 10 (8 narrow),
+   *           the count 8 after the word
+   *   stats   the Coffee stats row: 49 tall at least, 16 a side, a 1 divider
+   *           over it
+   *   shelf   My beans / My gear: rows 56 at least, 10 × 16, 12 between the
+   *           picture, the text and the count (the first row 14 at its top,
+   *           the second 13 at its foot); the picture column 38 (32 narrow),
+   *           the bag drawn 38 × 40 (contain), the V60 60 × 75 over its
+   *           column (its canvas has room round the drawing); the sub line
+   *           3 under the name. Bag reminders under a dashed divider, its
+   *           bell 21 in the same column
+   *   narrowBelow  the board's 396 container query
+   */
+  profile: {
+    since: { gap: space[4] },
+    dna: { inset: space[16], headGap: space[12], headGapNarrow: space[8], summaryTop: 11, summaryBottom: 9 },
+    flavours: { top: space[16], headTop: space[14], wordsTop: 9, gap: space[8], gapNarrow: space[6] },
+    word: { v: space[6], h: 10, hNarrow: space[8], gap: space[8], border: shape.borderWidth.weak, color: color.border.muted },
+    stats: { minHeight: 49, h: space[16], gap: space[8] },
+    shelf: {
+      row: 56,
+      v: 10,
+      h: space[16],
+      gap: space[12],
+      firstTop: space[14],
+      secondBottom: 13,
+      subTop: 3,
+      picture: 38,
+      pictureNarrow: 32,
+      bag: { width: 38, height: 40 },
+      gear: { width: 60, height: 75 },
+      bell: { size: 21, strokeWidth: 2 },
+    },
+    narrowBelow: 396,
   },
 } as const;
 
