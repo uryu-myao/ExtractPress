@@ -738,6 +738,12 @@ So a name stays a candidate for as long as any cup carries it. Removing it means
 
 ---
 
+## 39. Coffee stats with no cups (added 2026-12-16; built ours, waiting on Design)
+
+Not drawn in phase-2 coffee-stats-periods. Built: Home's stats panel has no › and doesn't press until the first cup (a way into a page with nothing on it). All time with no cups (only reachable by deleting every cup with the page open) shows "No cups yet / Log a cup to see your coffee stats.", our words; an empty Year says "Choose another year …" where the prototype's line says "month" for every period. Asked in `design-brief-next.md` ("Coffee stats: questions from the build").
+
+---
+
 ## Step 4 device verification — RESOLVED (2026-10-04)
 
 The base component library (Step 4) was checked in the web harness during the build. These items needed a real device and were confirmed on device by the author under Expo SDK 57.

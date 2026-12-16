@@ -245,6 +245,18 @@ export const textStyle = {
   /** numeralCount under 394 wide (home-stats A's narrow board): 20 on 20, so the three categories hold one row at 375. */
   numeralCountCompact: { fontFamily: 'Instrument Serif', fontSize: 20, fontWeight: '400', lineHeight: 20 },
   /**
+   * Coffee stats (phase-2 coffee-stats-periods, 2026-12-16). periodTitle:
+   * the period over the panel ("October 2026", "Since March 2023"), serif 36
+   * on 40 (the board's 1.1). panelTitle: a block's title inside the panel
+   * (Cups by month, By year, First cup), serif 26 on 29. numeralRow: a
+   * count at a row's end (Coffee mix, Most logged, By year), serif 27 on 30.
+   */
+  periodTitle:   { fontFamily: 'Instrument Serif', fontSize: 36, fontWeight: '400', lineHeight: 40 },
+  panelTitle:    { fontFamily: 'Instrument Serif', fontSize: 26, fontWeight: '400', lineHeight: 29 },
+  /** panelTitle under coffeeStats.narrowBelow (the board's 397 container query): 23. */
+  panelTitleCompact: { fontFamily: 'Instrument Serif', fontSize: 23, fontWeight: '400', lineHeight: 26 },
+  numeralRow:    { fontFamily: 'Instrument Serif', fontSize: 27, fontWeight: '400', lineHeight: 30 },
+  /**
    * My words (5b's and 11a's input, 2c's display) and 3e's My settings note
    * (the same NoteField). ITALIC again since 2026-12-08 (Uryu, on device),
    * as the mock drew it; upright 2026-10-12 → 12-08. Promoted from
@@ -379,6 +391,24 @@ export const textStyle = {
   rowWhen:       { fontFamily: 'Archivo', fontSize: 11, fontWeight: '600', letterSpacing: 0.44, fontVariant: ['tabular-nums'] },
   /** lineHeight UNDECLARED · 0.12em x 10 (was 0.16em; tightened on Uryu's ask, 2026-11-09) */
   labelEyebrow:  { fontFamily: 'Archivo', fontSize: 10, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
+  /** labelEyebrow under coffeeStats.narrowBelow (Coffee stats' 375 board): 9 / 700 caps, 0.09em, so "Rated 4★ & up" holds a third of the panel. */
+  labelEyebrowCompact: { fontFamily: 'Archivo', fontSize: 9, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
+  /**
+   * Coffee stats' month calendar (coffee-stats-periods, B): a day's number,
+   * 16 / 600 (calendarDay) and 16 / 700 on a day with cups (calendarDayOn).
+   * The Year view's month name over its mini calendar, 11 / 700 caps · 1
+   * (calendarMonth; 10 / 0.7 under narrowBelow). A year's label in By year,
+   * 14 / 700 · 0.45 (periodLabel). A thing's name in Most logged and First
+   * cup, 14 / 700 (listName).
+   */
+  calendarDay:   { fontFamily: 'Archivo', fontSize: 16, fontWeight: '600', lineHeight: 20 },
+  calendarDayOn: { fontFamily: 'Archivo', fontSize: 16, fontWeight: '700', lineHeight: 20 },
+  calendarMonth: { fontFamily: 'Archivo', fontSize: 11, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
+  calendarMonthCompact: { fontFamily: 'Archivo', fontSize: 10, fontWeight: '700', letterSpacing: 0.7, textTransform: 'uppercase' },
+  periodLabel:   { fontFamily: 'Archivo', fontSize: 14, fontWeight: '700', lineHeight: 18, letterSpacing: 0.45 },
+  listName:      { fontFamily: 'Archivo', fontSize: 14, fontWeight: '700', lineHeight: 18 },
+  /** "To date" under this year in By year: 9 / 700 caps · 1 on 11 (the board's small). */
+  yearNote:      { fontFamily: 'Archivo', fontSize: 9, fontWeight: '700', lineHeight: 11, letterSpacing: 1, textTransform: 'uppercase' },
   /** labelEyebrow as two stacked lines on 15 (Home's "Cups / Last 30 days", home-stats A, 2026-12-15). */
   labelEyebrowStacked: { fontFamily: 'Archivo', fontSize: 10, fontWeight: '700', lineHeight: 15, letterSpacing: 1.2, textTransform: 'uppercase' },
   /** lineHeight UNDECLARED · 9 / 700 caps, .14em: the Optional tag (Design Turn 37, 38a; Badge placement 'tag') */
@@ -1285,8 +1315,6 @@ export const component = {
     /** My words' pen (34g, A): border.accent, space.4 before the words. */
     pen: { color: color.border.accent, gap: space[4] },
   },
-} as const;
-
   /**
    * Home's stats panel, plan A "the recent mix" (design/visual/delivery/
    * phase-2/home-stats-abc, home-a@3x / home-a-empty@3x; Uryu, 2026-12-15).
@@ -1312,6 +1340,97 @@ export const component = {
     mix: { gap: space[6], gapNarrow: space[4], countGap: space[2], countGapNarrow: 0, icon: 17, iconNarrow: 15 },
     narrowBelow: 394,
   },
+  /**
+   * Coffee stats (design/visual/delivery/phase-2/coffee-stats-periods:
+   * stats.html's `.b` styles, the boards month / year / all-time @3x; Uryu,
+   * 2026-12-16). Values from the prototype's CSS, which draws most of them
+   * off the space scale.
+   *   scope     the Month / Year / All time row: 6 apart, 12 under the
+   *             header, 14 above the panel (the prototype's .top foot)
+   *   hero      the panel: 4 under the scopes; inset 6 top, 14 a side (8
+   *             narrow), 16 bottom; the period's row 56 tall, its arrows
+   *             pulled out 6; `arrowOff` a bound's arrow (no earlier cups,
+   *             or the present)
+   *   metrics   the three numbers between two divider.hairlineStrong rules:
+   *             6 above, 12 below, padded 14 / 16; the rules between them
+   *             9 from the top, 4 from the bottom; the label 5 under the
+   *             numeral; `star` the ★ in "Rated 4★ & up"
+   *   day       the month calendar: weekday row 28, a day 49 tall, its fill
+   *             inset 3; today's rule 16 × 2, 3 under the number; `future`
+   *             a day after today; `chosen` the 2 ink outline while its
+   *             sheet is open
+   *   heat      cups a day: 1 (light), 2, 3 and more, each a fill and the
+   *             number's colour on it; `yearLight` the Year view's 1 (a
+   *             little deeper, its cells are small)
+   *   legend    the key under the calendar: 12 swatches 6 from their words,
+   *             21 apart, 14 above; the Year title's: 10 swatches, 4 / 10
+   *   year      the 12 mini months: 4 columns, 10 / 14 apart (8 / 12
+   *             narrow); each 87 tall at least (75 narrow), its head 23 (21)
+   *             tall, the count 8 (6) after the name, 5 (4) above the cells;
+   *             the cells 2 apart, `empty` a day with none, `later` a day
+   *             still to come (a 1 frame, no fill); the month now underlined
+   *             2, 3 under the name
+   *   section   a block under the panel: 15 below the one above; Most logged
+   *             22; the title's row 9 above the content (6 Most logged, 5
+   *             ratings)
+   *   mix       the bar 13 tall, pieces 3 apart, 4 above, 10 below; between
+   *             two categories a divider, the next 11 after it (7 narrow);
+   *             the icon 16, 5 from the name (4 narrow); the chevron 9 (2)
+   *             from the edge
+   *   ratings   the panel inset 14 / 16 / 8; a row 44 tall, 11 between its
+   *             parts; the label column 32, its star 16; the track 10 tall
+   *             in `track`; the count column 32
+   *   most      a row 68 tall, 12 between its parts; the picture 44, a
+   *             drawing in it 39 on surface.ground in a 1 border.soft frame;
+   *             the eyebrow 4 above the name
+   *   years     By year: a row 58 tall, 10 between its parts; the year
+   *             column 47; the bar 16 tall, pieces 2 apart, never under 2
+   *             wide; the count column 36
+   *   first     First cup: the panel inset 12 / 15 / 9, 12 under Most
+   *             logged; its row 10 / 5 inside a top divider
+   *   (also)    section.*TitleGap: each block's title to its content
+   *             (Cups by month 10 / 8, By year 3, First cup 8);
+   *             section.eyebrowEnd: By year's "Cups" over the count column;
+   *             legend.perDayGap: "/ day" 5 after the last key; empty: a
+   *             period with no cups, its line's inset; first.insetBottom:
+   *             First cup inside the panel, 10 above the panel's foot;
+   *             ratings.avgGap / labelGap: "Avg ★ 3.2" 6 apart, "5 ★" 5;
+   *             mix.bar.minPiece: Home's 3, so one cup still shows
+   *   chevron   the › column's width (14)
+   *   narrowBelow  the screen width under which the narrow values apply:
+   *             the board's 397 container query (375 narrow, 430 not)
+   */
+  coffeeStats: {
+    scope: { gap: space[6], top: space[12], bottom: space[14] },
+    hero: { top: space[4], inset: { top: space[6], h: space[14], hNarrow: space[8], bottom: space[16] }, row: 56, arrowPull: space[6], arrowOff: color.border.muted },
+    metrics: { top: space[6], bottom: space[12], padTop: space[14], padBottom: space[16], ruleTop: 9, ruleBottom: space[4], labelTop: 5, rule: color.divider.hairlineStrong, star: { size: 11, color: color.icon.rating } },
+    day: { head: 28, height: 49, inset: 3, today: { width: space[16], height: space[2], gap: 3 }, future: '#C6B9B0', chosen: { width: shape.borderWidth.box, color: color.border.strong } },
+    heat: {
+      1: { fill: '#ECD4B7', fg: '#73410D' },
+      2: { fill: '#A85E16', fg: '#FFFFFF' },
+      3: { fill: '#693008', fg: '#FFFFFF' },
+      yearLight: '#E6BF91',
+    },
+    legend: { swatch: space[12], gap: space[6], between: 21, top: space[14], swatchSm: 10, gapSm: space[4], betweenSm: 10, perDayGap: 5 },
+    empty: { v: 26, h: space[12], lineTop: space[8] },
+    year: {
+      gap: { row: 10, column: space[14] },
+      gapNarrow: { row: space[8], column: space[12] },
+      minHeight: 87, minHeightNarrow: 75,
+      head: 23, headNarrow: 21, countGap: space[8], countGapNarrow: space[6], cellsGap: 5, cellsGapNarrow: space[4],
+      cellGap: space[2], empty: '#EFE8E2', later: '#ECE3DD', nowRule: { height: space[2], gap: 3 },
+    },
+    section: { top: 15, mostTop: 22, titleGap: 9, mostTitleGap: space[6], ratingsTitleGap: space[6], yearTitleGap: 10, yearTitleGapNarrow: space[8], byYearTitleGap: 3, firstTitleGap: space[8], eyebrowEnd: 24 },
+    mix: { bar: { height: 13, gap: 3, top: space[4], bottom: 10, minPiece: 3 }, split: 11, splitNarrow: 7, icon: space[16], labelGap: 5, labelGapNarrow: space[4], chevronEnd: 9, chevronEndNarrow: space[2], countGap: space[8], countGapNarrow: space[4] },
+    ratings: { inset: { top: space[14], h: space[16], bottom: space[8] }, row: 44, gap: 11, label: 32, star: { size: space[16], color: color.icon.rating }, track: { height: 10, color: '#F0E9E4', fill: color.icon.rating }, count: 32, avgStar: { size: space[16], color: color.icon.rating }, avgGap: space[6], labelGap: 5 },
+    most: { row: 68, gap: space[12], thumb: 44, art: 39, artFrame: { width: shape.borderWidth.divider, color: color.border.soft }, eyebrowGap: space[4] },
+    years: { row: 58, gap: 10, label: 47, bar: { height: space[16], gap: space[2], minPiece: space[2] }, count: 36 },
+    first: { inset: { top: space[12], h: 15, bottom: 9 }, top: space[12], rowTop: 10, rowBottom: 5, insetBottom: 10 },
+    chevron: space[14],
+    narrowBelow: 398,
+  },
+} as const;
+
 export const tokens = {
   color, state, texture, textStyle, space, spacing, layout, opticalMargin,
   size, icon, shadow, shape, dashed, motion, rotation, component,

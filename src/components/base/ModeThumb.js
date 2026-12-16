@@ -28,13 +28,15 @@ const GHOST_GLYPH = 'dripperCone';
  * keeps it everywhere else).
  *
  * Props: mode ('made_it' | 'barista' | 'packaged'), photo (a photo's id,
- * cups.photo_uri; optional), ghost
+ * cups.photo_uri; optional), ghost, size (the square's side; archive.thumb's
+ * 48 by default; 5b's summary row passes its 40)
  */
-export default function ModeThumb({ mode, photo, ghost = false }) {
+export default function ModeThumb({ mode, photo, ghost = false, size }) {
+  const side = size ? { width: size, height: size } : null;
   const uri = useMemo(() => (ghost ? null : photoUri(photo)), [photo, ghost]);
   if (ghost) {
     return (
-      <View style={[styles.box, styles.ghost]} accessible={false}>
+      <View style={[styles.box, side, styles.ghost]} accessible={false}>
         <Glyph name={GHOST_GLYPH} token={icon.mode} color={color.text.placeholder} />
       </View>
     );
@@ -43,7 +45,7 @@ export default function ModeThumb({ mode, photo, ghost = false }) {
   const art = MODE_ICON[mode] ?? MODE_ICON.made_it;
   if (uri) {
     return (
-      <View style={styles.box} accessible={false}>
+      <View style={[styles.box, side]} accessible={false}>
         <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
         <View style={[styles.corner, { backgroundColor: pair.tint }]}>
           <Image source={art.corner} style={styles.mark} resizeMode="contain" accessible={false} />
@@ -52,7 +54,7 @@ export default function ModeThumb({ mode, photo, ghost = false }) {
     );
   }
   return (
-    <View style={[styles.box, { backgroundColor: pair.tint }]} accessible={false}>
+    <View style={[styles.box, side, { backgroundColor: pair.tint }]} accessible={false}>
       <Image source={art.records} style={styles.mode} resizeMode="contain" accessible={false} />
     </View>
   );

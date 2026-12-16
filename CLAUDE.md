@@ -57,7 +57,8 @@ xcrun devicectl device install app --device 00008130-001661C42142001C \
 
 # Rule checks (each also runs on every commit, .githooks/pre-commit)
 npm run check:schema   # also check:dna, check:csv, check:backup, check:trynext,
-                       # check:notices, check:origins, check:gear, check:labeltext
+                       # check:notices, check:origins, check:gear, check:labeltext,
+                       # check:stats
 
 # The base-component dev harness
 EXPO_PUBLIC_DEV_HARNESS=1 npx expo start

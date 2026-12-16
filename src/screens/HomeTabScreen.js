@@ -34,7 +34,8 @@ import ScreenFrame from './ScreenFrame';
  *     the app's name, "Extract Press" (1b's mock says "MoreCoffee"; renamed
  *     2026-11-08)
  *   - HomeStats: the last 30 days' cups, All time, and their mix by
- *     category (plan A, phase-2 home-stats-abc; Uryu, 2026-12-15)
+ *     category (plan A, phase-2 home-stats-abc; Uryu, 2026-12-15); the
+ *     panel opens Coffee stats (phase-2 coffee-stats-periods, 2026-12-16)
  *   - "Record a coffee" (primary) → the Record sheet, as the bar's +
  *   - the Taste DNA card; its stamp opens 15b's sheet (over the bar, so
  *     AppShell hosts it: DnaInfoHost); its foot row "Open my taste DNA ›"
@@ -142,7 +143,7 @@ export default function HomeTabScreen() {
       <ScreenFrame scroll scrollRef={scrollRef} title={greeting} eyebrow="Extract Press" trailing={<BellButton />}>
         {data ? (
           <View style={styles.body}>
-            <HomeStats total={data.total} recent={data.last30} />
+            <HomeStats total={data.total} recent={data.last30} onPress={() => push('stats')} />
             <Button label="Record a coffee" onPress={() => requestShell({ record: true })} />
             <TasteDnaCard dna={data.dna} onStampPress={() => requestDnaInfo(data.dna)} onOpen={() => push('dna')} />
             {tryNext ? <TryNextCard suggestion={tryNext} hidden={dismissed != null} onDismiss={() => dismiss(tryNext)} onUndo={undo} /> : null}

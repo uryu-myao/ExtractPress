@@ -1,7 +1,8 @@
-import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { MODE_ICON } from '../constants/modeIcons';
 import { MODE_LABEL } from '../constants/cups';
-import { color, component, shape, space, spacing, textStyle } from '../theme/tokens';
+import { color, component, shape, space, spacing, state, textStyle } from '../theme/tokens';
+import Chevron from './base/Chevron';
 import Text from './base/Text';
 
 const stats = component.homeStats;
@@ -20,9 +21,9 @@ const MODES = ['made_it', 'barista', 'packaged'];
  *      (numeralStat 50, ink) beside two caps lines (labelEyebrowStacked):
  *      "Cups" (ink; "Cup" at 1, as the board) over "Last 30 days" (muted);
  *      on the right All time's
- *      count (numeralCount 24) and "All time" (muted caps). The board's ›
- *      after All time is left out until Coffee stats exists: no way in that
- *      goes nowhere (drift.md).
+ *      count (numeralCount 24) and "All time" (muted caps), then the board's
+ *      › (Chevron): the panel is the way into Coffee stats (phase-2
+ *      coffee-stats-periods, Uryu 2026-12-16; drift D-97 closed).
  *   2  the mix bar: the 30 days' cups by category, each piece as wide as its
  *      share, in a fixed order — I made it, Barista, Packaged — 3 apart,
  *      13 tall, square, in Records' tints (component.archive.mode). A
@@ -37,10 +38,18 @@ const MODES = ['made_it', 'barista', 'packaged'];
  * the gaps tighter, so the three hold one row with three-digit counts.
  *
  * Last 30 days: today and the 29 calendar days before it, local time
- * (last30Start). The screen reader hears the panel as one element.
+ * (last30Start). The screen reader hears the panel as one element, a
+ * button that opens Coffee stats.
+ *
+ * Pressed: the whole panel, state.pressed.row laid over its raised fill (a
+ * framed block, as the shelf's rows; §1). With no cups at all there is
+ * nothing to show there: no › and no press.
+ * TODO(Design): the boards don't draw the empty panel's way in; ours leaves
+ * it out until the first cup.
  *
  * Props: total (every cup), recent ({ made_it, barista, packaged }: the
- * last 30 days' cups by category, cupModeCountsSince)
+ * last 30 days' cups by category, cupModeCountsSince), onPress (opens
+ * Coffee stats)
  */
 /*
  * The serif numerals' authored boxes (§3: Instrument Serif ascent 990,
@@ -49,7 +58,7 @@ const MODES = ['made_it', 'barista', 'packaged'];
  * difference off each side. This takes the same off, so each numeral stands
  * in the board's box. From the measured metrics, not tokens.
  */
-const trimToLineHeight = ({ fontSize, lineHeight }) => -(((990 + 310) / 1000) * fontSize - lineHeight) / 2;
+export const trimToLineHeight = ({ fontSize, lineHeight }) => -(((990 + 310) / 1000) * fontSize - lineHeight) / 2;
 
 /** Local midnight 29 calendar days before today: the start of "Last 30 days" (safe across DST). */
 export function last30Start(now) {
@@ -59,7 +68,7 @@ export function last30Start(now) {
 
 const countFormat = new Intl.NumberFormat('en-US');
 
-export default function HomeStats({ total, recent }) {
+export default function HomeStats({ total, recent, onPress }) {
   const narrow = useWindowDimensions().width < stats.narrowBelow;
   const counts = MODES.map((mode) => recent[mode] ?? 0);
   const last30 = counts.reduce((a, b) => a + b, 0);
@@ -70,54 +79,67 @@ export default function HomeStats({ total, recent }) {
     `${countFormat.format(last30)} ${cupWord.toLowerCase()} in the last 30 days, ${countFormat.format(total)} all time.`,
     ...MODES.map((mode, i) => `${MODE_LABEL[mode]}, ${countFormat.format(counts[i])}.`),
   ].join(' ');
+  const opens = Boolean(onPress) && total > 0;
   return (
-    <View style={[styles.block, narrow && styles.blockNarrow]} accessible accessibilityLabel={label}>
-      <View style={styles.top}>
-        <View style={styles.hero}>
-          <Text variant="numeralStat" color="primary" style={styles.heroNumeral}>
-            {countFormat.format(last30)}
-          </Text>
-          <View>
-            <Text variant="labelEyebrowStacked" color="primary">
-              {cupWord}
-            </Text>
-            <Text variant="labelEyebrowStacked" color="muted">
-              Last 30 days
-            </Text>
+    <Pressable
+      onPress={opens ? onPress : undefined}
+      disabled={!opens}
+      accessible
+      accessibilityRole={opens ? 'button' : undefined}
+      accessibilityLabel={label}
+      accessibilityHint={opens ? 'Opens Coffee stats' : undefined}
+      style={[styles.block, narrow && styles.blockNarrow]}>
+      {({ pressed }) => (
+        <>
+          {pressed ? <View style={styles.pressed} /> : null}
+          <View style={styles.top}>
+            <View style={styles.hero}>
+              <Text variant="numeralStat" color="primary" style={styles.heroNumeral}>
+                {countFormat.format(last30)}
+              </Text>
+              <View>
+                <Text variant="labelEyebrowStacked" color="primary">
+                  {cupWord}
+                </Text>
+                <Text variant="labelEyebrowStacked" color="muted">
+                  Last 30 days
+                </Text>
+              </View>
+            </View>
+            <View style={styles.allTime}>
+              <Text variant="numeralCount" color="primary" style={styles.count}>
+                {countFormat.format(total)}
+              </Text>
+              <Text variant="labelEyebrow" color="muted">
+                All time
+              </Text>
+              {opens ? <Chevron /> : null}
+            </View>
           </View>
-        </View>
-        <View style={styles.allTime}>
-          <Text variant="numeralCount" color="primary" style={styles.count}>
-            {countFormat.format(total)}
-          </Text>
-          <Text variant="labelEyebrow" color="muted">
-            All time
-          </Text>
-          {/* TODO(Design): the board's › into Coffee stats, once that page is built. */}
-        </View>
-      </View>
-      <View style={[styles.bar, last30 === 0 && styles.barEmpty]}>
-        {MODES.map((mode, i) =>
-          counts[i] ? <View key={mode} style={[styles.piece, { flex: counts[i], backgroundColor: component.archive.mode[mode].tint }]} /> : null
-        )}
-      </View>
-      <View style={styles.mix}>
-        {MODES.map((mode, i) => (
-          <View key={mode} style={[styles.mixItem, narrow && styles.mixItemNarrow]}>
-            <Image source={MODE_ICON[mode].records} style={{ width: iconSide, height: iconSide }} resizeMode="contain" accessible={false} />
-            <Text variant={narrow ? 'categoryLabelCompact' : 'categoryLabel'} color="primary">
-              {MODE_LABEL[mode]}
-            </Text>
-            <Text
-              variant={countVariant}
-              color="primary"
-              style={[narrow ? styles.mixCountNarrow : styles.mixCount, { marginVertical: trimToLineHeight(textStyle[countVariant]) }]}>
-              {countFormat.format(counts[i])}
-            </Text>
+          <View style={[styles.bar, last30 === 0 && styles.barEmpty]}>
+            {MODES.map((mode, i) =>
+              counts[i] ? <View key={mode} style={[styles.piece, { flex: counts[i], backgroundColor: component.archive.mode[mode].tint }]} /> : null
+            )}
           </View>
-        ))}
-      </View>
-    </View>
+          <View style={styles.mix}>
+            {MODES.map((mode, i) => (
+              <View key={mode} style={[styles.mixItem, narrow && styles.mixItemNarrow]}>
+                <Image source={MODE_ICON[mode].records} style={{ width: iconSide, height: iconSide }} resizeMode="contain" accessible={false} />
+                <Text variant={narrow ? 'categoryLabelCompact' : 'categoryLabel'} color="primary">
+                  {MODE_LABEL[mode]}
+                </Text>
+                <Text
+                  variant={countVariant}
+                  color="primary"
+                  style={[narrow ? styles.mixCountNarrow : styles.mixCount, { marginVertical: trimToLineHeight(textStyle[countVariant]) }]}>
+                  {countFormat.format(counts[i])}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </>
+      )}
+    </Pressable>
   );
 }
 
@@ -134,6 +156,10 @@ const styles = StyleSheet.create({
     borderColor: color.border.container,
     backgroundColor: color.surface.raised,
     overflow: 'hidden',
+  },
+  pressed: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: state.pressed.row,
   },
   blockNarrow: {
     paddingHorizontal: stats.inset.hNarrow,

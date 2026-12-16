@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import AddBagScreen from '../screens/AddBagScreen';
 import AddGearScreen from '../screens/AddGearScreen';
+import CoffeeStatsScreen from '../screens/CoffeeStatsScreen';
 import CupRecordScreen from '../screens/CupRecordScreen';
 import DnaBuiltScreen from '../screens/DnaBuiltScreen';
 import LicencesScreen from '../screens/LicencesScreen';
@@ -60,6 +61,8 @@ import RecordsSearch from './RecordsSearch';
  *             feedback block
  *   notifications  7a, from Home's bell (BellButton; 23b, Round 26 C1)
  *   notification   7b ({ id, order }: the notice and 7a's order), from 7a
+ *   stats     Coffee stats, from Home's stats panel (phase-2 coffee-stats-
+ *             periods, 2026-12-16); its cups open 2c over it
  */
 /** What a pushed screen shows: one bag's page and another's are two screens. */
 const subject = (e) => e.bag?.id ?? e.gear?.id ?? e.cup?.id ?? e.id ?? (e.filter ? `${e.filter.type}:${e.filter.value}` : null);
@@ -133,6 +136,8 @@ export default function ShellStack() {
         return <TipScreen onBack={goBack} />;
       case 'notifications':
         return <NotificationsScreen onBack={goBack} onOpen={(id, order) => push({ name: 'notification', id, order })} />;
+      case 'stats':
+        return <CoffeeStatsScreen onBack={goBack} onOpenCup={(id) => push({ name: 'cup', id })} />;
       case 'notification':
         return <NotificationScreen id={entry.id} order={entry.order} onBack={goBack} />;
       case 'addBag':

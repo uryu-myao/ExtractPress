@@ -17,6 +17,7 @@
  *                        { name: 'dnaBuilt' } (8g) from 8f, Profile and 15b,
  *                        { name: 'licences' } (6c) from Profile,
  *                        { name: 'notifications' } (7a) from Home's bell
+ *                        { name: 'stats' } (Coffee stats) from Home's stats panel
  *   requestCloseCup()    Records closes its open cup (after a delete in 11a)
  *   requestNotice(text)  AppShell shows 13b's one-line notice above the bar
  *   requestDnaInfo(dna)  AppShell shows 15b's Taste DNA info sheet over the

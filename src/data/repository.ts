@@ -1027,6 +1027,8 @@ export type CupListItem = {
   kettle_id: number | null;
   scale_id: number | null;
   drink_type: string | null;
+  /** The café's row (Coffee stats' Most logged groups by it). */
+  place_id: number | null;
   bean_name: string | null;
   bean_roaster: string | null;
   bean_process: Bag['process'];
@@ -1112,7 +1114,7 @@ export async function listCups(db: SQLiteDatabase): Promise<CupListItem[]> {
   const rows = await db.getAllAsync<CupListItem>(
     `SELECT c.id, c.logged_at, c.rating, c.mode, c.note, c.flavours, c.drink_type,
             c.bean_name, c.bean_roaster, c.bean_process, c.brew_method, c.grinder, c.kettle, c.scale,
-            c.bag_id, c.brewer_id, c.grinder_id, c.kettle_id, c.scale_id,
+            c.bag_id, c.brewer_id, c.grinder_id, c.kettle_id, c.scale_id, c.place_id,
             c.product_name, c.place_name, c.bought_at_name, c.photo_uri
        FROM cups c
       ORDER BY c.logged_at DESC, c.id DESC`

@@ -32,3 +32,15 @@ Uryu: a first cup that also needs a bag shouldn't feel like a long form, so 3c t
 - **Copy**: "Just the name is needed for now. The rest can be added or changed any time in My beans." `body`, `text.secondary`.
 
 Confirm or redraw: the copy, the place (over the card, or under the name field, or by the buttons), and the condition (first cup only, or every time 3c is opened from the Record sheet).
+
+## Coffee stats: questions from the build (2026-12-16, Code)
+
+Built to phase-2 coffee-stats-periods (stats.html, the @3x boards). Where the boards say nothing, or the build differs, this is what was done; confirm or redraw.
+
+1. **Back through a drill-down.** The prototype's Back steps back through every change of period, the chips included. Built: Back returns from a year opened in By year, or a month opened in Cups by month, to where it was opened; choosing a chip starts over (a choice, not a step to undo); the edge swipe always leaves the page. Keep, or step back through chip changes too?
+2. **Most logged's "Bean bag" is a coffee, not a bag.** The boards count Sarutahiko French at 97 cups, more than one bag holds, so the build groups by the coffee (the cup's copied name + roaster, any case), as Try next does; the picture is the bag of its latest cup. Should it be one physical bag instead (then the same coffee bought twice is two entries), and should the eyebrow say "Bean" or "Coffee"?
+3. **The Home panel with no cups** has no › and doesn't press (nothing to show there). And **All time with no cups** (reachable only by deleting every cup while the page is open) shows "No cups yet / Log a cup to see your coffee stats." (our words).
+4. **An empty Year** shows the prototype's empty line with "year": "No cups in 2025 / Choose another year to see your coffee stats." (the prototype says "month" for every period).
+5. **The rows in the sheets** are Records' row (ArchiveRow, as the brief asks: reuse), not the prototype's 44 tile row: a Barista cup is titled by its drink, the café under it (the First cup row too; the board's First cup puts the café first).
+6. **Small departures, from the system's rules**: the back control is the app's ‹ IconButton (the board draws ←); the chips' label is `labelCaps` 12 (the board 11); "Avg" is `labelEyebrow` (Archivo caps; the prototype's renders in the serif); the category name is `categoryLabel` 600 (Home's; the board 700); the sheet's rule under its head is `divider.hairline` (the board `#C8BCB4`).
+

@@ -46,6 +46,9 @@ import usePressScale from './usePressScale';
  *             at 375 (6 there, about 381 at 16), growing with the screen to
  *             10 at 430 and wider (Uryu, 2026-12-13); each chip its own
  *             width, left aligned, as the delivery's contact sheet sets them.
+ *   fill      optional: the chips share the row's width equally, one line,
+ *             component.coffeeStats.scope.gap apart (Coffee stats' Month /
+ *             Year / All time, phase-2 coffee-stats-periods, 2026-12-16)
  *   disabled  optional: the whole set is locked (§1 Disabled options): the
  *             chosen chip stays ink (it is still the answer), the others take
  *             the disabled look (label text.muted, frame border.muted), and
@@ -65,12 +68,12 @@ function tightPadding(screenWidth) {
 const COMPACT_SLOP = spacing.inset.control.v - spacing.inset.controlCompact.v;
 const COMPACT_HIT_SLOP = { top: COMPACT_SLOP, bottom: COMPACT_SLOP };
 
-export default function SegmentedControl({ options, value, onChange, toggle, clearable, compact, tight, disabled = false, testOnly_pressedValue }) {
+export default function SegmentedControl({ options, value, onChange, toggle, clearable, compact, tight, fill, disabled = false, testOnly_pressedValue }) {
   const { width: screenWidth } = useWindowDimensions();
-  const chip = [styles.chip, compact && styles.chipCompact, tight && { paddingHorizontal: tightPadding(screenWidth) }];
+  const chip = [styles.chip, compact && styles.chipCompact, tight && { paddingHorizontal: tightPadding(screenWidth) }, fill && styles.chipFill];
   const hitSlop = compact ? COMPACT_HIT_SLOP : undefined;
   return (
-    <View style={[styles.group, compact && styles.groupCompact]} accessibilityRole="radiogroup">
+    <View style={[styles.group, compact && styles.groupCompact, fill && styles.groupFill]} accessibilityRole="radiogroup">
       {options.map((opt) => {
         const on = opt.value === value;
         if (on && clearable) {
@@ -149,6 +152,14 @@ const styles = StyleSheet.create({
   },
   groupCompact: {
     gap: spacing.gap.controlCompact,
+  },
+  groupFill: {
+    flexWrap: 'nowrap',
+    gap: component.coffeeStats.scope.gap,
+  },
+  chipFill: {
+    flex: 1,
+    paddingHorizontal: 0,
   },
   chip: {
     // The chip owns its height (padding + content) and centres the label in it.
