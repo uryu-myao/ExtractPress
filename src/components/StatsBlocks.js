@@ -390,7 +390,7 @@ export function FirstCup({ cup, inset, onPress }) {
   const { title, source } = archiveLines(cup, 'none');
   const rated = cup.rating != null;
   return (
-    <View style={inset ? styles.firstInset : styles.firstPanel}>
+    <View style={inset ? null : styles.firstPanel}>
       <TitleRow title="First cup" variant="panelTitle" aside={formatDayWithYear(cup.logged_at)} gap={cs.section.firstTitleGap} />
       <Pressable
         onPress={onPress}
@@ -813,17 +813,12 @@ const styles = StyleSheet.create({
     borderColor: color.border.container,
     backgroundColor: color.surface.raised,
   },
-  firstInset: {
-    marginBottom: cs.first.insetBottom,
-  },
   firstRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: cs.most.gap,
     paddingTop: cs.first.rowTop,
     paddingBottom: cs.first.rowBottom,
-    borderTopWidth: shape.borderWidth.divider,
-    borderTopColor: cs.metrics.rule,
   },
   avg: {
     flexDirection: 'row',

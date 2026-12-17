@@ -1400,13 +1400,15 @@ export const component = {
    *             column 47; the bar 16 tall, pieces 2 apart, never under 2
    *             wide; the count column 36
    *   first     First cup: the panel inset 12 / 15 / 9, 12 under Most
-   *             logged; its row 10 / 5 inside a top divider
+   *             logged; its row 10 / 5. No divider over the row, and
+   *             inside the panel (one year) no space of its own under it:
+   *             the panel's inset is enough (Uryu, 2026-12-17, on device;
+   *             the board draws both)
    *   (also)    section.*TitleGap: each block's title to its content
    *             (Cups by month 10 / 8, By year 3, First cup 8);
    *             section.eyebrowEnd: By year's "Cups" over the count column;
    *             legend.perDayGap: "/ day" 5 after the last key; empty: a
-   *             period with no cups, its line's inset; first.insetBottom:
-   *             First cup inside the panel, 10 above the panel's foot;
+   *             period with no cups, its line's inset;
    *             ratings.avgGap / labelGap: "Avg ★ 3.2" 6 apart, "5 ★" 5;
    *             mix.bar.minPiece: Home's 3, so one cup still shows
    *   chevron   the › column's width (14)
@@ -1438,7 +1440,7 @@ export const component = {
     ratings: { inset: { top: space[14], h: space[16], bottom: space[8] }, row: 44, gap: 11, label: 32, star: { size: space[16], color: color.icon.rating }, track: { height: 10, color: '#F0E9E4', fill: color.icon.rating }, count: 32, avgStar: { size: space[16], color: color.icon.rating }, avgGap: space[6], labelGap: 5 },
     most: { row: 68, gap: space[12], thumb: 44, art: 39, artFrame: { width: shape.borderWidth.divider, color: color.border.soft }, eyebrowGap: space[4] },
     years: { row: 58, gap: 10, label: 47, bar: { height: space[16], gap: space[2], minPiece: space[2] }, count: 36 },
-    first: { inset: { top: space[12], h: 15, bottom: 9 }, top: space[12], rowTop: 10, rowBottom: 5, insetBottom: 10 },
+    first: { inset: { top: space[12], h: 15, bottom: 9 }, top: space[12], rowTop: 10, rowBottom: 5 },
     chevron: space[14],
     narrowBelow: 398,
   },
