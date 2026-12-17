@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import InlineAction from '../../components/base/InlineAction';
 import AxisReadout, { AxisReadouts } from '../../components/base/AxisReadout';
 import { TASTE_AXES } from '../../constants/tasteAxes';
 import { color, shape, spacing } from '../../theme/tokens';
@@ -17,6 +19,21 @@ function Card({ step = false, children }) {
     <View style={styles.card}>
       <AxisReadouts step={step}>{children}</AxisReadouts>
     </View>
+  );
+}
+
+/** 5c's motion, again on each press: two slides (down, up) and a first reading turning to its colour. */
+function Replay() {
+  const [run, setRun] = useState(0);
+  return (
+    <HarnessCase label="3.4 → 3.1 · 2 → 4.2 · first reading 2.6">
+      <Card key={run}>
+        <AxisReadout axis={A.id} previous={3.4} value={3.1} animate animateDelay={300} />
+        <AxisReadout axis={C.id} previous={2} value={4.2} animate animateDelay={300} />
+        <AxisReadout axis={E.id} value={2.6} animate animateDelay={300} />
+      </Card>
+      <InlineAction label="Play again" onPress={() => setRun((n) => n + 1)} />
+    </HarnessCase>
   );
 }
 
@@ -66,6 +83,9 @@ export default function AxisReadoutPage() {
             <AxisReadout axis={D.id} previous={2} value={2.3} />
           </Card>
         </HarnessCase>
+      </HarnessGroup>
+      <HarnessGroup title="5c: the change played (animate)">
+        <Replay />
       </HarnessGroup>
     </HarnessPage>
   );

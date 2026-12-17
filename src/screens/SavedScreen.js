@@ -35,6 +35,12 @@ import ScreenFrame from './ScreenFrame';
  *     the pin after in the axis's colour, 41b). As Home's card: an axis never
  *     noted is the empty track with "Not noted yet". A cup with no
  *     dna_change shows the profile as it stands.
+ *   - the change, played once 5c has faded in (Uryu, 2026-12-17; not
+ *     drawn): on each axis whose tag says it moved, the pin slides from
+ *     the ghost to its new place; on a first reading, the pin turns from
+ *     the ghost's grey to the axis's colour (AxisReadout `animate`). All at
+ *     once, over motion.expand. Reduce Motion keeps the colour, not the
+ *     slide.
  *   - Try next's progress ("4 of 5 cups", "One more cup and Try next opens
  *     up") is dropped (2026-11-07): Try next has no cup count to reach, each
  *     suggestion has its own condition (try-next-v1.md). Not shown.
@@ -105,12 +111,15 @@ export default function SavedScreen({ id, onHome, onSeeRecord }) {
                 const band = stepWordOf(value);
                 // The ghost only where a tag says the axis moved: under 0.1 it would only thicken the pin.
                 const moved = tags.some((t) => t.key === axis.id && t.size);
+                const first = tags.some((t) => t.key === axis.id && t.first);
                 return (
                   <AxisReadout
                     key={axis.id}
                     axis={axis.id}
                     value={value}
                     previous={moved ? change.before[axis.id].value : null}
+                    animate={moved || first}
+                    animateDelay={motion.expand.duration}
                     accessibilityLabel={`${axis.label}, ${band ?? 'not noted'}`}
                   />
                 );

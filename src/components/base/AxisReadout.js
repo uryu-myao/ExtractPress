@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Reanimated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { AXIS_SCALE, axisById, STEP_WORDS, stepWordOf } from '../../constants/tasteAxes';
 import { axisColor } from '../../theme/axisColor';
-import { color, size, space, spacing } from '../../theme/tokens';
+import { color, motion, size, space, spacing } from '../../theme/tokens';
 import Text from './Text';
+import useReduceMotion from './useReduceMotion';
 
 /**
  * AxisReadout (design-system.md §9 Taste axis readout; a ruler and a pin,
@@ -53,13 +55,26 @@ import Text from './Text';
  * previous (5c): the earlier value as a border.muted pin of the same size
  * and ring, drawn behind the current one.
  *
+ * animate (5c; Uryu, 2026-12-17; not drawn): the cup's change played once,
+ * `animateDelay` after the row is laid out (5c passes its fade-in), over
+ * motion.expand on its easing.
+ *   with previous   the pin slides from the earlier value to this one; the
+ *                   ghost waits where it came from. Reduce Motion: no
+ *                   slide, the pin is simply there
+ *   without         a first reading: the pin stands at its value in the
+ *                   ghost's border.muted and turns to the axis's colour (a
+ *                   change of colour, not movement: Reduce Motion keeps it)
+ * Not noted has no pin, so nothing plays.
+ *
  * Shown on raised cards (Home's card, 2c, 5c, 11a, 8f), which the patch
  * matches, always inside AxisReadouts, which names the scale once above the
  * rows and sets them spacing.gap.readout (14) apart.
  *
  * Props: axis (a TASTE_AXES id), value 1–5 or null, tone, previous, step,
- * accessibilityLabel (default: "‹Axis›, ‹step word›" or "not noted").
+ * animate, animateDelay (ms), accessibilityLabel (default: "‹Axis›, ‹step
+ * word›" or "not noted").
  */
+const expandEasing = Easing.bezier(...motion.expand.controlPoints);
 const GHOST = color.border.muted;
 const RULE = color.border.muted;
 const OUTLINE = size.axisRuler.outline;
@@ -119,10 +134,30 @@ export function AxisReadouts({ step = false, style, children }) {
   );
 }
 
-export default function AxisReadout({ axis, value, tone = 'computed', previous = null, step = false, accessibilityLabel }) {
+export default function AxisReadout({ axis, value, tone = 'computed', previous = null, step = false, animate = false, animateDelay = 0, accessibilityLabel }) {
   const [width, setWidth] = useState(0);
   const entry = axisById(axis);
   const has = value != null;
+  const pinColor = axisColor(axis);
+  const reduceMotion = useReduceMotion();
+  const slides = animate && has && previous != null && !reduceMotion;
+  const turns = animate && has && previous == null;
+
+  // The change's progress, 0 → 1, played once the track has a width.
+  const progress = useSharedValue(animate ? 0 : 1);
+  const played = useRef(false);
+  useEffect(() => {
+    if (!animate || !width || played.current) return;
+    played.current = true;
+    progress.value = withDelay(animateDelay, withTiming(1, { duration: motion.expand.duration, easing: expandEasing }));
+  }, [animate, animateDelay, progress, width]);
+
+  const pinLeft = has && width ? markLeft(width, share(value), PIN_W) : 0;
+  const fromLeft = previous != null && width ? markLeft(width, share(previous), PIN_W) : pinLeft;
+  const pinStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: slides ? (fromLeft - pinLeft) * (1 - progress.value) : 0 }],
+    backgroundColor: turns ? interpolateColor(progress.value, [0, 1], [GHOST, pinColor]) : pinColor,
+  }));
   const word = stepWordOf(value);
   const emptyWords = tone === 'entered' ? 'Not noted' : 'Not noted yet';
   const label = accessibilityLabel ?? `${entry?.label}, ${word ? word.toLowerCase() : 'not noted'}`;
@@ -134,11 +169,9 @@ export default function AxisReadout({ axis, value, tone = 'computed', previous =
       </Text>
       <View style={styles.bar} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         <View style={styles.rule} />
-        {width
-          ? TICKS.map((s) => <View key={s} style={[styles.tick, { left: markLeft(width, s, TICK_W) }]} />)
-          : null}
+        {width ? TICKS.map((s) => <View key={s} style={[styles.tick, { left: markLeft(width, s, TICK_W) }]} />) : null}
         {previous != null && width ? <View style={[styles.pin, { left: markLeft(width, share(previous), PIN_W), backgroundColor: GHOST }]} /> : null}
-        {has && width ? <View style={[styles.pin, { left: markLeft(width, share(value), PIN_W), backgroundColor: axisColor(axis) }]} /> : null}
+        {has && width ? <Reanimated.View style={[styles.pin, { left: pinLeft }, pinStyle]} /> : null}
         {has ? null : (
           <View style={styles.emptyLabel} pointerEvents="none">
             <Text variant="axisEmpty" color="placeholder" style={styles.patch}>

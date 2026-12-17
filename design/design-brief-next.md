@@ -54,3 +54,7 @@ Built to phase-2 profile-overview, plan A. Where the board is silent or the buil
 4. **Dividers** stay divider.hairline where the board draws #D8C9BF (drift D-99).
 5. **The header** is Profile's ScreenFrame as before: the title and the card sit about 10 lower than profile-a@3x, the same as every tab.
 
+## 5c: the axes' change is played (2026-12-17, Uryu; to tell Design)
+
+Built, not drawn: once 5c ("Noted.") has faded in, each axis whose tag says it moved slides its pin from where it sat before (the ghost, which stays) to its new place; an axis with its first reading shows its pin in the ghost's grey, turning to the axis's colour. All axes at once, over motion.expand (340) on the app's easing. Reduce Motion: no slide, the colour change stays. Redraw or confirm the timing.
+
