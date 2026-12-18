@@ -57,8 +57,8 @@ import RecordsSearch from './RecordsSearch';
  *   dnaBuilt  8g, from 8f's footer, 6b's row on Profile and 15b's way on
  *             (Home's and 8f's; not 5c's)
  *   licences  6c's Licences, from Profile's Legal block
- *   tips      6c's Buy me a coffee (28e / 28g), from Profile's Support &
- *             feedback block
+ *   tips      6c's Buy me a coffee (phase-2 coffee-tips-classic,
+ *             2026-12-17), from Profile's Support & feedback block
  *   notifications  7a, from Home's bell (BellButton; 23b, Round 26 C1)
  *   notification   7b ({ id, order }: the notice and 7a's order), from 7a
  *   stats     Coffee stats, from Home's stats panel (phase-2 coffee-stats-

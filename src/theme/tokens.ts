@@ -357,13 +357,33 @@ export const textStyle = {
   /** A detail row with nothing recorded: "Add", 15 / 500 in text.muted (31g). 2026-11-14. */
   detailEmpty:   { fontFamily: 'Archivo', fontSize: 15, fontWeight: '500' },
   /**
-   * Buy me a coffee's one line (28e / 28g): "Extract Press has no ads and no
-   * account. …", then the thank-you in its place. 15 / 600 on 22 (the mock's
-   * 1.5), ink, centred. 2026-11-20.
+   * Buy me a coffee (phase-2 coffee-tips-classic, 2026-12-17). lead: the line
+   * under the title, on the offer and on the thank-you card, 15 / 500 on 21,
+   * text.secondary, centred (was 15 / 600 on 22, ink, 28e); 14 on 20 under
+   * component.tip.narrowBelow. tipTitle: "Coffee keeps me going.", serif 44
+   * on 48 (the board's 1.1), -0.55; 39 narrow. thanksTitle: "Thank you!",
+   * serif 64 on 64, -1.2; 56 narrow. tipName: a tip's name in its row, 16 /
+   * 700 on 20; 15 on 19 narrow (and the receipt's name, always). tipPrice:
+   * StoreKit's price in the row, serif 28 on 31, -0.35; 25 narrow.
+   * receiptPrice: the price on the receipt, serif 26 on 29. tipCaps: "One-time
+   * tip · No subscription" and "Tip received", 10 / 700 caps · 1.15 on 13.
+   * tipStatus: Waiting / Failed / Unavailable under the tips, 14 / 500 on 19.
+   * finePrint: the small print under them, 12 / 500 on 17.
    */
-  lead:          { fontFamily: 'Archivo', fontSize: 15, fontWeight: '600', lineHeight: 22 },
-  /** A tip's price in its tag (28e / 28g): Instrument Serif 20 on 20 (the mock's line-height 1). StoreKit's string. 2026-11-20. */
-  priceTag:      { fontFamily: 'Instrument Serif', fontSize: 20, fontWeight: '400', lineHeight: 20 },
+  lead:          { fontFamily: 'Archivo', fontSize: 15, fontWeight: '500', lineHeight: 21 },
+  leadCompact:   { fontFamily: 'Archivo', fontSize: 14, fontWeight: '500', lineHeight: 20 },
+  tipTitle:      { fontFamily: 'Instrument Serif', fontSize: 44, fontWeight: '400', lineHeight: 48, letterSpacing: -0.55 },
+  tipTitleCompact: { fontFamily: 'Instrument Serif', fontSize: 39, fontWeight: '400', lineHeight: 43, letterSpacing: -0.55 },
+  thanksTitle:   { fontFamily: 'Instrument Serif', fontSize: 64, fontWeight: '400', lineHeight: 64, letterSpacing: -1.2 },
+  thanksTitleCompact: { fontFamily: 'Instrument Serif', fontSize: 56, fontWeight: '400', lineHeight: 56, letterSpacing: -1.2 },
+  tipName:       { fontFamily: 'Archivo', fontSize: 16, fontWeight: '700', lineHeight: 20 },
+  tipNameCompact: { fontFamily: 'Archivo', fontSize: 15, fontWeight: '700', lineHeight: 19 },
+  tipPrice:      { fontFamily: 'Instrument Serif', fontSize: 28, fontWeight: '400', lineHeight: 31, letterSpacing: -0.35 },
+  tipPriceCompact: { fontFamily: 'Instrument Serif', fontSize: 25, fontWeight: '400', lineHeight: 28, letterSpacing: -0.35 },
+  receiptPrice:  { fontFamily: 'Instrument Serif', fontSize: 26, fontWeight: '400', lineHeight: 29, letterSpacing: -0.35 },
+  tipCaps:       { fontFamily: 'Archivo', fontSize: 10, fontWeight: '700', lineHeight: 13, letterSpacing: 1.15, textTransform: 'uppercase' },
+  tipStatus:     { fontFamily: 'Archivo', fontSize: 14, fontWeight: '500', lineHeight: 19 },
+  finePrint:     { fontFamily: 'Archivo', fontSize: 12, fontWeight: '500', lineHeight: 17 },
   /**
    * A sheet's explaining line (32e "No country called …", 32f "Not here?" and
    * "Regions are listed by origin …"): 13 / 500, text.secondary. 2026-11-14.
@@ -1271,30 +1291,95 @@ export const component = {
    */
   chevron: { icon: icon.sm, color: color.text.placeholder },
   /**
-   * Buy me a coffee's tip rows (28e / 28g, Design Round 26 B6). Each row is
-   * one control: ink frame, ground fill, 64 tall; a 36 glyph tile (1.5 frame
-   * on raised), the name (label), the price in a tag (badge.bg.neutral,
-   * priceTag). Pressed: state.pressed.surface, frame unchanged.
-   * paid: the row just paid for, until the screen is left — the chosen role
-   * (ink fill, raised text) with a check. Its tile frame and tag fill are the
-   * mock's two greens on ink (#5C7253, #3D5236), which no token had; they
-   * are used here only.
-   * hero: the picture's tile, 96, the quiet frame (border.container), not
-   * pressable.
+   * Buy me a coffee (phase-2 coffee-tips-classic, 2026-12-17; replaces 28e's
+   * glyph rows and mug tile). Two boards: narrow under narrowBelow wide (the
+   * board's 395 container query: type and the row's insets), compact under
+   * compactBelow tall (its 850: the picture, the gaps, the toast).
+   *   hero     b2-offer, 224 (184 compact). The board puts it 18 (8) under a
+   *            56 topbar, 24 (14) under Back; ScreenFrame's compact header
+   *            and body already leave 22 (8 + inset.container.v), so 2 (-8)
+   *   row      one control: raised, the 1.5 ink frame, a 2 / 2 hard shadow,
+   *            at least 76 tall (68), 9 / 16 / 9 / 12 inside (6 above and
+   *            below compact; 9 / 12 at the sides narrow), 15 between (10)
+   *   art      the tip's drawing, 48, its own inks (no tint), row and receipt
+   *   price    StoreKit's string right-aligned after a gold rule (#D3BB92),
+   *            12 after it, at least 87 wide (74 narrow) and as wide as the
+   *            widest price on the page, so the rules line up
+   *   off      a row the store can't sell (no price): no fill, no shadow, the
+   *            quiet frame (border.muted), the name in text.muted
+   *   reveal   A bag of beans fades in where it stands, 0.48 to 1 over 200 (the
+   *            board's; no height change, no motion before a tip)
+   *   legal    the small print's caps between two border.soft rules, 11 to
+   *            each, 9 above the sentences; 25 above it all (12 compact)
    */
   tip: {
-    row: { height: 64, inset: space[14], gap: space[12] },
-    tile: { size: 36, border: shape.borderWidth.weak, borderColor: color.border.muted, background: color.surface.raised },
-    glyph: { size: 20, strokeWidth: 2 },
-    tag: { v: space[6], h: space[8], background: color.badge.bg.neutral },
-    paid: {
-      background: color.surface.inverse,
-      ink: color.surface.raised,
-      tileBorder: '#5C7253',
-      tag: '#3D5236',
-      check: { size: 18, strokeWidth: 2.6 },
+    narrowBelow: 396,
+    compactBelow: 851,
+    hero: { size: 224, sizeCompact: 184, top: 2, topCompact: -8 },
+    title: { top: 10 },
+    lead: { top: 9 },
+    list: { top: 28, topCompact: 17, gap: 14, gapCompact: 12 },
+    row: {
+      minHeight: 76,
+      minHeightCompact: 68,
+      v: 9,
+      vCompact: 6,
+      left: 12,
+      right: 16,
+      leftNarrow: 9,
+      rightNarrow: 12,
+      gap: 15,
+      gapNarrow: 10,
+      border: shape.borderWidth.weak,
+      shadow: { offsetX: 2, offsetY: 2, blur: 0, color: color.text.primary },
     },
-    hero: { tile: 96 },
+    art: 48,
+    price: { minWidth: 87, minWidthNarrow: 74, minHeight: 36, left: 12, rule: '#D3BB92' },
+    off: { border: color.border.muted },
+    more: { top: 14, topCompact: 10, gap: 7, glyph: { size: 16, strokeWidth: 2 } },
+    reveal: { duration: 200, from: 0.48 },
+    status: { top: 12 },
+    legal: { top: 25, topCompact: 12, headGap: 11, headBottom: 9, rule: color.border.soft },
+    bottom: 40,
+    bottomCompact: 30,
+  },
+  /**
+   * The thank-you card (coffee-tips-classic): the tips give way to it once a
+   * tip is paid and Apple's sheet has gone.
+   *   block    22 above, 26 below (15 / 15 compact), centred in the page
+   *   card     raised, two gold rules: outer #A27F48, inner #DFC79E 6 inside
+   *            it, both 1; 24 / 20 inside (15 top compact, 12 sides narrow)
+   *   toast    the picture, 300 square (260 compact), layers on one canvas
+   *   receipt  86 tall, a #D0B58A rule over it, 12 between the drawing, the
+   *            words and the price; the tick 15 at 3, 4 before "Tip received"
+   *   done     Back to profile, 24 under the card
+   */
+  tipThanks: {
+    block: { top: 22, bottom: 26, compact: 15 },
+    card: { top: 24, topCompact: 15, h: 20, hNarrow: 12, outer: '#A27F48', inner: '#DFC79E', inset: 6, width: 1 },
+    toast: { size: 300, sizeCompact: 260 },
+    title: { top: 6 },
+    lead: { top: 13, bottom: 27 },
+    receipt: { height: 86, bottom: 4, gap: 12, rule: '#D0B58A', tick: { size: 15, strokeWidth: 3 }, tickGap: 4, capsBottom: 4 },
+    done: { top: 24 },
+  },
+  /**
+   * The toast's one play (coffee-tips-classic notes §插画与动效, tips.html),
+   * once per tip, on Reanimated. All on the 300 canvas, scaled with it.
+   *   cups   0–620: each cup group (cup + mask) from (∓1.8%, 0.55%) of the
+   *          canvas and ∓2° back to rest, about (32%, 53%) / (68%, 53%), on
+   *          the board's own curve (.32, 0, .19, 1), no overshoot
+   *   level  the coffee, clipped by its mask, turns the other way on the same
+   *          progress about (95.45, 145) / (204.55, 145): it stays level
+   *   rays   270–690: 0.18 to 1, ease-in-out
+   * The board's curves, not motion.expand's: Design drew this one motion on
+   * its own (a deliberate exception to §1's one easing).
+   */
+  tipToast: {
+    canvas: 300,
+    cups: { duration: 620, controlPoints: [0.32, 0, 0.19, 1] as const, shift: { x: 0.018, y: 0.0055 }, tilt: 2, pivot: { left: [0.32, 0.53], right: [0.68, 0.53] } },
+    level: { left: [95.45, 145], right: [204.55, 145] },
+    rays: { delay: 270, duration: 420, from: 0.18, controlPoints: [0.42, 0, 0.58, 1] as const },
   },
   /**
    * Records' list, redrawn (handoff-records.md v1, 2026-11-16; 34a–34g).

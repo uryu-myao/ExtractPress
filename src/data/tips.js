@@ -17,7 +17,10 @@ import { TIP_IDS } from '../constants/tips';
  *   loading    the products are still being fetched
  *   busy       the id whose payment sheet is up, or null
  *   outcome    the last purchase's result on this screen, or null:
- *                { kind: 'paid', id }    it went through (the thank-you)
+ *                { kind: 'paid', id, key, amount }  it went through (the
+ *                        thank-you). key: the transaction's id, so it is
+ *                        thanked once. amount: what was paid, or null when
+ *                        that isn't known for sure (below)
  *                { kind: 'waiting', id } Ask to Buy: waiting for approval
  *                { kind: 'failed', id }  it didn't go through
  *              A cancel on Apple's sheet is not an outcome: nothing changes
@@ -29,6 +32,15 @@ import { TIP_IDS } from '../constants/tips';
  * one would come back on every launch. One that arrives on its own while
  * the screen is open (an Ask to Buy approved later, or one left unfinished
  * last time) is thanked the same way: it did go through.
+ *
+ * The amount (coffee-tips-classic, 2026-12-17). A StoreKit purchase carries
+ * its currency but not its price. What was paid is known only for a payment
+ * started here and finished on the same sheet: the price on the row that was
+ * tapped, which Apple's sheet showed and charged, kept from the tap (never a
+ * price read afterwards), and only while the purchase's currency is still
+ * that price's. One that arrives any other way (an Ask to Buy approved later,
+ * one left from last time) has amount null: the receipt then names the tip
+ * without a price.
  */
 const IAP_AVAILABLE = requireOptionalNativeModule('ExpoIap') != null;
 
@@ -62,9 +74,13 @@ export function useTips() {
   const [outcome, setOutcome] = useState(null);
   const busyRef = useRef(null);
   const mounted = useRef(true);
+  // The tapped row's price and currency, from the tap until it settles.
+  const tapped = useRef(null);
+  const currencies = useRef({});
 
   const settle = useCallback((next) => {
     busyRef.current = null;
+    tapped.current = null;
     if (!mounted.current) return;
     setBusy(null);
     if (next) setOutcome(next);
@@ -84,6 +100,9 @@ export function useTips() {
       const key = purchase.transactionId ?? purchase.id ?? purchase.purchaseToken;
       if (key && seen.current.has(key)) return;
       if (key) seen.current.add(key);
+      const t = tapped.current;
+      const currency = purchase.currencyCodeIOS ?? purchase.currency;
+      const amount = t && t.id === id && (!currency || !t.currency || currency === t.currency) ? t.price : null;
       try {
         await iap.finishTransaction({ purchase, isConsumable: true });
       } catch (e) {
@@ -91,7 +110,7 @@ export function useTips() {
         // finished then.
         if (__DEV__) console.warn('[tips] finishTransaction failed', e);
       }
-      settle({ kind: 'paid', id });
+      settle({ kind: 'paid', id, key: key ?? null, amount });
     },
     [settle]
   );
@@ -112,6 +131,7 @@ export function useTips() {
         const products = await iap.fetchProducts({ skus: TIP_IDS, type: 'in-app' });
         if (!mounted.current) return;
         setPrices(Object.fromEntries((products ?? []).map((p) => [p.id, p.displayPrice])));
+        currencies.current = Object.fromEntries((products ?? []).map((p) => [p.id, p.currency]));
       } catch (e) {
         if (__DEV__) console.warn('[tips] store unavailable', e);
       } finally {
@@ -131,6 +151,7 @@ export function useTips() {
     async (id) => {
       if (!iap || busyRef.current) return;
       busyRef.current = id;
+      tapped.current = { id, price: prices[id] ?? null, currency: currencies.current[id] ?? null };
       setBusy(id);
       try {
         const result = await iap.requestPurchase({ request: { apple: { sku: id } }, type: 'in-app' });
@@ -141,7 +162,7 @@ export function useTips() {
         if (busyRef.current === id) settle(outcomeOfError(error, id));
       }
     },
-    [settle, onPurchase]
+    [settle, onPurchase, prices]
   );
 
   return { available: IAP_AVAILABLE, prices, loading, busy, outcome, buy };
