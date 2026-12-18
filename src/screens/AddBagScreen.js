@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Keyboard, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Keyboard, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBagFacts } from '../components/BagFacts';
 import BagLift from '../components/BagLift';
 import DateSheet from '../components/DateSheet';
@@ -14,9 +15,12 @@ import Text from '../components/base/Text';
 import TextLink from '../components/base/TextLink';
 import { useRecordDraftIfAny } from '../components/RecordDraft';
 import LabelBar from '../components/LabelBar';
+import { BagPhotoRow, BagStatus, MoreDetails, SetupField } from '../components/SetupBagParts';
+import SetupFrame, { useSetupSize } from '../components/SetupFrame';
 import useLabelCandidates from '../components/useLabelCandidates';
 import { useDatabase } from '../data/DatabaseProvider';
 import { deletePhoto, dropPhoto, keepPhoto, liftPhoto, makeCutouts } from '../data/photos';
+import { PROCESS_OPTIONS, ROAST_LEVELS } from '../constants/cups';
 import { formatDay, startOfDay } from '../constants/dates';
 import { OPEN_BAG_LIMIT, countCups, countOpenBags, getBagDateKind, insertBag, setBagDateKind } from '../data/repository';
 import { resolveTextStyle } from '../theme/fonts';
@@ -69,29 +73,37 @@ import ScreenFrame from './ScreenFrame';
  * confirm.
  */
 /**
- * First setup's bag step (36d, redrawn on this page: Design Turn 39,
- * 40a–40c, 2026-11-28): this screen with `setup` = { step, onLater } and
- * onAdded. The Add a bag page with a setup flag:
- *   visual  446 tall (component.addBag.setup): room above for the question;
- *           the footprint keeps 38a's size and baseline. The two ways in and
- *           the lift as everywhere, but the two ways in as two equal
- *           buttons (40a: the first launch, and the camera's permission;
- *           38a keeps its button and text link). The label candidates too: a first bag
- *           has no history, so they help most here)
- *   header  ‹ only, then under it the step ("SETUP · 2 OF 2", eyebrow,
- *           accent) and the question in serif 34 / 36 on one line, in place
- *           of the "Add a bag" title. Top right: the camera button once a
- *           photo is in, nothing before. No Skip setup on this step (40a)
- *   footer  Open this bag and Add without opening, both off until there is
- *           a name, then "I'll add a bag later" centred under them. 40a drops
- *           Add without opening (only an opened bag fills 5a's Bag); Uryu
- *           keeps it (2026-11-21, again 2026-11-28): starting the app isn't
- *           always starting a bag, so a sealed one can go on the shelf. All
- *           three finish setup (the bag is the last step since 2026-11-28).
- *           No "N of 5 slots free"
- *   keyboard  not up on arrival (Uryu, 2026-11-21)
- * Dropped from 36d: "Your first cup gets logged against it. Only the name
- * is needed." (the Optional tags and the line under the footprint say it).
+ * First setup's bag step, "Setup · 2 of 2" (phase-2 first-run-shelf,
+ * 2026-12-18; save option A, bag-actions.png; replaces 36d / 40a–40c):
+ * this screen with `setup` = { step, onLater } and onAdded, on its own
+ * frame (SetupFrame), not the bag page's hero. The same photo pipeline
+ * (camera with its framing guide, Photos, Vision's lift and label text),
+ * the same pickers, cap, discard guard and photo clean-up as 3c. Top to
+ * bottom:
+ *   head    ‹ (back to gear) and the step; "Add a bag of beans" / "Enter a
+ *           name and choose the bag’s status."
+ *   photo   BagPhotoRow: the drawn bag or the photo (the cutout once lifted)
+ *           beside Take a photo / Choose from Photos; after one, the label's
+ *           candidates as chips (a tap fills the first empty field, never
+ *           typed text) or "Photo added" with Change photo (the Bag photo
+ *           sheet) and Remove photo. The keyboard's candidate bar (LabelBar)
+ *           stays as in 3c. Nothing is locked while Vision works: no lift
+ *           animation plays here
+ *   fields  Bean name (required, the serif) and Roaster (Optional)
+ *   more    More details, closed: Roast level, Origin, Region, Process and
+ *           Date on the bag (roasted on / best before, as 3c), its line
+ *           saying what is filled
+ *   status  Bag status: Open now / Keep sealed, neither chosen at first
+ *   footer  SAVE BAG, on once there is a name and a status (a press while
+ *           off marks a missing name), then "Add later". Save adds the bag
+ *           (opened today with Open now: the next brew's bag), setup done,
+ *           Home. Add later finishes setup too, asking first when anything
+ *           is entered. At 5 bags not finished, Save stays off and the line
+ *           under it says why
+ *   keyboard  not up on arrival; the form scrolls so the field in use
+ *           stays above it
+ * The board also collapses the photo row while a name is typed
+ * (keyboard.png, "示意"); not built: the form scrolls instead.
  */
 /**
  * Leaving with something entered asks first (Uryu, 2026-11-26; Round 4's
@@ -143,6 +155,12 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
   const [nameMissing, setNameMissing] = useState(false);
   const [open, setOpen] = useState(null);
   const [firstCup, setFirstCup] = useState(false);
+  // Setup: the bag's status (null, 'open', 'sealed'; no default) and More details open.
+  const [status, setStatus] = useState(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const saving = useRef(false);
+  const insets = useSafeAreaInsets();
+  const { compact } = useSetupSize();
   // Roast level, Origin, Region, Process: rows in the form under Roaster, written on add.
   const about = useBagFacts({
     value: { roastLevel: form.roastLevel, origin: form.origin, region: form.region, process: form.process },
@@ -165,7 +183,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
   // The fields can't take focus while the lift plays (Planner, 2026-11-27):
   // the candidates are in by the time it settles (text reading runs beside
   // it), so the keyboard never comes up before its bar does.
-  const locked = photo != null && !settled;
+  const locked = !setup && photo != null && !settled;
   const cameraIn = useSharedValue(0);
   const cameraInStyle = useAnimatedStyle(() => ({ opacity: cameraIn.value }));
 
@@ -188,7 +206,13 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
     );
     lifting.current = run;
     run.then((result) => {
-      if (pending.current?.id === next.id) setLift(result);
+      if (pending.current?.id !== next.id) return;
+      setLift(result);
+      // Setup plays no lift: it has settled once Vision is back (the dev timing line).
+      if (setup) {
+        setSettled(true);
+        setSettledAt(Date.now());
+      }
     });
   };
   const removePhoto = () => {
@@ -226,16 +250,19 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
     form.roastLevel != null ||
     form.origin != null ||
     form.region != null ||
-    bagDate.value != null;
-  const [discarding, setDiscarding] = useState(false);
-  const askDiscard = () => {
+    bagDate.value != null ||
+    (setup && status != null);
+  // The discard sheet: 'back' (‹ or the swipe) or, in setup, 'later' (Add later).
+  const [discarding, setDiscarding] = useState(null);
+  const askDiscard = (why = 'back') => {
     Keyboard.dismiss();
-    setDiscarding(true);
+    setDiscarding(why);
   };
   useEffect(() => {
     guardLeave?.(dirty, askDiscard);
   }, [guardLeave, dirty]); // eslint-disable-line react-hooks/exhaustive-deps
   const back = () => (dirty ? askDiscard() : onBack());
+  const later = () => (dirty ? askDiscard('later') : setup.onLater());
 
   const full = open != null && open >= OPEN_BAG_LIMIT;
   const free = open == null ? null : OPEN_BAG_LIMIT - open;
@@ -246,6 +273,9 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
       setNameMissing(true);
       return;
     }
+    // One add per press: a second tap while it writes would add the bag twice.
+    if (saving.current) return;
+    saving.current = true;
     let kept = null;
     let cutout = null;
     try {
@@ -281,6 +311,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
         setLift(undefined);
         setSettled(false);
         setSettledAt(null);
+        setStatus(null);
         cameraIn.value = 0;
         lifting.current = null;
       }
@@ -295,6 +326,8 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
       }
       console.error('[bag] could not add', error);
       Alert.alert("This bag wasn't added", `What you typed is still here. ${String(error?.message ?? error)}`);
+    } finally {
+      saving.current = false;
     }
   };
 
@@ -313,22 +346,10 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
         {/* Added, not opened (2026-10-12): it takes a slot and is opened
             later from 3d. Copy confirmed (Design's reply to brief 18).
             38a draws it on while Open this bag is off; pressed with no
-            name, the name says it's required (5d's way). In setup too
-            (Uryu, 2026-11-28, over 40a): starting the app isn't always
-            starting a bag, so a sealed one goes on the shelf; there, off
-            until there's a name, as Open this bag. */}
-        <Button
-          variant="secondary"
-          label="Add without opening"
-          onPress={() => addBag(false)}
-          disabled={full || open == null || (setup && !name)}
-          warnWhenDisabled={full || (setup && open != null && !name)}
-          onDisabledPress={setup ? showMissing : undefined}
-        />
+            name, the name says it's required (5d's way). */}
+        <Button variant="secondary" label="Add without opening" onPress={() => addBag(false)} disabled={full || open == null} warnWhenDisabled={full} />
       </View>
-      {/* Setup (40a): "I'll add a bag later" centred under the buttons, space[8]; no Skip setup on this step. */}
-      {setup ? <TextLink centered label="I'll add a bag later" onPress={setup.onLater} /> : null}
-      {free != null && !setup ? (
+      {free != null ? (
         <Text variant="bodySm" color="secondary" style={styles.slots}>
           {full ? 'No slots free. Finish a bag to free one up.' : `${free} of ${OPEN_BAG_LIMIT} slots free. Finish a bag to free one up.`}
         </Text>
@@ -359,17 +380,19 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
         onRemove={photo ? removePhoto : undefined}
         removeNote={setup ? undefined : null}
       />
-      {/* Planner's copy, 2026-11-27. */}
+      {/* Planner's copy, 2026-11-27. Add later's (setup): the board's question, "Discard this bag and finish setup?". */}
       <DiscardSheet
-        visible={discarding}
-        onClose={() => setDiscarding(false)}
-        title="Leave without adding this bag?"
+        visible={discarding != null}
+        onClose={() => setDiscarding(null)}
+        title={discarding === 'later' ? 'Discard this bag and finish setup?' : 'Leave without adding this bag?'}
         body="Nothing you've entered will be kept."
-        discardLabel="Leave"
+        discardLabel={discarding === 'later' ? 'Discard' : 'Leave'}
         onDiscard={() => {
-          setDiscarding(false);
+          const why = discarding;
+          setDiscarding(null);
           guardLeave?.(false);
-          onBack({ force: true });
+          if (why === 'later') setup.onLater();
+          else onBack({ force: true });
         }}
       />
       {/* Roasted on can't be in the future; Best before can be either side of today (29a). */}
@@ -394,8 +417,131 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
     </>
   );
 
-  const visualHeight = setup ? component.addBag.setup.visualHeight : component.bagPage.visualHeight;
   const dateShown = bagDate.value != null ? `${bagDate.kind === 'bestBefore' ? 'Best before' : 'Roasted'} ${formatDay(bagDate.value)}` : null;
+  const labelBars = hasLabels
+    ? Object.entries(LABEL_BAR).map(([field, id]) => (
+        <LabelBar
+          key={id}
+          nativeID={id}
+          candidates={labels}
+          source={lift?.uri ?? photo?.uri ?? null}
+          isUsed={(text) => form.name.trim() === text || form.roaster.trim() === text}
+          onPick={(text) => (field === 'roaster' ? setForm((f) => ({ ...f, roaster: text })) : changeName(text))}
+        />
+      ))
+    : null;
+
+  if (setup) {
+    const SB = component.setupBag;
+    // A chip fills the first empty field (Bean name, then Roaster), never typed text.
+    const fill = (text) => {
+      if (!form.name.trim()) changeName(text);
+      else if (!form.roaster.trim()) setForm((f) => ({ ...f, roaster: text }));
+    };
+    const unused = form.name.trim() && form.roaster.trim() ? [] : labels.filter((text) => text !== form.name.trim() && text !== form.roaster.trim());
+    const facts = [
+      form.roastLevel ? `${ROAST_LEVELS.find((r) => r.value === form.roastLevel)?.label ?? form.roastLevel} roast` : null,
+      form.origin,
+      form.region,
+      form.process ? PROCESS_OPTIONS.find((p) => p.value === form.process)?.label ?? form.process : null,
+      dateShown,
+    ].filter(Boolean);
+    const ready = name && status && !full && open != null;
+    return (
+      <View style={styles.screen}>
+        <SetupFrame
+          step={setup.step}
+          onBack={back}
+          title="Add a bag of beans"
+          line="Enter a name and choose the bag’s status."
+          footerBottom={Math.max(compact ? component.setupFrame.footer.bottomCompact : component.setupFrame.footer.bottom, insets.bottom - spacing.gap.row)}
+          footer={
+            <View style={[styles.setupFooter, { gap: compact ? SB.footerGapCompact : SB.footerGap }]}>
+              <Button
+                label="Save bag"
+                onPress={() => addBag(status === 'open')}
+                disabled={!ready}
+                warnWhenDisabled={open != null}
+                onDisabledPress={showMissing}
+              />
+              {full ? (
+                <Text variant="bodySm" color="secondary" style={styles.slots}>
+                  No slots free. Finish a bag to free one up.
+                </Text>
+              ) : null}
+              <TextLink centered label="Add later" onPress={later} />
+            </View>
+          }>
+          <ScrollView
+            style={styles.setupBody}
+            contentContainerStyle={[styles.setupContent, { gap: compact ? SB.gapCompact : SB.gap }]}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+            automaticallyAdjustKeyboardInsets>
+            <BagPhotoRow
+              photo={photo}
+              lift={lift}
+              busy={photoStep === 'working'}
+              candidates={unused}
+              onTake={() => {
+                Keyboard.dismiss();
+                pick('camera');
+              }}
+              onChoose={() => {
+                Keyboard.dismiss();
+                pick('library');
+              }}
+              onChange={() => {
+                Keyboard.dismiss();
+                setPhotoSheet(true);
+              }}
+              onRemove={removePhoto}
+              onFill={fill}
+            />
+            <SetupField
+              name
+              label="Bean name"
+              value={form.name}
+              onChangeText={changeName}
+              placeholder="e.g. House Blend"
+              missing={nameMissing}
+              accessoryID={hasLabels ? LABEL_BAR.name : undefined}
+              accessibilityLabel="Bean name"
+            />
+            <SetupField
+              optional
+              label="Roaster"
+              value={form.roaster}
+              onChangeText={(roaster) => setForm((f) => ({ ...f, roaster }))}
+              placeholder="e.g. Blue Bottle"
+              accessoryID={hasLabels ? LABEL_BAR.roaster : undefined}
+              accessibilityLabel="Roaster, optional"
+            />
+            <MoreDetails
+              open={moreOpen}
+              onToggle={() => {
+                Keyboard.dismiss();
+                setMoreOpen((v) => !v);
+              }}
+              summary={facts.length ? facts.join(' · ') : null}>
+              {about.rows}
+              <DetailRow label="Date on the bag" value={dateShown} framed onPress={pickDate} />
+            </MoreDetails>
+            <BagStatus value={status} onChange={setStatus} />
+            {DEV_TIMING && photo?.takenAt ? (
+              <Text variant="meta" color="muted">
+                {`Dev · after the shot: candidates ${labelsAt ? `${((labelsAt - photo.takenAt) / 1000).toFixed(2)} s (${labels.length})` : '…'} · lifted ${settledAt ? `${((settledAt - photo.takenAt) / 1000).toFixed(2)} s` : '…'}`}
+              </Text>
+            ) : null}
+          </ScrollView>
+        </SetupFrame>
+        {sheets}
+        {labelBars}
+      </View>
+    );
+  }
+
+  const visualHeight = component.bagPage.visualHeight;
   return (
     <View style={styles.screen}>
       <ScreenFrame
@@ -408,7 +554,6 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
             photo={photo}
             lift={lift}
             busy={photoStep === 'working'}
-            equalWays={Boolean(setup)}
             onTake={() => {
               Keyboard.dismiss();
               pick('camera');
@@ -423,17 +568,6 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
               cameraIn.value = withTiming(1, { duration: component.bagLift.time.ui, easing: ANIMATED_DEFAULT_EASING });
             }}
           />
-          {setup ? (
-            // 40a: the step and the question under ‹, on the dots (where "Add a bag" sits in 38a).
-            <View pointerEvents="none" style={[styles.question, { top: barLine + component.addBag.setup.below }]}>
-              <Text variant="labelEyebrow" color="accent">
-                {setup.step}
-              </Text>
-              <Text variant="displayQuestion" numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header">
-                What's in your bag right now?
-              </Text>
-            </View>
-          ) : null}
           </View>
         )}
         heroHeight={visualHeight}
@@ -448,12 +582,10 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
         leading={
           <View style={styles.leading}>
             <IconButton icon="chevronLeft" accessibilityLabel="Back" onPress={back} />
-            {/* titleCaps, as every pushed page's title beside ‹ (Uryu, 2026-11-26; 38a draws the eyebrow). Not in setup (40a): the question is the title. */}
-            {setup ? null : (
-              <Text variant="titleCaps" color="primary" accessibilityRole="header">
-                Add a bag
-              </Text>
-            )}
+            {/* titleCaps, as every pushed page's title beside ‹ (Uryu, 2026-11-26; 38a draws the eyebrow). */}
+            <Text variant="titleCaps" color="primary" accessibilityRole="header">
+              Add a bag
+            </Text>
           </View>
         }
         trailing={
@@ -497,18 +629,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
         ) : null}
       </ScreenFrame>
       {sheets}
-      {hasLabels
-        ? Object.entries(LABEL_BAR).map(([field, id]) => (
-            <LabelBar
-              key={id}
-              nativeID={id}
-              candidates={labels}
-              source={lift?.uri ?? photo?.uri ?? null}
-              isUsed={(text) => form.name.trim() === text || form.roaster.trim() === text}
-              onPick={(text) => (field === 'roaster' ? setForm((f) => ({ ...f, roaster: text })) : changeName(text))}
-            />
-          ))
-        : null}
+      {labelBars}
     </View>
   );
 }
@@ -629,12 +750,6 @@ const styles = StyleSheet.create({
   devTiming: {
     marginTop: space[8],
   },
-  question: {
-    position: 'absolute',
-    left: layout.gutter,
-    right: layout.gutter,
-    gap: component.addBag.setup.gap,
-  },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -661,5 +776,15 @@ const styles = StyleSheet.create({
   },
   firstCup: {
     marginBottom: spacing.gap.section,
+  },
+  setupBody: {
+    flex: 1,
+  },
+  setupContent: {
+    paddingHorizontal: layout.gutter,
+    paddingBottom: spacing.gap.section,
+  },
+  setupFooter: {
+    paddingTop: component.setupFrame.footer.top,
   },
 });

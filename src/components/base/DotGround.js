@@ -10,8 +10,10 @@ import { color, texture } from '../../theme/tokens';
  * touches). Memoised: it never changes with what is on it.
  *
  * `half`: texture.dots.half, the pitch under 3a's thumbnails (42a / 42c).
+ * `bare`: the dots only, no paper under them, so a fill behind shows
+ * through (first setup's picked gear rows, first-run-shelf 2026-12-18).
  */
-function DotGround({ half = false }) {
+function DotGround({ half = false, bare = false }) {
   const { radius } = texture.dots;
   const { pitch, origin } = half ? texture.dots.half : texture.dots;
   const id = half ? 'dotsHalf' : 'dots';
@@ -22,7 +24,7 @@ function DotGround({ half = false }) {
           <Circle cx={pitch / 2} cy={pitch / 2} r={radius} fill={texture.dots.color} />
         </Pattern>
       </Defs>
-      <Rect width="100%" height="100%" fill={color.surface.ground} />
+      {bare ? null : <Rect width="100%" height="100%" fill={color.surface.ground} />}
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
     </Svg>
   );

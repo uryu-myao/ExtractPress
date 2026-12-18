@@ -47,8 +47,10 @@ import usePressScale from './usePressScale';
  *
  * Optional trailing glyph (5a "Add tasting note →"): icon.sm, gap.row after the
  * label, coloured like the label — onAction on primary, ink on secondary,
- * muted when disabled. On text, see trailingIcon above. 1b's leading-icon
- * form is not built.
+ * muted when disabled. On text, see trailingIcon above.
+ * Optional leading glyph (leadingIcon; first setup's bag step, phase-2
+ * first-run-shelf, 2026-12-18: the camera before Take a photo): icon.md,
+ * gap.row before the label, coloured as the trailing one.
  *
  * No loading state, deliberately: saves write to local SQLite and complete
  * instantly. Revisit when real async arrives (Step 5: MapKit, barcode lookup).
@@ -66,7 +68,11 @@ import usePressScale from './usePressScale';
  *             bag tile in the Beans grid, Design Round 31 v2, 37c; the
  *             tile's width). 'compact' (40, size.button.compact,
  *             buttonSmall, as written; secondary on surface.raised: Add a
- *             bag's Take a photo / Choose from Photos, Design Turn 39)
+ *             bag's Take a photo / Choose from Photos, Design Turn 39).
+ *             'way' (44, size.button.row, buttonWay, as written; secondary
+ *             on surface.raised, no shadow: first setup's bag step, its
+ *             Take a photo / Choose from Photos / Change photo,
+ *             first-run-shelf 2026-12-18)
  *   raised    row size, primary: the control hard shadow (shadow.control, 3)
  *             — 3d's "Open this bag" (2026-10-17). Row size has none by
  *             default. Tile size: shadow.floating (4 / 4, 37c). Compact
@@ -133,6 +139,7 @@ function FilledButton({
   label,
   variant = 'primary',
   trailingIcon,
+  leadingIcon,
   disabled = false,
   warnWhenDisabled = false,
   onDisabledPress,
@@ -145,7 +152,8 @@ function FilledButton({
   const bar = buttonSize === 'bar';
   const tile = buttonSize === 'tile';
   const compact = buttonSize === 'compact';
-  const row = buttonSize === 'row' || bar || tile || compact;
+  const way = buttonSize === 'way';
+  const row = buttonSize === 'row' || bar || tile || compact || way;
   const warns = disabled && warnWhenDisabled;
   const primary = variant === 'primary' && !disabled;
   if (__DEV__ && destructive && variant === 'primary') {
@@ -180,12 +188,14 @@ function FilledButton({
           tile && styles.tile,
           compact && styles.compact,
           primary && styles.primary,
-          variant === 'secondary' && (compact ? styles.secondaryRaised : styles.secondary),
+          way && styles.way,
+          variant === 'secondary' && (compact || way ? styles.secondaryRaised : styles.secondary),
           disabled && styles.disabled,
           pressed && !disabled && (primary ? styles.primaryPressed : styles.secondaryPressed),
         ]}>
         <View style={styles.content}>
-          <Text variant={bar ? 'buttonCapsBar' : compact ? 'buttonSmall' : tile ? 'meterLabel' : row ? 'labelCaps' : 'buttonCaps'} color={labelColor} style={styles.label}>
+          {leadingIcon ? <Glyph name={leadingIcon} token={icon.md} color={iconColor} /> : null}
+          <Text variant={bar ? 'buttonCapsBar' : compact ? 'buttonSmall' : tile ? 'meterLabel' : way ? 'buttonWay' : row ? 'labelCaps' : 'buttonCaps'} color={labelColor} style={styles.label}>
             {label}
           </Text>
           {trailingIcon ? <Glyph name={trailingIcon} token={icon.sm} color={iconColor} /> : null}
@@ -230,6 +240,10 @@ const styles = StyleSheet.create({
   compact: {
     height: size.button.compact,
     paddingHorizontal: 0,
+  },
+  // 'way': the label's own side room; two of them share a narrow column (first setup's bag step).
+  way: {
+    paddingHorizontal: space[8],
   },
   primary: {
     backgroundColor: color.action.bg,

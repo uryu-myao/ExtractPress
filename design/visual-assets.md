@@ -103,7 +103,7 @@ In `design/visual/references/`. **Reference only: never copy a composition, a ch
 
 | ID | Asset | Slot | Background it sits on | Notes |
 |---|---|---|---|---|
-| B1 | **Welcome**: the first screen's main visual (36a, `WelcomePlate`) | a plate the content width (331–396 pt) × **196 pt**, inside a 2 pt ink frame; the art fills it, cropped to fit (cover) | the plate's own ground (today brown `#9E5202`; yours to propose) | the first thing a new user sees, beside the line "You log a cup. Extract Press works out what you like." Keep everything that matters inside the central **331 × 196** so the narrowest phone keeps it |
+| B1 | **Welcome**: the first screen's main visual (`WelcomeScreen`; delivered 2026-12-18, phase-2 first-run-shelf, Welcome A: `assets/welcome/b1-welcome-a`) | at most 386 × 228 pt (about 331 × 196 at 375), contain, centred; no frame, tint or motion | paper `#F4EDEA` (transparent background) | the first thing a new user sees, above "Discover your taste in coffee." The cup and tasting card with fine gold rays behind them |
 | B2 | **Tips**: the main visual of "Buy me a coffee" (28e, `TipScreen`) | today a 96 pt square tile; **its new size is D5**. Draw a square master that reads at 96 pt and holds up at 200 pt | `#F4EDEA` paper; tile frame quiet | a thank-you, warm, a cup offered; not a coin, not money |
 | B3 | **Records, empty**: before the first cup is logged (34b, `RecordsScreen`) | above "Nothing in the archive yet", content width × about 160 pt (**D5**) | paper `#F4EDEA` (transparent background) | an invitation, not a sad empty state: the table set for the first cup |
 | B4 | **Page foot**: at the very end of Home and Records, full width, anchored to the bottom | screen width (375–440 pt) × about 140 pt (**D5**); deliver **440 pt wide**, keep the subject inside the central **375 pt**, sides may crop | paper (transparent top edge, so it rises out of the ground) | the "you reached the end" moment: a counter, a shelf edge, a horizon of cups. The floating bar covers the **lowest ~90 pt**: keep only ground (a tabletop, a floor) there, nothing that needs to be seen |
@@ -210,7 +210,6 @@ These exist in the repository but are **generic, provisional or retired**. Don't
 - `src/components/base/Glyph.js`: today's small icons, copied from early mocks.
 - `src/components/icons/` and `assets/icons/tabbar/`: generic tab bar and profile icons.
 - `src/components/GearIcon.js`: Design's stand-ins for the gear type icons.
-- `src/components/WelcomePlate.js`: the provisional rings.
 - `src/assets/icons/`: early icons, almost all unused.
 - `design/handoff/2026-10-11/icons.md`: an inventory from October, out of date.
 

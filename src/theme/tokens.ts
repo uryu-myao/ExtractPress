@@ -92,6 +92,18 @@ export const color = {
     bg: '#067BC2',
     fg: '#FFFFFF',
   },
+  /**
+   * A row picked in a set you add to the shelf from (first setup's gear,
+   * phase-2 first-run-shelf, 2026-12-18): the row takes `surface` (alias
+   * of badge.bg.success) in a weak frame of `border`, its check stays ink;
+   * the DEFAULT tag on it takes `badge`, a step darker so it shows on the
+   * picked fill.
+   */
+  picked: {
+    surface: '#E2EADC',
+    border: '#8C9D85',
+    badge: '#CBDAC3',
+  },
   /** Text cursor. The only focus expression in the product. */
   caret: '#067BC2',
   /** Square bullet on a section heading. */
@@ -232,6 +244,15 @@ export const textStyle = {
   displaySm:     { fontFamily: 'Instrument Serif', fontSize: 30, fontWeight: '400', lineHeight: 31 },
   /** First setup's question on the bag step (Design Turn 39, 40a): serif 34 / 36, one line ("What's in your bag right now?" measures 343) */
   displayQuestion: { fontFamily: 'Instrument Serif', fontSize: 34, fontWeight: '400', lineHeight: 36 },
+  /** Welcome's title (first-run-shelf, 2026-12-18): two serif lines, 54 / 0.99, each its own Text (iOS drops a serif line height under 1.3 em). Compact 48. */
+  welcomeTitle:  { fontFamily: 'Instrument Serif', fontSize: 54, fontWeight: '400', lineHeight: 53, letterSpacing: -0.8 },
+  welcomeTitleCompact: { fontFamily: 'Instrument Serif', fontSize: 48, fontWeight: '400', lineHeight: 48, letterSpacing: -0.8 },
+  /** First setup's step titles ("What do you brew with?", "Add a bag of beans"): 40 / 1.12, compact 36. */
+  setupTitle:    { fontFamily: 'Instrument Serif', fontSize: 40, fontWeight: '400', lineHeight: 45, letterSpacing: -0.5 },
+  setupTitleCompact: { fontFamily: 'Instrument Serif', fontSize: 36, fontWeight: '400', lineHeight: 40, letterSpacing: -0.5 },
+  /** The bag step's Bean name field: serif 34 / 40, compact 30 / 34. */
+  setupName:     { fontFamily: 'Instrument Serif', fontSize: 34, fontWeight: '400', lineHeight: 40, letterSpacing: -0.35 },
+  setupNameCompact: { fontFamily: 'Instrument Serif', fontSize: 30, fontWeight: '400', lineHeight: 34, letterSpacing: -0.35 },
   /** 3d's "Finished bags" entry (2026-10-14, from the mock). */
   displayXs:     { fontFamily: 'Instrument Serif', fontSize: 24, fontWeight: '400', lineHeight: 24 },
   numeralHero:   { fontFamily: 'Instrument Serif', fontSize: 96, fontWeight: '400', lineHeight: 79 },
@@ -371,6 +392,30 @@ export const textStyle = {
    * finePrint: the small print under them, 12 / 500 on 17.
    */
   lead:          { fontFamily: 'Archivo', fontSize: 15, fontWeight: '500', lineHeight: 21 },
+  /** Welcome's two lines under the title (first-run-shelf): 16 / 23; compact takes body (14 / 21). */
+  welcomeLead:   { fontFamily: 'Archivo', fontSize: 16, fontWeight: '500', lineHeight: 23 },
+  /** Welcome's privacy line and a gear row's meta in setup: 13 / 18; narrow 12 / 17 (finePrint). */
+  smallLine:     { fontFamily: 'Archivo', fontSize: 13, fontWeight: '500', lineHeight: 18 },
+  /** Its bold part, ink: Gear's "2 selected" in setup's footer line; compact finePrintStrong. */
+  smallLineStrong: { fontFamily: 'Archivo', fontSize: 13, fontWeight: '700', lineHeight: 18 },
+  /** A label candidate as a chip on the bag step's photo row: 13 / 600 / 17. */
+  labelChip:     { fontFamily: 'Archivo', fontSize: 13, fontWeight: '600', lineHeight: 17 },
+  /** Welcome's Set up my shelf, and a gear row's name in setup: 16 / 700 / 20. */
+  entryTitle:    { fontFamily: 'Archivo', fontSize: 16, fontWeight: '700', lineHeight: 20 },
+  /** A gear row's name in setup on a narrow screen: 15 / 700 / 20. */
+  entryTitleNarrow: { fontFamily: 'Archivo', fontSize: 15, fontWeight: '700', lineHeight: 20 },
+  /** More details' heading on the bag step: 15 / 700 / 20. */
+  boxTitle:      { fontFamily: 'Archivo', fontSize: 15, fontWeight: '700', lineHeight: 20 },
+  /** Add your own brewer (setup's add row): 15 / 600 / 20. */
+  addEntry:      { fontFamily: 'Archivo', fontSize: 15, fontWeight: '600', lineHeight: 20 },
+  /** A secondary action as written, 14 / 700 / 18: the bag step's photo buttons and its Bag status options (Button size "way"). */
+  buttonWay:     { fontFamily: 'Archivo', fontSize: 14, fontWeight: '700', lineHeight: 18 },
+  /** The bag step's Roaster field: 17 / 500 / 26, compact 16 / 22. */
+  setupField:    { fontFamily: 'Archivo', fontSize: 17, fontWeight: '500', lineHeight: 26 },
+  setupFieldCompact: { fontFamily: 'Archivo', fontSize: 16, fontWeight: '500', lineHeight: 22 },
+  /** The setup steps' "Setup · 1 of 2" and Welcome's EXTRACT PRESS: 11 / 700 caps (the brand tracks wider, brandCaps). */
+  stepCaps:      { fontFamily: 'Archivo', fontSize: 11, fontWeight: '700', lineHeight: 14, letterSpacing: 1.12, textTransform: 'uppercase' },
+  brandCaps:     { fontFamily: 'Archivo', fontSize: 11, fontWeight: '700', lineHeight: 14, letterSpacing: 1.47, textTransform: 'uppercase' },
   leadCompact:   { fontFamily: 'Archivo', fontSize: 14, fontWeight: '500', lineHeight: 20 },
   tipTitle:      { fontFamily: 'Instrument Serif', fontSize: 44, fontWeight: '400', lineHeight: 48, letterSpacing: -0.55 },
   tipTitleCompact: { fontFamily: 'Instrument Serif', fontSize: 39, fontWeight: '400', lineHeight: 43, letterSpacing: -0.55 },
@@ -384,6 +429,7 @@ export const textStyle = {
   tipCaps:       { fontFamily: 'Archivo', fontSize: 10, fontWeight: '700', lineHeight: 13, letterSpacing: 1.15, textTransform: 'uppercase' },
   tipStatus:     { fontFamily: 'Archivo', fontSize: 14, fontWeight: '500', lineHeight: 19 },
   finePrint:     { fontFamily: 'Archivo', fontSize: 12, fontWeight: '500', lineHeight: 17 },
+  finePrintStrong: { fontFamily: 'Archivo', fontSize: 12, fontWeight: '700', lineHeight: 17 },
   /**
    * A sheet's explaining line (32e "No country called …", 32f "Not here?" and
    * "Regions are listed by origin …"): 13 / 500, text.secondary. 2026-11-14.
@@ -901,19 +947,114 @@ const requiredBar = {
 /** Component anatomies whose parts are mechanism-bound. */
 export const component = {
   /**
-   * Welcome's plate (Design Round 30, 36a): 9b's printed extraction rings,
-   * smaller, on a brown plate at the gutter. 196 tall, a 2px ink frame, no
-   * shadow (shadows are for things you press). One static image; until
-   * Uryu's artwork arrives a provisional drawing stands in (WelcomePlate).
-   * `rings` and `offset` are the provisional drawing's two inks: the ground
-   * colour and the ink, printed a few points out of register.
+   * Welcome (phase-2 first-run-shelf, Welcome A, 2026-12-18; replaces 36a's
+   * plate). Two boards: compact up to compactHeight tall (the board's 855
+   * container query: 375 × 812 and shorter), narrow below narrowBelow wide
+   * (its 395: the privacy line and the shelf row's text step down).
+   *   top     the row of EXTRACT PRESS and Explore the app, height tall
+   *   pitch   the art, the title, the lead and the privacy line, centred in
+   *           the room left between the top row and the actions; `top` /
+   *           `bottom` its padding
+   *   art     b1-welcome-a, contain, at most maxWidth wide at the board's
+   *           386 : 228 (335 compact), never wider than the column
+   *   title   two serif lines (welcomeTitle), titleTop under the art
+   *   lead    leadTop under the title, at most leadMax wide
+   *   privacy privacyTop under the lead: the lock (privacyIcon), privacyGap, the line
+   *   shelf   Set up my shelf's row: shelf.top under the primary, shelf.bottom
+   *           over the restore row, at least minHeight; the glyph, gap, the
+   *           two lines, the chevron
+   *   restore the restore row's padding over its hairline
+   *   bottom  the page's foot over the home indicator's area (the screen edge)
    */
-  welcomePlate: {
-    height: 196,
-    fill: color.text.accent,
-    frame: { width: shape.borderWidth.box, color: color.border.strong },
-    rings: color.surface.ground,
-    offset: color.border.strong,
+  welcome: {
+    compactHeight: 855,
+    narrowBelow: 395,
+    top: { height: 51, heightCompact: 46 },
+    pitch: { top: 19, bottom: 26, topCompact: 12, bottomCompact: 22 },
+    art: { maxWidth: 386, maxWidthCompact: 335, aspect: 386 / 228 },
+    titleTop: 23,
+    titleTopCompact: 16,
+    leadTop: 17,
+    leadTopCompact: 14,
+    leadMax: 370,
+    privacyTop: 25,
+    privacyTopCompact: 18,
+    privacyGap: 7,
+    privacyGapNarrow: 6,
+    privacyIcon: { size: 15, strokeWidth: 2.2 },
+    shelf: { top: 23, bottom: 16, topCompact: 20, bottomCompact: 11, minHeight: 57, gap: 13, gapNarrow: 10, inset: 2, textGap: 3, icon: { size: 18, strokeWidth: 2 } },
+    restoreTop: 7,
+    bottom: 34,
+    bottomCompact: 26,
+  },
+  /**
+   * First setup's two steps (phase-2 first-run-shelf, 2026-12-18; Gear,
+   * "Setup · 1 of 2", and Bag, "Setup · 2 of 2"; SetupFrame). Compact up
+   * to welcome.compactHeight tall, as Welcome.
+   *   nav     ‹, the step and its mark, the right control: nav tall, gap apart
+   *   mark    the step's two segments: w × h, overlapping by `overlap`,
+   *           `gap` after the step's caps; filled in the accent, the rest in
+   *           border.soft
+   *   copy    the title (setupTitle) and its line (lead), copy.top under the
+   *           nav and copy.bottom over the content; lineTop between them
+   *   footer  the raised panel at the foot: its top rule
+   *           shape.borderWidth.weak, border.container
+   */
+  setupFrame: {
+    nav: { height: 56, heightCompact: 49, gap: space[14] },
+    mark: { w: 18, h: 3, overlap: 7, gap: 10 },
+    copy: { top: space[14], bottom: space[20], topCompact: 9, bottomCompact: 15, lineTop: 7, lineTopCompact: space[4] },
+    footer: { top: space[16], bottom: 22, bottomCompact: space[14] },
+  },
+  /**
+   * Gear, setup step 1 (first-run-shelf): the tabs (SegmentedControl fill,
+   * marks), the search (collapsed until the magnifier is tapped), the rows
+   * (GearPickList setup) and the footer's summary line.
+   *   tabs    tabs.bottom under them (search and list alike)
+   *   row     at least minHeight, at most maxHeight; padding top / right /
+   *           bottom / left; thumb w × h on the half dots; gap to the text.
+   *           Picked: color.picked's fill and frame (frame width
+   *           shape.borderWidth.weak). Between rows a hairline
+   *           (divider.hairlineStrong); none next to a picked row
+   *   add     the last row: minHeight, the dashed box (addBox), a chevron
+   *   summary the footer's line, minHeight tall, over the button
+   *   rowsGap the list's gap
+   */
+  setupGear: {
+    tabs: { bottom: space[12], bottomCompact: space[8], mark: 5, markInset: space[4] },
+    search: { bottom: space[12] },
+    row: { minHeight: 84, minHeightCompact: 74, maxHeight: 99, pad: { top: space[2], right: 11, rightNarrow: 7, bottom: space[2], left: 3 }, gap: space[14], gapCompact: 10, thumb: { w: 60, h: 76, wCompact: 54, hCompact: 68 } },
+    add: { minHeight: 65, minHeightCompact: 53, gap: space[14], gapCompact: 10, box: { w: 60, h: 42, wCompact: 54, hCompact: 38 }, pad: { right: space[12], left: space[4] } },
+    rowsGap: 3,
+    rowsGapCompact: space[2],
+    listBottom: space[12],
+    listBottomCompact: 7,
+    summary: { minHeight: 38, minHeightCompact: 33 },
+  },
+  /**
+   * Bag, setup step 2 (first-run-shelf; save option A, bag-actions.png):
+   *   photo   the box (w × h, on the dots) and the column beside it, gap
+   *           apart; the drawn bag (b6) art tall, the cutout cutout tall
+   *           (it stands out of the box); the column's buttons
+   *           (Button size "way") wayGap apart; the label's chips
+   *   name    Bean name in setupName (serif), Roaster in setupField; their
+   *           underline border.medium, ink while focused
+   *   more    More details: a raised box (weak frame) at least minHeight,
+   *           padding v / h; open, the facts' rows under it in the same frame
+   *   status  Bag status's two options, optionGap apart, size.tapTarget
+   *           tall, top / bottom around them
+   *   gap     the body's blocks
+   */
+  setupBag: {
+    gap: space[20],
+    gapCompact: 13,
+    photo: { w: 128, h: 148, wCompact: 105, hCompact: 123, gap: 24, gapCompact: 17, art: 134, artCompact: 114, cutout: 168, cutoutCompact: 139, wayGap: 9, wayGapCompact: space[6], hintMax: 206, chipGap: space[6], chip: { minHeight: 30, minHeightCompact: 28, v: space[6], h: space[8] }, toolsGap: 18, toolMinHeight: 32, added: { gap: space[6], icon: { size: 15, strokeWidth: 2.6 } } },
+    name: { labelGap: space[4], pad: { top: space[4], bottom: space[8] }, padCompact: { top: space[2], bottom: space[6] } },
+    field: { pad: { top: 7, bottom: 10 }, padCompact: { top: 5, bottom: space[8] } },
+    more: { minHeight: 74, minHeightCompact: 66, v: space[12], h: space[14], vCompact: 9, hCompact: space[12], gap: space[12], lineTop: space[4] },
+    status: { height: size.tapTarget, top: 10, bottom: space[8], topCompact: 7, bottomCompact: 7, optionGap: space[8], tickGap: 7 },
+    footerGap: 9,
+    footerGapCompact: space[6],
   },
   /**
    * Days since a bag was ROASTED (decided 2026-10-14, data/freshness.ts):
@@ -1189,14 +1330,6 @@ export const component = {
     roasterTop: space[16],
     labelGap: space[2],
     roasterHeight: 34,
-    /**
-     * First setup's bag step (Design Turn 39, 40a–40c): the visual is
-     * `visualHeight` tall (38a's 384 plus room for the question; the
-     * footprint keeps its size and its baseline). Under ‹, `below` the bar's
-     * line: the step eyebrow (accent), then the question (displayQuestion)
-     * `gap` under it.
-     */
-    setup: { visualHeight: 446, below: space[12], gap: space[6] },
   },
   /**
    * Add a bag's label candidates (Design Turn 38, 39a–39d; components/
@@ -1224,7 +1357,6 @@ export const component = {
     ghost: {
       fill: 'rgba(244, 237, 234, 0.72)',
       hintGap: 9,
-      equal: { gap: space[14], pad: { top: 56, right: 13, left: 9 } },
       ranked: { gap: 10, linkGap: space[20], padX: space[12] },
     },
     photo: { height: 272 / 280, aspect: 3 / 4, scaleFrom: 0.96 },

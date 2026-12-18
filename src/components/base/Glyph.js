@@ -100,8 +100,9 @@ const SHAPES = {
   tick: [<Path key="p" d="M5 12l5 5 9-10" />],
   chevronDown: [<Path key="p" d="M6 9l6 6 6-6" />],
   chevronUp: [<Path key="p" d="M6 15l6-6 6 6" />],
-  // Welcome's privacy frame (36a): a phone. Ours, in the set's stroke; TODO(Design): its path.
-  phone: [<Rect key="r" x="7" y="3" width="10" height="18" rx="1.5" />, <Path key="p" d="M11 18h2" />],
+  // Welcome's privacy line and its Set up my shelf row (phase-2 first-run-shelf, 2026-12-18), verbatim.
+  lock: [<Path key="p" d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3" />],
+  shelf: [<Path key="p" d="M2 11h20M2 21h20M4 11V4h5v7M13 11V6h6v5M5 21v-6h8v6M17 21v-5h3v5" />],
 };
 
 export const GLYPH_NAMES = Object.keys(SHAPES);

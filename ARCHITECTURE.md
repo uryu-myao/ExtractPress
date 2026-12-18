@@ -84,7 +84,7 @@ Board IDs (1b, 5a, 37f …) are the design file's (`design/screens/ExtractPress-
 | Adding | `AddBagScreen` (+ `BagLift`, `BagCamera`, `LabelBar`, `BagForm`) · `AddGearScreen` | 38a–38c, 39a–39d, 40a–40c, 3a |
 | Taste DNA | `TasteDnaScreen` (8f) · `DnaBuiltScreen` (8g) · `DnaInfoSheet` (15b) | 8f, 21a–21e, 15b |
 | Profile | `ProfileTabScreen` · `TipScreen` · `LicencesScreen` · `NotificationsScreen` / `NotificationScreen` | 6a–6c, 28a–28g, 7a / 7b |
-| First run | `WelcomeScreen` (8a) inside `FirstSetup` | 36a–36e, 40a |
+| First run | `WelcomeScreen` (8a) inside `FirstSetup`; the steps `AddGearScreen` / `AddBagScreen` with `setup`, on `SetupFrame` | phase-2 first-run-shelf (2026-12-18; replaces 36a–36e, 40a–40c) |
 
 ## 6. Data layer (`src/data/`)
 

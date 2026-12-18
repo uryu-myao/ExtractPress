@@ -12,41 +12,41 @@ import GrainTexture from './base/GrainTexture';
 import PushedScreen from './PushedScreen';
 
 /**
- * First setup (Design Round 30, 36a–36e; built 2026-11-21), over the whole
- * app while settings.setup_done is 0. Welcome is the base; the two steps are
- * pushed over it, so Back and the edge swipe go back a step as everywhere.
- * Gear first, then the bag, as the boards draw it (Uryu, 2026-11-28, on
- * the Planner's case: the camera step is the heavier one and comes second;
- * gear is set once, bags keep coming; with the bag last it needs no Skip
- * setup. Was beans first from 2026-11-21).
+ * First setup, over the whole app while settings.setup_done is 0. Welcome
+ * is the base; the two shelf steps are pushed over it, so Back and the edge
+ * swipe go back a step as everywhere. "First cup first" (phase-2
+ * first-run-shelf, 2026-12-18; replaces Design Round 30's 36a–36e and
+ * 40a–40c): Welcome's primary logs a cup, the shelf is an offer.
  *
- *   Welcome  Set up my shelf → gear · Skip setup → Home ·
+ *   Welcome  Log my first cup → Home, the Record sheet open (5a; no gear or
+ *            bag needed; cancelling leaves Home) ·
+ *            Set up my shelf → gear ·
+ *            Explore the app → Home ·
  *            New phone? Restore a backup (only while the app is empty)
- *   gear     Next → bag · Skip setup (top right, 36e) → Home · Back → Welcome
- *   bag      Open this bag / Add without opening / I'll add a bag later →
- *            Home · Back → gear (no Skip setup on the last step, 40a)
+ *   gear     Save & continue / Continue (without gear) → bag ·
+ *            Back → Welcome. No Skip setup (first-run-shelf)
+ *   bag      Save bag / Add later → Home, no sheet · Back → gear
  *
- * setup_done becomes 1 on every way out (36e "For Code"): Done, Skip setup,
- * or a restore (backupFormat.ts copyInto writes it; the shelf's change
- * signal tells this host to leave, and Restore's "All back." sheet stays
- * over Home). Never shown again: skipping is a choice, and both steps are
- * ordinary screens in the app.
+ * setup_done becomes 1 on every way out: Log my first cup, Explore the app,
+ * the bag step's Save bag or Add later, or a restore (backupFormat.ts
+ * copyInto writes it; the shelf's change signal tells this host to leave,
+ * and Restore's "All back." sheet stays over Home). Never shown again
+ * (outside development): the steps are ordinary screens in the app.
  *
  * Quitting mid-setup is not a way out (Round 30 A3): reaching the bag step
  * stores it (device.setup_step), and a relaunch opens there, the gear step
- * under it for Back.
+ * under it for Back. Gear saved before Back from the bag shows "On your
+ * shelf" there and is not written again (AddGearScreen).
  *
- * Left out on purpose (Uryu, 2026-11-21): 8n "How do you take your coffee?"
- * and 8c's "I mostly drink out". Nothing reads coffee_style or drinks_out in
- * V1, so both stay NULL (schema.ts). No permission is asked here:
- * notifications at 8i's switch, the camera when a photo is taken.
+ * Left out on purpose (Uryu, 2026-11-21; first-run-shelf): no questionnaire,
+ * sign-up, tutorial, permission prompt or celebration. Nothing reads
+ * coffee_style or drinks_out in V1, so both stay NULL (schema.ts). The
+ * camera asks when a photo is taken.
  *
  * Mounted after ShellStack and before RestoreHost (AppShell), so Restore's
- * sheets open over Welcome.
+ * sheets open over Welcome; the Record sheet (AddCoffeeOverlay) is mounted
+ * after it, over Home once Welcome has gone.
  */
-const STEPS = 2;
-const stepLabel = (n) => `Setup · ${n} of ${STEPS}`;
-
 export function FirstSetupHost() {
   const db = useDatabase();
   // undefined: not read yet (the ground covers the app, so Home doesn't
@@ -56,6 +56,8 @@ export function FirstSetupHost() {
   const [stack, setStack] = useState([]);
   // Welcome's restore row: only while the app is empty (Round 30 A2).
   const [empty, setEmpty] = useState(false);
+  // Cups already logged (the development re-run): the primary reads "Log a cup".
+  const [cups, setCups] = useState(0);
   const nextKey = useRef(0);
   const entry = (name) => ({ name, key: (nextKey.current += 1) });
 
@@ -97,6 +99,7 @@ export function FirstSetupHost() {
       Promise.all([isSetupDone(db), countOwnRecords(db)]).then(
         ([done, own]) => {
           setEmpty(own.cups + own.bags + own.gear + own.places === 0);
+          setCups(own.cups);
           if (!done) return;
           setStack([]);
           setOpen(null);
@@ -118,7 +121,8 @@ export function FirstSetupHost() {
     push('bag');
   };
 
-  const finish = async () => {
+  // Every way out: setup done, Home; `record` opens the Record sheet over it.
+  const finish = async (record = false) => {
     try {
       await markSetupDone(db);
     } catch (error) {
@@ -127,7 +131,7 @@ export function FirstSetupHost() {
     }
     setStack([]);
     setOpen(null);
-    requestShell({ tab: 'home' });
+    requestShell(record ? { tab: 'home', record: true } : { tab: 'home' });
   };
 
   if (open === null) return null;
@@ -141,13 +145,13 @@ export function FirstSetupHost() {
 
   return (
     <View style={[StyleSheet.absoluteFill, styles.cover]}>
-      <WelcomeScreen onSetUp={() => push('gear')} onSkip={finish} restore={empty} />
+      <WelcomeScreen onLogCup={() => finish(true)} onSetUp={() => push('gear')} onExplore={() => finish()} restore={empty} cupsLogged={cups > 0} />
       <ScreenBackdropContext.Provider value={false}>
         {stack.map((e) => (
           <PushedScreen key={e.key} onLeave={() => leaving(e.key)} onBack={() => popKey(e.key)}>
             {(goBack, guardLeave) =>
               e.name === 'gear' ? (
-                <AddGearScreen guardLeave={guardLeave} onBack={goBack} setup={{ step: stepLabel(1), onNext: toBag, onSkip: finish }} />
+                <AddGearScreen guardLeave={guardLeave} onBack={goBack} setup={{ step: 1, onNext: toBag }} />
               ) : (
                 <AddBagScreen
                   guardLeave={guardLeave}
@@ -156,8 +160,8 @@ export function FirstSetupHost() {
                     setSetupStep(db, null).catch(() => {});
                     goBack(options);
                   }}
-                  onAdded={finish}
-                  setup={{ step: stepLabel(2), onLater: finish }}
+                  onAdded={() => finish()}
+                  setup={{ step: 2, onLater: () => finish() }}
                 />
               )
             }

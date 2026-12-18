@@ -9,10 +9,11 @@ import TextLink from './base/TextLink';
  * line at the left, the text action at the right. One way to restore, worded
  * once: Records' empty archive (34b) and Welcome (36a). Its owner shows it
  * only while the whole app is empty (countOwnRecords), as Restore needs.
+ * style: the owner's room inside the hairline (Welcome's 7 over it, first-run-shelf).
  */
-export default function RestoreRow() {
+export default function RestoreRow({ style }) {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, style]}>
       <Text variant="sheetNote" color="secondary">
         New phone?
       </Text>

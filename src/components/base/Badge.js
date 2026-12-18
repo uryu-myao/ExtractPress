@@ -15,6 +15,8 @@ import Text from './Text';
  *              tag (badge.tag, tagCaps: the small Optional tag at the
  *              right of a field's or a section's label, Design Turn 37, 38a)
  *   tone optional  badge.bg.neutral with text.muted, the label's grey (38a)
+ *   tone picked    color.picked.badge with ink: DEFAULT on a picked gear
+ *              row in first setup (first-run-shelf, 2026-12-18)
  *   icon       optional leading Glyph (icon.stamp, the label's colour, gap 6):
  *              the ⓘ of a status stamp that opens an explanation (15a,
  *              Design Round 8; the stamp's button is DnaStamp, the Badge
@@ -37,8 +39,9 @@ const FG = {
   raised: color.badge.fg.neutral,
   selected: color.badge.fg.selected,
   optional: color.text.muted,
+  picked: color.text.primary,
 };
-const BG = { ...color.badge.bg, optional: color.badge.bg.neutral };
+const BG = { ...color.badge.bg, optional: color.badge.bg.neutral, picked: color.picked.badge };
 
 export default function Badge({ label, tone = 'neutral', placement = 'inline', icon: glyph, axis, accessibilityLabel }) {
   return (

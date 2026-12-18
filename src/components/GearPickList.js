@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { color, component, dashed, icon, layout, shape, size, spacing, state } from '../theme/tokens';
 import { MatchedName } from './ChoiceSheet';
 import { GearPicture } from './GearTile';
+import { useSetupSize } from './SetupFrame';
 import Badge from './base/Badge';
 import DotGround from './base/DotGround';
 import Glyph from './base/Glyph';
@@ -54,11 +55,29 @@ const pick = component.gearPick;
  *             row, stays pressable with no pressed look and calls this (3a
  *             counts a tap past the cap)
  *   add       optional { label, onPress }
+ *   setup     first setup's look (phase-2 first-run-shelf, 2026-12-18), on
+ *             Gear's step only; 3a keeps the look above:
+ *     row       inside the gutter, setupGear.row (at least 84 tall, 74
+ *               compact), the thumb 60 × 76 (54 × 68) on the half dots; the
+ *               name entryTitle, the line smallLine in text.secondary
+ *               (narrow: 15 and finePrint). A hairline
+ *               (divider.hairlineStrong) over each row, none next to a picked
+ *               one; rows setupGear.rowsGap apart
+ *     picked    the row takes color.picked: its fill and a weak frame; the
+ *               check as above. `badge` is DEFAULT here (Badge picked, tag)
+ *     owned     an item with `owned` and not picked: gear already on the
+ *               shelf. "ON YOUR SHELF" (Badge neutral, tag) under the name,
+ *               no line, and "Add another" (meta, underlined) in place of
+ *               the checkbox: the row's press picks it again, as a second
+ *               one (the board's state 01)
+ *     add       a hairline over it, the dashed box (setupGear.add.box) with
+ *               the plus, the label (addEntry), the chevron; no second line
  */
 const LIMIT_HINT = 'Limit reached — deselect one to choose another.';
 const ADD_LINE = 'Its type icon stands in until you add a photo';
 
-export default function GearPickList({ items, selected, locked = false, lockedHint = LIMIT_HINT, onToggle, onLockedPress, add }) {
+export default function GearPickList({ items, selected, locked = false, lockedHint = LIMIT_HINT, onToggle, onLockedPress, add, setup = false }) {
+  if (setup) return <SetupList items={items} selected={selected} locked={locked} lockedHint={lockedHint} onToggle={onToggle} onLockedPress={onLockedPress} add={add} />;
   return (
     <View>
       <View style={styles.list}>
@@ -123,6 +142,86 @@ export default function GearPickList({ items, selected, locked = false, lockedHi
   );
 }
 
+const sg = component.setupGear;
+
+/** `setup`'s list (see the top): first setup's Gear step. */
+function SetupList({ items, selected, locked, lockedHint, onToggle, onLockedPress, add }) {
+  const { compact, narrow } = useSetupSize();
+  const thumb = compact ? { width: sg.row.thumb.wCompact, height: sg.row.thumb.hCompact } : { width: sg.row.thumb.w, height: sg.row.thumb.h };
+  const rowSize = { minHeight: compact ? sg.row.minHeightCompact : sg.row.minHeight, gap: compact ? sg.row.gapCompact : sg.row.gap, paddingRight: narrow ? sg.row.pad.rightNarrow : sg.row.pad.right };
+  return (
+    <View style={{ gap: compact ? sg.rowsGapCompact : sg.rowsGap }}>
+      {items.map((item, i) => {
+        const on = selected.includes(item.name);
+        const owned = item.owned && !on;
+        const off = locked && !on;
+        // A hairline over the row, unless it or the row above is picked.
+        const divided = !on && (i === 0 || !selected.includes(items[i - 1].name));
+        return (
+          <Pressable
+            key={item.name}
+            onPress={() => (off ? onLockedPress?.(item.name) : onToggle(item.name))}
+            disabled={off && !onLockedPress}
+            accessibilityRole={owned ? 'button' : 'checkbox'}
+            accessibilityState={owned ? { disabled: off } : { checked: on, disabled: off }}
+            accessibilityLabel={owned ? `${item.label}, on your shelf. Add another` : [item.label, item.badge, item.meta].filter(Boolean).join(', ')}
+            accessibilityHint={off ? lockedHint : undefined}
+            style={({ pressed }) => [styles.setupRow, rowSize, divided && styles.setupDivided, on && styles.setupPicked, pressed && !off && styles.pressed]}>
+            <View style={[styles.thumb, thumb]}>
+              <DotGround half bare />
+              <GearPicture gear={item.gear} width={thumb.width} height={thumb.height} eyebrow={false} />
+            </View>
+            <View style={styles.text}>
+              <View style={styles.setupNameRow}>
+                <MatchedName variant={narrow ? 'entryTitleNarrow' : 'entryTitle'} label={item.label} hit={off ? null : item.hit} color={off ? 'muted' : 'primary'} style={styles.name} />
+                {on && item.badge ? <Badge label={item.badge} tone="picked" placement="tag" /> : null}
+              </View>
+              {owned ? (
+                <Badge label="On your shelf" tone="neutral" placement="tag" />
+              ) : item.meta ? (
+                <Text variant={narrow ? 'finePrint' : 'smallLine'} color="secondary" truncate="meta">
+                  {item.meta}
+                </Text>
+              ) : null}
+            </View>
+            {owned ? (
+              <Text variant="meta" color={off ? 'muted' : 'primary'} style={styles.underline}>
+                Add another
+              </Text>
+            ) : (
+              <View style={[styles.box, on && styles.boxOn, off && styles.boxOff]}>
+                {on ? <Glyph name="check" token={icon.xs} color={color.text.onInverse} /> : null}
+              </View>
+            )}
+          </Pressable>
+        );
+      })}
+      {add ? (
+        <Pressable
+          onPress={locked ? () => onLockedPress?.(null) : add.onPress}
+          disabled={locked && !onLockedPress}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: locked }}
+          accessibilityLabel={add.label}
+          accessibilityHint={locked ? lockedHint : undefined}
+          style={({ pressed }) => [
+            styles.setupAdd,
+            { minHeight: compact ? sg.add.minHeightCompact : sg.add.minHeight, gap: compact ? sg.add.gapCompact : sg.add.gap },
+            pressed && !locked && styles.pressed,
+          ]}>
+          <View style={[styles.addThumb, compact ? { width: sg.add.box.wCompact, height: sg.add.box.hCompact } : { width: sg.add.box.w, height: sg.add.box.h }]}>
+            <Glyph name="plus" token={icon.sm} color={locked ? color.text.muted : color.text.primary} />
+          </View>
+          <Text variant="addEntry" color={locked ? 'muted' : 'primary'} truncate="name" style={styles.text}>
+            {add.label}
+          </Text>
+          <Glyph name="chevronRight" token={component.chevron.icon} color={component.chevron.color} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   list: {
     gap: pick.apart,
@@ -181,5 +280,43 @@ const styles = StyleSheet.create({
   },
   boxOff: {
     borderColor: color.border.muted,
+  },
+  // setup (first-run-shelf): a weak transparent frame on every row, so a
+  // picked one's frame takes no room of its own.
+  setupRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    maxHeight: sg.row.maxHeight,
+    paddingTop: sg.row.pad.top,
+    paddingBottom: sg.row.pad.bottom,
+    paddingLeft: sg.row.pad.left,
+    borderWidth: shape.borderWidth.weak,
+    borderColor: 'transparent',
+  },
+  setupDivided: {
+    borderTopWidth: shape.borderWidth.divider,
+    borderTopColor: color.divider.hairlineStrong,
+  },
+  setupPicked: {
+    backgroundColor: color.picked.surface,
+    borderColor: color.picked.border,
+  },
+  setupNameRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: spacing.gap.row,
+    rowGap: pick.textGap,
+  },
+  setupAdd: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: sg.add.pad.left,
+    paddingRight: sg.add.pad.right,
+    borderTopWidth: shape.borderWidth.divider,
+    borderTopColor: color.divider.hairlineStrong,
+  },
+  underline: {
+    textDecorationLine: 'underline',
   },
 });

@@ -1,105 +1,189 @@
-import { StyleSheet, View } from 'react-native';
+import { useContext } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { trimToLineHeight } from '../components/HomeStats';
+import RestoreRow from '../components/RestoreRow';
+import { useSetupSize } from '../components/SetupFrame';
 import Button from '../components/base/Button';
 import Glyph from '../components/base/Glyph';
+import GrainTexture from '../components/base/GrainTexture';
 import Text from '../components/base/Text';
 import TextLink from '../components/base/TextLink';
-import RestoreRow from '../components/RestoreRow';
-import WelcomePlate from '../components/WelcomePlate';
-import { color, icon, shape, space, spacing } from '../theme/tokens';
-import ScreenFrame from './ScreenFrame';
+import { color, component, layout, state, textStyle } from '../theme/tokens';
+import { ScreenBackdropContext } from './ScreenFrame';
+
+const W = component.welcome;
+const ART = require('../../assets/welcome/b1-welcome-a.png');
 
 /**
- * 8a — Welcome, the first launch's first screen (Design Round 30, 36a / 36e;
- * built 2026-11-21). It says what the app is, not what it has: "five
- * sliders", "ten notes", "15 seconds" are the welcome notice's (36b,
- * constants/notices.js). That nothing is sent to us is here, because it
- * decides whether to use the app at all.
+ * 8a — Welcome, the first launch's first screen (phase-2 first-run-shelf,
+ * Welcome A, 2026-12-18; replaces 36a / 36e and welcome-abc). "First cup
+ * first": the primary logs a cup, the shelf is an offer under it. It says
+ * what the app does and that nothing leaves the phone, and asks nothing.
  *
- * Top to bottom (36a):
- *   EXTRACT PRESS     eyebrow, and on its row, at the right end:
- *   Skip setup        (36e) what you take instead of the screen, where every
- *                     setup step keeps it. Home, setup done for good. The
- *                     header holds only this row: no title, so it doesn't
- *                     collapse
- *   the plate         WelcomePlate: the visual, 196 tall. A provisional
- *                     drawing until Uryu's artwork (TODO there)
- *   headline          "You log a cup." in ink, then on its own line "Extract
- *                     Press works out what you like." in brown, the same
- *                     serif; the screen's header for accessibility
- *   the line          rate AND note: a rating alone doesn't move the profile
- *   the privacy frame 1.5 border.muted on surface.raised, a phone glyph in
- *                     ink centred on the text, the bold lead "It stays on
- *                     your phone." and, on the next line, 29e's line:
- *                     backups and exports do leave the phone, never to us
- *   Set up my shelf   primary, at the foot: the bag step, then gear
+ * Top to bottom (the board):
+ *   EXTRACT PRESS    brandCaps, accent; on its row at the right "Explore the
+ *                    app" (TextLink): Home, setup done
+ *   the art          b1-welcome-a (assets/welcome), contain, centred, no
+ *                    frame, tint or motion; at most 386 × 228 (335 wide
+ *                    compact), never wider than the column
+ *   the title        "Discover your / taste in coffee." in two serif lines
+ *                    (welcomeTitle), each its own Text: iOS drops a serif
+ *                    line height under 1.3 em, so each line's box is
+ *                    trimmed to the board's (trimToLineHeight). One header
+ *                    for VoiceOver
+ *   the lead         "Rate a cup and note what you taste. / Over time, your
+ *                    Taste DNA shows what you enjoy." (welcomeLead; body
+ *                    compact)
+ *   the privacy line the lock and "No account needed. Your records stay on
+ *                    your phone." (smallLine, muted; finePrint narrow)
+ *   LOG MY FIRST CUP the primary: Home and the Record sheet (5a), setup
+ *                    done. "Log a cup" when cups are already logged (the
+ *                    development re-run)
+ *   Set up my shelf  a row with the shelf glyph, "Add beans and gear to fill
+ *                    in future cups faster." and the chevron: the gear
+ *                    step, then the bag
  *   New phone? Restore a backup
- *                     a hairline row space[20] under the primary (34b's row,
- *                     RestoreRow), only while the app is empty: Restore
- *                     works only then, and the bag and gear steps end it
- *                     (Round 23 C3, Round 30 A2)
- *
- * Ours: the headline is display.lg (40 / 41), not 36a's 40 / 42, and the
- * glyph icon.md (18), not 20: neither is a token.
+ *                    RestoreRow, only while the app is empty (Round 23 C3,
+ *                    Round 30 A2: restore works only then)
+ * The art, the title, the lead and the privacy line are centred in the room
+ * between the top row and the actions. A short screen (the SE's 667)
+ * scrolls instead of squeezing.
  */
-export default function WelcomeScreen({ onSetUp, onSkip, restore }) {
+export default function WelcomeScreen({ onLogCup, onSetUp, onExplore, restore, cupsLogged = false }) {
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const { compact, narrow } = useSetupSize();
+  const ownBackdrop = useContext(ScreenBackdropContext);
+  const artWidth = Math.min(compact ? W.art.maxWidthCompact : W.art.maxWidth, width - 2 * layout.gutter);
+  const titleVariant = compact ? 'welcomeTitleCompact' : 'welcomeTitle';
+  const trim = trimToLineHeight(textStyle[titleVariant]);
+  const title = ['Discover your', 'taste in coffee.'];
+
   return (
-    <ScreenFrame
-      scroll
-      leadingEnd={<TextLink label="Skip setup" onPress={onSkip} />}
-      eyebrow="Extract Press"
-      footer={
-        <View>
-          <Button label="Set up my shelf" onPress={onSetUp} />
-          {restore ? (
-            <View style={styles.restore}>
-              <RestoreRow />
-            </View>
-          ) : null}
-        </View>
-      }>
-      <View style={styles.body}>
-        <WelcomePlate />
-        <Text variant="displayLg" color="primary" accessibilityRole="header">
-          You log a cup.{'\n'}
-          <Text variant="displayLg" color="accent">
-            Extract Press works out what you like.
+    <View style={[styles.screen, ownBackdrop && styles.ground]}>
+      {ownBackdrop ? <GrainTexture /> : null}
+      <ScrollView
+        contentContainerStyle={[styles.page, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, compact ? W.bottomCompact : W.bottom) }]}
+        showsVerticalScrollIndicator={false}
+        alwaysBounceVertical={false}>
+        <View style={[styles.top, { height: compact ? W.top.heightCompact : W.top.height }]}>
+          <Text variant="brandCaps" color="accent">
+            Extract Press
           </Text>
-        </Text>
-        <Text variant="body" color="secondary">
-          Not a diary: the cups you rate and note add up to a profile of your taste.
-        </Text>
-        <View style={styles.privacy}>
-          <Glyph name="phone" token={icon.md} color={color.text.primary} />
-          <Text variant="body" color="secondary" style={styles.privacyText}>
-            <Text variant="noticeName" color="primary">
-              It stays on your phone.
+          <TextLink label="Explore the app" onPress={onExplore} />
+        </View>
+
+        <View style={[styles.pitch, compact ? styles.pitchCompact : null]}>
+          <Image source={ART} style={{ width: artWidth, height: artWidth / W.art.aspect }} resizeMode="contain" accessible={false} />
+          <View accessible accessibilityRole="header" accessibilityLabel={title.join(' ')} style={{ marginTop: compact ? W.titleTopCompact : W.titleTop }}>
+            {title.map((line) => (
+              <Text key={line} variant={titleVariant} color="primary" style={[styles.centred, { marginVertical: trim }]}>
+                {line}
+              </Text>
+            ))}
+          </View>
+          <Text variant={compact ? 'body' : 'welcomeLead'} color="secondary" style={[styles.centred, styles.lead, { marginTop: compact ? W.leadTopCompact : W.leadTop }]}>
+            {'Rate a cup and note what you taste.\nOver time, your Taste DNA shows what you enjoy.'}
+          </Text>
+          <View style={[styles.privacy, { marginTop: compact ? W.privacyTopCompact : W.privacyTop, gap: narrow ? W.privacyGapNarrow : W.privacyGap }]}>
+            <Glyph name="lock" token={W.privacyIcon} color={color.icon.muted} />
+            <Text variant={narrow || compact ? 'finePrint' : 'smallLine'} color="muted" style={styles.privacyText}>
+              No account needed. Your records stay on your phone.
             </Text>
-            {'\nNo account, no server. Your cups are never sent to us.'}
-          </Text>
+          </View>
         </View>
-      </View>
-    </ScreenFrame>
+
+        <Button label={cupsLogged ? 'Log a cup' : 'Log my first cup'} onPress={onLogCup} />
+        <Pressable
+          onPress={onSetUp}
+          accessibilityRole="button"
+          accessibilityLabel="Set up my shelf"
+          accessibilityHint="Add beans and gear to fill in future cups faster."
+          style={({ pressed }) => [
+            styles.shelf,
+            {
+              marginTop: compact ? W.shelf.topCompact : W.shelf.top,
+              marginBottom: restore ? (compact ? W.shelf.bottomCompact : W.shelf.bottom) : 0,
+              gap: narrow ? W.shelf.gapNarrow : W.shelf.gap,
+            },
+            pressed && styles.shelfPressed,
+          ]}>
+          <Glyph name="shelf" token={W.shelf.icon} color={color.icon.default} />
+          <View style={styles.shelfText}>
+            <Text variant="entryTitle" color="primary">
+              Set up my shelf
+            </Text>
+            <Text variant={narrow ? 'finePrint' : 'sheetNote'} color="secondary" style={styles.shelfLine}>
+              Add beans and gear to fill in future cups faster.
+            </Text>
+          </View>
+          <Glyph name="chevronRight" token={component.chevron.icon} color={component.chevron.color} />
+        </Pressable>
+        {restore ? <RestoreRow style={styles.restore} /> : null}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  body: {
-    gap: spacing.gap.section,
+  screen: {
+    flex: 1,
+  },
+  ground: {
+    backgroundColor: color.surface.ground,
+  },
+  page: {
+    flexGrow: 1,
+    paddingHorizontal: layout.gutter,
+  },
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  pitch: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: W.pitch.top,
+    paddingBottom: W.pitch.bottom,
+  },
+  pitchCompact: {
+    paddingTop: W.pitch.topCompact,
+    paddingBottom: W.pitch.bottomCompact,
+  },
+  centred: {
+    textAlign: 'center',
+  },
+  lead: {
+    maxWidth: W.leadMax,
   },
   privacy: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space[12],
-    paddingVertical: spacing.inset.container.v,
-    paddingHorizontal: spacing.inset.container.h,
-    borderWidth: shape.borderWidth.weak,
-    borderColor: color.border.muted,
-    backgroundColor: color.surface.raised,
+    justifyContent: 'center',
   },
   privacyText: {
+    flexShrink: 1,
+  },
+  // The row's fill bleeds to the gutter's edge only by its own inset (the board's 2).
+  shelf: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: W.shelf.minHeight,
+    paddingHorizontal: W.shelf.inset,
+  },
+  shelfPressed: {
+    backgroundColor: state.pressed.row,
+  },
+  shelfText: {
     flex: 1,
   },
+  shelfLine: {
+    marginTop: W.shelf.textGap,
+  },
   restore: {
-    marginTop: space[20],
+    paddingTop: W.restoreTop,
   },
 });

@@ -36,9 +36,9 @@ const NOT_LIFTED = "Couldn't lift it out · kept the photo";
  *
  *   no photo  the footprint, dashed (§8: not started), paper at 72 %, holding
  *             the two ways in: everyday (38a) the camera, Take a photo (a
- *             button) and Choose from Photos (a text action); with
- *             `equalWays` (first setup, 40a) two equal buttons, no glyph
- *             (Uryu, 2026-11-28: equal in setup only). Nothing asks for a
+ *             button) and Choose from Photos (a text action). (First setup's
+ *             bag step no longer uses this visual: first-run-shelf,
+ *             2026-12-18, SetupBagParts.) Nothing asks for a
  *             permission until Take a photo is tapped. Under it "Reads the label, so you can
  *             tap instead of type." (Turn 38), gone with it. No sheet
  *   the lift  (38b) the confirmation, played once a photo is in:
@@ -82,7 +82,7 @@ const NOT_LIFTED = "Couldn't lift it out · kept the photo";
  *             settle (the haptic stays). A retake is usually because the
  *             last lift failed or was poor: this shows whether this one took
  */
-export default function BagLift({ width, barLine, height = page.visualHeight, photo, lift, busy, onTake, onChoose, onSettled, onDone, short = false, equalWays = false }) {
+export default function BagLift({ width, barLine, height = page.visualHeight, photo, lift, busy, onTake, onChoose, onSettled, onDone, short = false }) {
   const reduceMotion = useReduceMotion();
   const { f, place } = pageGeometry(width, barLine, height);
   // A taller visual (first setup's) only adds room above: everything keeps its distance from the foot.
@@ -270,18 +270,14 @@ export default function BagLift({ width, barLine, height = page.visualHeight, ph
       </View>
       <View style={[StyleSheet.absoluteFill, styles.clip]}>
         {phase === 'ghost' || !photo ? (
-          <View style={[styles.ghost, equalWays ? styles.equal : styles.ranked, { left: f.x, top: f.top, width: f.w, height: f.h }]}>
-            {equalWays ? null : <Glyph name="photo" token={icon.ghost} color={color.text.placeholder} />}
+          <View style={[styles.ghost, styles.ranked, { left: f.x, top: f.top, width: f.w, height: f.h }]}>
+            <Glyph name="photo" token={icon.ghost} color={color.text.placeholder} />
             <View style={styles.wide}>
               <Button variant="secondary" size="compact" raised label="Take a photo" onPress={onTake} disabled={busy} />
             </View>
-            {equalWays ? (
-              <Button variant="secondary" size="compact" raised label="Choose from Photos" onPress={onChoose} disabled={busy} />
-            ) : (
-              <View style={styles.link}>
-                <Button variant="text" small label="Choose from Photos" onPress={onChoose} disabled={busy} />
-              </View>
-            )}
+            <View style={styles.link}>
+              <Button variant="text" small label="Choose from Photos" onPress={onChoose} disabled={busy} />
+            </View>
           </View>
         ) : null}
         {phase === 'ghost' || !photo ? (
@@ -372,15 +368,6 @@ const styles = StyleSheet.create({
   },
   link: {
     marginTop: cfg.ghost.ranked.linkGap - cfg.ghost.ranked.gap,
-  },
-  // First setup (40a): two equal buttons, placed by their shadow's edge.
-  equal: {
-    alignItems: 'stretch',
-    justifyContent: 'flex-start',
-    gap: cfg.ghost.equal.gap,
-    paddingTop: cfg.ghost.equal.pad.top,
-    paddingRight: cfg.ghost.equal.pad.right,
-    paddingLeft: cfg.ghost.equal.pad.left,
   },
   hint: {
     position: 'absolute',

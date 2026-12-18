@@ -49,6 +49,10 @@ import usePressScale from './usePressScale';
  *   fill      optional: the chips share the row's width equally, one line,
  *             component.coffeeStats.scope.gap apart (Coffee stats' Month /
  *             Year / All time, phase-2 coffee-stats-periods, 2026-12-16)
+ *   marks     optional: values whose chip carries a small square at its top
+ *             right (component.setupGear.tabs.mark), text.accent, paper on
+ *             the chosen chip: first setup's gear tabs, a tab with a pick
+ *             in it (phase-2 first-run-shelf, 2026-12-18)
  *   disabled  optional: the whole set is locked (§1 Disabled options): the
  *             chosen chip stays ink (it is still the answer), the others take
  *             the disabled look (label text.muted, frame border.muted), and
@@ -68,7 +72,7 @@ function tightPadding(screenWidth) {
 const COMPACT_SLOP = spacing.inset.control.v - spacing.inset.controlCompact.v;
 const COMPACT_HIT_SLOP = { top: COMPACT_SLOP, bottom: COMPACT_SLOP };
 
-export default function SegmentedControl({ options, value, onChange, toggle, clearable, compact, tight, fill, disabled = false, testOnly_pressedValue }) {
+export default function SegmentedControl({ options, value, onChange, toggle, clearable, compact, tight, fill, marks, disabled = false, testOnly_pressedValue }) {
   const { width: screenWidth } = useWindowDimensions();
   const chip = [styles.chip, compact && styles.chipCompact, tight && { paddingHorizontal: tightPadding(screenWidth) }, fill && styles.chipFill];
   const hitSlop = compact ? COMPACT_HIT_SLOP : undefined;
@@ -86,6 +90,7 @@ export default function SegmentedControl({ options, value, onChange, toggle, cle
             disabled={disabled}
             accessibilityRole="radio"
             accessibilityState={{ checked: on, disabled }}
+            accessibilityHint={marks?.includes(opt.value) ? 'Has a pick' : undefined}
             hitSlop={hitSlop}
             testOnly_pressed={opt.value === testOnly_pressedValue}
             style={({ pressed }) => [chip, on ? styles.chipOn : disabled ? styles.chipDisabled : pressed && styles.chipPressed]}>
@@ -101,6 +106,7 @@ export default function SegmentedControl({ options, value, onChange, toggle, cle
                 {opt.label}
               </Text>
             )}
+            {marks?.includes(opt.value) ? <View style={[styles.mark, on && styles.markOn]} /> : null}
           </Pressable>
         );
       })}
@@ -184,6 +190,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: component.modeChip.gap,
+  },
+  mark: {
+    position: 'absolute',
+    top: component.setupGear.tabs.markInset,
+    right: component.setupGear.tabs.markInset,
+    width: component.setupGear.tabs.mark,
+    height: component.setupGear.tabs.mark,
+    backgroundColor: color.text.accent,
+  },
+  markOn: {
+    backgroundColor: color.surface.raised,
   },
   icon: {
     width: component.modeChip.icon,
