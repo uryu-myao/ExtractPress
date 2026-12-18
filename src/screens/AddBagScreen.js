@@ -80,8 +80,8 @@ import ScreenFrame from './ScreenFrame';
  * (camera with its framing guide, Photos, Vision's lift and label text),
  * the same pickers, cap, discard guard and photo clean-up as 3c. Top to
  * bottom:
- *   head    ‹ (back to gear) and the step; "Add a bag of beans" / "Enter a
- *           name and choose the bag’s status."
+ *   head    ‹ (back to gear) and the step; "Add a bag of beans" and a
+ *           fixed line pointing to the remaining required field
  *   photo   BagPhotoRow: the drawn bag or the photo (the cutout once lifted)
  *           beside Take a photo / Choose from Photos; after one, the label's
  *           candidates as chips (a tap fills the first empty field, never
@@ -93,9 +93,9 @@ import ScreenFrame from './ScreenFrame';
  *   more    More details, closed: Roast level, Origin, Region, Process and
  *           Date on the bag (roasted on / best before, as 3c), its line
  *           saying what is filled
- *   status  Bag status: Open now / Keep sealed, neither chosen at first
+ *   status  Bag status (required): Open now / Keep sealed, no default
  *   footer  SAVE BAG, on once there is a name and a status (a press while
- *           off marks a missing name), then "Add later". Save adds the bag
+ *           incomplete reveals the first missing field), then "Add later". Save adds the bag
  *           (opened today with Open now: the next brew's bag), setup done,
  *           Home. Add later finishes setup too, asking first when anything
  *           is entered. At 5 bags not finished, Save stays off and the line
@@ -158,6 +158,8 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
   // Setup: the bag's status (null, 'open', 'sealed'; no default) and More details open.
   const [status, setStatus] = useState(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [setupAttempted, setSetupAttempted] = useState(false);
+  const setupScroll = useRef(null);
   const saving = useRef(false);
   const insets = useSafeAreaInsets();
   const { compact } = useSetupSize();
@@ -312,6 +314,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
         setSettled(false);
         setSettledAt(null);
         setStatus(null);
+        setSetupAttempted(false);
         cameraIn.value = 0;
         lifting.current = null;
       }
@@ -447,13 +450,26 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
       dateShown,
     ].filter(Boolean);
     const ready = name && status && !full && open != null;
+    let line = 'Bean name and bag status are required.';
+    if (!full && open != null) {
+      if (ready) line = 'Save this bag to add it to My beans.';
+      else if (name) line = 'Choose Open now or Keep sealed to save.';
+      else if (status) line = 'Enter a bean name to save.';
+    }
+    const showSetupMissing = () => {
+      if (full || open == null) return;
+      Keyboard.dismiss();
+      setSetupAttempted(true);
+      if (!name) setupScroll.current?.scrollTo({ y: 0 });
+      else setupScroll.current?.scrollToEnd();
+    };
     return (
       <View style={styles.screen}>
         <SetupFrame
           step={setup.step}
           onBack={back}
           title="Add a bag of beans"
-          line="Enter a name and choose the bag’s status."
+          line={line}
           footerBottom={Math.max(compact ? component.setupFrame.footer.bottomCompact : component.setupFrame.footer.bottom, insets.bottom - spacing.gap.row)}
           footer={
             <View style={[styles.setupFooter, { gap: compact ? SB.footerGapCompact : SB.footerGap }]}>
@@ -462,7 +478,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
                 onPress={() => addBag(status === 'open')}
                 disabled={!ready}
                 warnWhenDisabled={open != null}
-                onDisabledPress={showMissing}
+                onDisabledPress={showSetupMissing}
               />
               {full ? (
                 <Text variant="bodySm" color="secondary" style={styles.slots}>
@@ -473,6 +489,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
             </View>
           }>
           <ScrollView
+            ref={setupScroll}
             style={styles.setupBody}
             contentContainerStyle={[styles.setupContent, { gap: compact ? SB.gapCompact : SB.gap }]}
             keyboardShouldPersistTaps="handled"
@@ -504,7 +521,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
               value={form.name}
               onChangeText={changeName}
               placeholder="e.g. House Blend"
-              missing={nameMissing}
+              missing={setupAttempted && !name}
               accessoryID={hasLabels ? LABEL_BAR.name : undefined}
               accessibilityLabel="Bean name"
             />
@@ -527,7 +544,7 @@ export default function AddBagScreen({ onBack, onAdded, prefill, setup, guardLea
               {about.rows}
               <DetailRow label="Date on the bag" value={dateShown} framed onPress={pickDate} />
             </MoreDetails>
-            <BagStatus value={status} onChange={setStatus} />
+            <BagStatus value={status} onChange={setStatus} missing={setupAttempted && !status} />
             {DEV_TIMING && photo?.takenAt ? (
               <Text variant="meta" color="muted">
                 {`Dev · after the shot: candidates ${labelsAt ? `${((labelsAt - photo.takenAt) / 1000).toFixed(2)} s (${labels.length})` : '…'} · lifted ${settledAt ? `${((settledAt - photo.takenAt) / 1000).toFixed(2)} s` : '…'}`}

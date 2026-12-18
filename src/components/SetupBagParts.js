@@ -112,9 +112,23 @@ export function BagPhotoRow({ photo, lift, busy, candidates, onTake, onChoose, o
   );
 }
 
+// Show what is needed before a save attempt. Reserve the tag's height so
+// filling the name or picking a status never shifts the controls below it.
+function SetupLabel({ label, optional, filled, missing }) {
+  return (
+    <View style={styles.labelRow}>
+      <Text variant="labelEyebrow" color={missing ? state.error.text : 'muted'}>
+        {label}
+      </Text>
+      <View style={filled ? styles.gone : null} importantForAccessibility={filled ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={filled}>
+        <Badge label={optional ? 'Optional' : 'Required'} tone={optional ? 'optional' : 'accent'} placement="tag" />
+      </View>
+    </View>
+  );
+}
+
 /**
- * A setup field (the board's): its label (labelEyebrow, muted), an Optional
- * tag at the right while empty (Roaster), the text in the accent (entered
+ * A setup field: its label and Required or Optional tag, text in the accent (entered
  * is brown, §1) over a 1 border.medium line, ink while focused, the error
  * colour when required and missing. `name`: Bean name in the serif
  * (setupName), wrapping, a return ends it; otherwise setupField.
@@ -126,17 +140,7 @@ export function SetupField({ label, optional, name, value, onChangeText, placeho
   const pad = name ? (compact ? B.name.padCompact : B.name.pad) : compact ? B.field.padCompact : B.field.pad;
   return (
     <View style={[styles.field, focused && styles.fieldFocused, missing && styles.fieldMissing]}>
-      <View style={styles.labelRow}>
-        <Text variant="labelEyebrow" color={missing ? state.error.text : 'muted'}>
-          {missing ? `${label} · required` : label}
-        </Text>
-        {/* Kept in place once filled, hidden, so the row's height doesn't change under the typing. */}
-        {optional ? (
-          <View style={value ? styles.gone : null} importantForAccessibility={value ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={Boolean(value)}>
-            <Badge label="Optional" tone="optional" placement="tag" />
-          </View>
-        ) : null}
-      </View>
+      <SetupLabel label={label} optional={optional} filled={Boolean(value.trim())} missing={missing} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -150,7 +154,7 @@ export function SetupField({ label, optional, name, value, onChangeText, placeho
         inputAccessoryViewID={accessoryID}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        accessibilityLabel={missing ? `${accessibilityLabel}, required` : accessibilityLabel}
+        accessibilityLabel={optional ? accessibilityLabel : `${accessibilityLabel}, required`}
         style={[resolveTextStyle(textStyle[variant]), styles.input, { paddingTop: pad.top, paddingBottom: pad.bottom }]}
       />
     </View>
@@ -210,17 +214,19 @@ const STATUS_NOTE = {
  * options, one to choose, none at first (no default: opening is a choice).
  * Open now opens the bag today and makes it the next brew's bag; Keep
  * sealed puts it on the shelf unopened. Chosen: ink fill, paper text, a
- * tick. The line under them follows the choice.
+ * tick. The Required tag disappears on selection. A blocked save points
+ * to the two choices in the same space as the opening-date hint.
  */
-export function BagStatus({ value, onChange }) {
+export function BagStatus({ value, onChange, missing }) {
   const { compact } = useSetupSize();
   const S = B.status;
   return (
     <View>
-      <Text variant="labelEyebrow" color="muted">
-        Bag status
-      </Text>
-      <View style={[styles.options, { marginTop: compact ? S.topCompact : S.top, marginBottom: compact ? S.bottomCompact : S.bottom }]} accessibilityRole="radiogroup">
+      <SetupLabel label="Bag status" filled={value != null} missing={missing} />
+      <View
+        style={[styles.options, { marginTop: compact ? S.topCompact : S.top, marginBottom: compact ? S.bottomCompact : S.bottom }]}
+        accessibilityRole="radiogroup"
+        accessibilityLabel="Bag status, required">
         {STATUS.map((opt) => {
           const on = opt.value === value;
           return (
@@ -238,8 +244,8 @@ export function BagStatus({ value, onChange }) {
           );
         })}
       </View>
-      <Text variant={compact ? 'finePrint' : 'smallLine'} color="secondary">
-        {STATUS_NOTE[value ?? 'none']}
+      <Text variant={compact ? 'finePrint' : 'smallLine'} color={missing ? state.error.text : 'secondary'}>
+        {missing ? 'Choose Open now or Keep sealed.' : STATUS_NOTE[value ?? 'none']}
       </Text>
     </View>
   );
