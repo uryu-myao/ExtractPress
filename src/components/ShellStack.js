@@ -12,6 +12,7 @@ import EditCupScreen from '../screens/EditCupScreen';
 import EditGearScreen from '../screens/EditGearScreen';
 import FinishedBagsScreen from '../screens/FinishedBagsScreen';
 import GearBeansScreen from '../screens/GearBeansScreen';
+import SavedPreviewScreen from '../screens/SavedPreviewScreen';
 import TasteDnaScreen from '../screens/TasteDnaScreen';
 import TipScreen from '../screens/TipScreen';
 import { ScreenBackdropContext } from '../screens/ScreenFrame';
@@ -132,6 +133,9 @@ export default function ShellStack() {
         return <DnaBuiltScreen onBack={goBack} />;
       case 'licences':
         return <LicencesScreen onBack={goBack} />;
+      // Development only (Profile's dev row): 5c for made-up cups.
+      case 'savedPreview':
+        return <SavedPreviewScreen onBack={goBack} />;
       case 'tips':
         return <TipScreen onBack={goBack} />;
       case 'notifications':

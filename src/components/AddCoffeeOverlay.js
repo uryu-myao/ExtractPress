@@ -59,11 +59,14 @@ export default function AddCoffeeOverlay({ visible, preset, onClose, onNavigate 
   const [pushes, setPushes] = useState(0);
   // 5c: the id of the cup just saved; 5c shows over the steps until the sheet closes.
   const [savedId, setSavedId] = useState(null);
+  // Whether it was the first cup ever logged: the save's own count, before its insert (RecordDraft).
+  const [savedFirst, setSavedFirst] = useState(false);
   // Saved with the keyboard up (My words focused: the save buttons take the tap,
   // keyboardShouldPersistTaps "handled") — it came along onto 5c, which has no
   // field (on device, 2026-10-18). Put it away as 5c comes in.
-  const onSaved = useCallback((id) => {
+  const onSaved = useCallback((id, { first = false } = {}) => {
     Keyboard.dismiss();
+    setSavedFirst(first);
     setSavedId(id);
   }, []);
   const [onNote, setOnNote] = useState(false); // step 2 showing: edge swipe enabled
@@ -103,6 +106,7 @@ export default function AddCoffeeOverlay({ visible, preset, onClose, onNavigate 
     setMounted(false);
     setSecond(null);
     setSavedId(null);
+    setSavedFirst(false);
     setOnNote(false);
     onClose();
   };
@@ -232,6 +236,7 @@ export default function AddCoffeeOverlay({ visible, preset, onClose, onNavigate 
           <View style={[StyleSheet.absoluteFill, styles.overlay]}>
             <SavedScreen
               id={savedId}
+              first={savedFirst}
               onHome={() => leaveTo({ tab: 'home' })}
               onSeeRecord={() => leaveTo({ tab: 'records', cupId: savedId })}
             />

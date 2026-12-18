@@ -7,7 +7,16 @@ import { AccessibilityInfo } from 'react-native';
  * movement, not opacity: what slides or flies falls back, what fades stays.
  */
 export default function useReduceMotion() {
-  const [reduce, setReduce] = useState(false);
+  return useReduceMotionKnown() ?? false;
+}
+
+/**
+ * As useReduceMotion, but null until the system has answered: for a play
+ * that must not start before it knows (the first cup's Saved, which plays
+ * once and would otherwise start moving for a Reduce Motion user).
+ */
+export function useReduceMotionKnown() {
+  const [reduce, setReduce] = useState(null);
   useEffect(() => {
     let alive = true;
     AccessibilityInfo.isReduceMotionEnabled().then((on) => alive && setReduce(on), () => {});

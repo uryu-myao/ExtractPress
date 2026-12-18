@@ -4,7 +4,7 @@ import { Alert, Platform } from 'react-native';
 import { FLAVOUR_LIMIT } from '../constants/flavours';
 import { CUP_GEAR } from '../constants/gear';
 import { useDatabase } from '../data/DatabaseProvider';
-import { insertCup, lastDrinkAt, loadRecordDefaults } from '../data/repository';
+import { countCups, insertCup, lastDrinkAt, loadRecordDefaults } from '../data/repository';
 import { useKept } from './SearchSheet';
 
 /**
@@ -43,6 +43,12 @@ import { useKept } from './SearchSheet';
  * product, or a bag or gear picked for this cup (not the shelf's defaults
  * or the preset). Closing the sheet with it asks first (Uryu, 2026-11-26).
  * Switching the mode alone is not input.
+ *
+ * The first cup (phase-2 saved-ab, 2026-12-18): save() counts the cups
+ * logged just before its insert (countCups, the count Welcome's "Log my
+ * first cup" reads) and hands onSaved(id, { first }) — first when there
+ * were none. A cancelled sheet or a failed save inserts nothing, so the
+ * first cup's Saved is still to come.
  *
  * hasTastingInput: any axis entered, any flavour, or any words. 5b's second
  * button reads "Discard and save" then, "Save without the note" otherwise
@@ -209,6 +215,7 @@ export function RecordDraftProvider({ onSaved, preset, children }) {
       saving.current = true;
       const note = noteRef.current.trim();
       try {
+        const first = (await countCups(db)) === 0;
         const id = await insertCup(db, {
           rating,
           mode,
@@ -229,7 +236,7 @@ export function RecordDraftProvider({ onSaved, preset, children }) {
           boughtAtPlaceId: defaults.store?.id ?? null,
           ...(withNote ? { axes, flavours, note: note || null } : {}),
         });
-        onSaved(id);
+        onSaved(id, { first });
         return 'saved';
       } catch (error) {
         // Never drop a cup silently: say so, and keep the sheet open with

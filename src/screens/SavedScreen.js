@@ -6,11 +6,14 @@ import Button from '../components/base/Button';
 import Text from '../components/base/Text';
 import { DnaChangeTags, changeSentence, changeTags } from '../components/DnaChange';
 import DnaInfoSheet from '../components/DnaInfoSheet';
+import FirstReading, { isFirstReading, SavedLesson } from '../components/FirstReading';
+import { useReduceMotionKnown } from '../components/base/useReduceMotion';
 import { DnaStamp } from '../components/TasteDnaCard';
 import { stepWordOf, TASTE_AXES } from '../constants/tasteAxes';
 import { useDatabase } from '../data/DatabaseProvider';
 import { cupOrdinal, getCup, loadTasteDna } from '../data/repository';
-import { color, motion, shape, size, spacing } from '../theme/tokens';
+import { color, component, motion, shape, size, spacing } from '../theme/tokens';
+import FirstCupSaved from './FirstCupSaved';
 import ScreenFrame from './ScreenFrame';
 
 /**
@@ -45,36 +48,91 @@ import ScreenFrame from './ScreenFrame';
  *     up") is dropped (2026-11-07): Try next has no cup count to reach, each
  *     suggestion has its own condition (try-next-v1.md). Not shown.
  * Buttons: "Back to home" (primary) and "See this record" (secondary → 2c).
+ *
+ * The first cup (phase-2 saved-ab, 2026-12-18): `first`, the Record sheet's
+ * own answer at the save (RecordDraft: no cup was logged before it), shows
+ * FirstCupSaved instead, once; every later cup shows this page. Nothing
+ * else decides it (not the shelf, not Welcome, not Taste DNA). It waits
+ * for the system's Reduce Motion answer before it shows, since it plays.
+ *
+ * A later cup that gives Taste DNA its first reading (isFirstReading: the
+ * profile had none before this cup; brief §8) keeps this page's "Cup N ·
+ * logged" and "Noted.", and its card is the first cup's reading block
+ * (FirstReading: the reading's words, its pins turning to their colour,
+ * the stamp's sheet) with "How your profile grows" under it, in place of
+ * the change sentence, tags and four axes.
+ *
+ * preview (development only, Profile's dev row): { cup, n, dna, first }
+ * shown as if just saved, read from nothing and written nowhere.
  */
 const expandEasing = Easing.bezier(...motion.expand.controlPoints);
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
-export default function SavedScreen({ id, onHome, onSeeRecord }) {
+export default function SavedScreen({ id, first = false, preview = null, onHome, onSeeRecord }) {
   const db = useDatabase();
-  const [data, setData] = useState(null);
+  const [data, setData] = useState(preview);
+  const reduce = useReduceMotionKnown();
   const [info, setInfo] = useState(false);
   const fade = useSharedValue(0);
   const fadeStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
 
   useEffect(() => {
     let alive = true;
-    Promise.all([getCup(db, id), cupOrdinal(db, id), loadTasteDna(db)]).then(
-      ([cup, n, dna]) => alive && setData({ cup, n, dna }),
-      (error) => console.error('[5c] could not read the saved cup', error)
-    );
+    if (!preview) {
+      Promise.all([getCup(db, id), cupOrdinal(db, id), loadTasteDna(db)]).then(
+        ([cup, n, dna]) => alive && setData({ cup, n, dna }),
+        (error) => console.error('[5c] could not read the saved cup', error)
+      );
+    }
     fade.value = withTiming(1, { duration: motion.expand.duration, easing: expandEasing });
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, id, fade]);
 
   const change = data?.cup?.dna_change ? JSON.parse(data.cup.dna_change) : null;
   const tags = changeTags(change);
   const anyBefore = tags.some((t) => t.size);
+  const showFirst = preview ? preview.first : first;
+  const firstReading = !showFirst && isFirstReading(change);
 
   return (
     <Reanimated.View style={[styles.fill, fadeStyle]}>
-      {data ? (
+      {data && showFirst ? (
+        reduce == null ? null : (
+          <FirstCupSaved
+            cup={data.cup}
+            n={data.n}
+            dna={data.dna}
+            change={change}
+            still={reduce}
+            onHome={onHome}
+            onSeeRecord={onSeeRecord}
+            onStamp={() => setInfo(true)}
+          />
+        )
+      ) : data && firstReading ? (
+        <ScreenFrame
+          scroll
+          eyebrow={`Cup ${data.n} · logged ${timeFormat.format(new Date(data.cup.logged_at))}`}
+          title="Noted."
+          footer={
+            <>
+              <Button label="Back to home" onPress={onHome} />
+              <Button variant="secondary" label="See this record" onPress={onSeeRecord} />
+            </>
+          }>
+          <View style={styles.card}>
+            <FirstReading change={change} dnaState={data.dna.state} onStamp={() => setInfo(true)} pinDelay={motion.expand.duration} />
+          </View>
+          <View style={styles.lessonTop}>
+            <SavedLesson glyph="growth" title="How your profile grows">
+              Cups with higher ratings carry more weight in your Taste DNA.
+            </SavedLesson>
+          </View>
+        </ScreenFrame>
+      ) : data ? (
         <ScreenFrame
           scroll
           eyebrow={`Cup ${data.n} · logged ${timeFormat.format(new Date(data.cup.logged_at))}`}
@@ -136,6 +194,9 @@ export default function SavedScreen({ id, onHome, onSeeRecord }) {
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
+  },
+  lessonTop: {
+    marginTop: component.savedFirst.lesson.top,
   },
   card: {
     borderWidth: shape.borderWidth.box,

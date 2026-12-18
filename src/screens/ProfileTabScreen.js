@@ -414,6 +414,18 @@ export default function ProfileTabScreen() {
                 onPress={() => resetSetupForDev(db).then(requestFirstSetup, (error) => console.error('[setup] dev reset failed', error))}
               />
             ) : null}
+            {/* Development only, as the row above: the first cup's Saved
+                (and 5c's other states) for made-up cups, replayable.
+                Nothing is read or written. */}
+            {__DEV__ || process.env.EXPO_PUBLIC_SETUP_DEV === '1' ? (
+              <MenuRow
+                icon="reset"
+                chevron={false}
+                label="Dev: preview first-cup Saved"
+                sub="Made-up cups in memory. Records stay."
+                onPress={() => requestPush({ name: 'savedPreview' })}
+              />
+            ) : null}
           </Section>
           <Text variant="bodySm" color="muted" style={styles.version}>
             {versionLine(Constants.expoConfig)}

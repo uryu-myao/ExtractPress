@@ -103,6 +103,10 @@ const SHAPES = {
   // Welcome's privacy line and its Set up my shelf row (phase-2 first-run-shelf, 2026-12-18), verbatim.
   lock: [<Path key="p" d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3" />],
   shelf: [<Path key="p" d="M2 11h20M2 21h20M4 11V4h5v7M13 11V6h6v5M5 21v-6h8v6M17 21v-5h3v5" />],
+  /** The first cup's Saved (phase-2 saved-ab): "Sliders capture what you tasted", the next-cup pen, and how the profile grows. */
+  sliders: [<Path key="p" d="M2 6H9M13 6H22M2 17H14M18 17H22M9 3h4v6H9ZM14 14h4v6h-4Z" />],
+  penLine: [<Path key="p" d="M4 20l1-5L17 3l4 4-12 12Z M14 6l4 4M5 15l4 4M13 21h8" />],
+  growth: [<Path key="p" d="M3 19H21M5 15V10M12 15V4M19 15V7M3 10H7M10 4H14M17 7H21" />],
 };
 
 export const GLYPH_NAMES = Object.keys(SHAPES);

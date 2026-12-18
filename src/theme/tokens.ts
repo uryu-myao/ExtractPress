@@ -428,6 +428,17 @@ export const textStyle = {
   receiptPrice:  { fontFamily: 'Instrument Serif', fontSize: 26, fontWeight: '400', lineHeight: 29, letterSpacing: -0.35 },
   tipCaps:       { fontFamily: 'Archivo', fontSize: 10, fontWeight: '700', lineHeight: 13, letterSpacing: 1.15, textTransform: 'uppercase' },
   tipStatus:     { fontFamily: 'Archivo', fontSize: 14, fontWeight: '500', lineHeight: 19 },
+  /**
+   * The first cup's Saved (phase-2 saved-ab, 2026-12-18): savedTitle "Your
+   * first cup is in." (serif 48 / 1.04, 42 compact), savedHeadline the card's
+   * "What earned those stars?" / "Medium sweetness." (serif 38 / 1.04, 33
+   * compact), savedName the cup's name (19 / 700).
+   */
+  savedTitle:    { fontFamily: 'Instrument Serif', fontSize: 48, fontWeight: '400', lineHeight: 50, letterSpacing: -0.85 },
+  savedTitleCompact: { fontFamily: 'Instrument Serif', fontSize: 42, fontWeight: '400', lineHeight: 44, letterSpacing: -0.75 },
+  savedHeadline: { fontFamily: 'Instrument Serif', fontSize: 38, fontWeight: '400', lineHeight: 40, letterSpacing: -0.5 },
+  savedHeadlineCompact: { fontFamily: 'Instrument Serif', fontSize: 33, fontWeight: '400', lineHeight: 35, letterSpacing: -0.5 },
+  savedName:     { fontFamily: 'Archivo', fontSize: 19, fontWeight: '700', lineHeight: 24 },
   finePrint:     { fontFamily: 'Archivo', fontSize: 12, fontWeight: '500', lineHeight: 17 },
   finePrintStrong: { fontFamily: 'Archivo', fontSize: 12, fontWeight: '700', lineHeight: 17 },
   /**
@@ -946,6 +957,104 @@ const requiredBar = {
 
 /** Component anatomies whose parts are mechanism-bound. */
 export const component = {
+  /**
+   * The first cup's Saved (phase-2 saved-ab, A's picture with B's Taste DNA
+   * card, 2026-12-18; saved-430.png, rating / sweetness @3x). Compact up to
+   * compactHeight tall (the board's 870 container query: 375 × 812).
+   *   dateline  "CUP 01 · LOGGED 08:19" (brandCaps, accent) between two gold
+   *             rules, rule.w × 1, gap from the words
+   *   hero      the picture (SavedCupArt) on its 240 × 153 canvas, width
+   *             wide (compact: widthCompact), contain, centred
+   *   card      raised, the 2 container frame; padding v / h (compact
+   *             vCompact / hCompact), at least minHeight tall so both states'
+   *             cards start and end alike. stars: size, gap, the empty one in
+   *             starEmpty. split: the dashed divider splitTop under the
+   *             cup, splitGap over MY TASTE DNA. banner: its row at least
+   *             bannerHeight. headline: headTop / headBottom around it.
+   *             pair: the two "Stars / Sliders" lines, pairTop, pairGap,
+   *             their glyph and gap. axis: axisTop / axisBottom
+   *   lesson    the line under the card: its glyph, gap, at least minHeight;
+   *             `top` over it where it follows the everyday 5c's card
+   *   footer    the pinned panel: top padding, the buttons' gap
+   *   motion    played once as the page first shows (notes §动效; on
+   *             motion.expand's curve, starting at the page's fade-in):
+   *               hero   rises `rise` and grows from `from` to 1
+   *               check  the card's tick written left to right
+   *               glow   the rays and the sparkles fade in
+   *               pin    a first reading's pin turns from grey to its axis
+   *                      colour (AxisReadout `animate`, its own duration)
+   */
+  savedFirst: {
+    compactHeight: 870,
+    /** The least room between the page's blocks when the even spread runs out (a short phone scrolls instead), and under the last. */
+    minGap: 12,
+    minGapCompact: 8,
+    dateline: { rule: { w: 32, h: 1, color: '#B58A4E' }, gap: 12 },
+    hero: { canvas: { w: 240, h: 153 }, width: 224, widthCompact: 190 },
+    card: {
+      v: 17,
+      vBottom: 18,
+      h: 19,
+      vCompact: 14,
+      hCompact: 16,
+      minHeight: 314,
+      minHeightCompact: 283,
+      subTop: 5,
+      stars: { size: 21, gap: 3, starEmpty: { size: 21, strokeWidth: 1.7 }, emptyColor: '#B5A495' },
+      splitTop: 14,
+      splitTopCompact: 12,
+      splitGap: 13,
+      splitGapCompact: 10,
+      bannerHeight: 26,
+      headTop: 10,
+      headBottom: 9,
+      headTopCompact: 7,
+      headBottomCompact: 8,
+      pairTop: 15,
+      pairTopCompact: 11,
+      pairGap: 10,
+      pairGapCompact: 8,
+      pairGlyph: { size: 23, strokeWidth: 1.75 },
+      pairGlyphGap: 13,
+      axisTop: 22,
+      axisBottom: 20,
+      axisTopCompact: 18,
+      axisBottomCompact: 17,
+    },
+    lesson: { top: 12, glyph: { size: 28, strokeWidth: 1.75 }, glyphCompact: { size: 26, strokeWidth: 1.75 }, gap: 14, minHeight: 70, minHeightCompact: 63, h: 3, titleBottom: 2 },
+    footer: { top: 18, topCompact: 13, gap: 15, gapCompact: 13, bottom: 34 },
+    motion: {
+      hero: { delay: 80, duration: 340, rise: 5, from: 0.97 },
+      check: { delay: 180, duration: 320 },
+      glow: { delay: 250, duration: 340 },
+      pin: { delay: 340 },
+    },
+  },
+  /**
+   * SavedCupArt's drawing (design/visual/delivery/source/saved-ab): the
+   * picture's own inks, as an illustration file carries them, kept here so
+   * the drawing has no colour of its own in code. Not for anything else.
+   */
+  savedCupArt: {
+    shadow: '#DFD0C2',
+    cardEdge: '#C6A46A',
+    line: '#162929',
+    paper: '#FFFCF5',
+    gold: '#C1944B',
+    bronze: '#92642D',
+    teal: '#103E43',
+    tealDeep: '#09292E',
+    tealLight: '#246062',
+    tealMid: '#1A5054',
+    rayLight: '#CDA466',
+    rayDark: '#B58239',
+    cream: '#FFF9ED',
+    well: '#EFE3CB',
+    goldPale: '#F1D496',
+    glint: '#A2C1B2',
+    coffee: '#250D0D',
+    ruler: '#B59E7E',
+  },
   /**
    * Welcome (phase-2 first-run-shelf, Welcome A, 2026-12-18; replaces 36a's
    * plate). Two boards: compact up to compactHeight tall (the board's 855
