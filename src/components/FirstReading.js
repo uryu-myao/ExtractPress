@@ -35,8 +35,14 @@ import { DnaStamp } from './TasteDnaCard';
  * The pin of each reading turns from grey to its axis colour once
  * (AxisReadout `animate`, its first-reading play), `pinDelay` after the
  * row lays out; `animate` false shows it in colour at once.
+ *
+ * `daily` (the everyday Saved, phase-2 saved-daily 05, 2026-12-18): the
+ * same block at that page's size (savedDailyHeadline, its spacing) with
+ * the board's shorter line, "Your first reading. Over time, you’ll see
+ * which tastes you come back to."
  */
 const C = component.savedFirst.card;
+const D = component.savedDaily;
 
 export function readingsOf(change) {
   if (!change?.after) return [];
@@ -55,13 +61,17 @@ export function readingHeadline(readings) {
   return 'Your first taste readings.';
 }
 
-export default function FirstReading({ change, dnaState, onStamp, compact = false, animate = true, pinDelay = 0 }) {
+export default function FirstReading({ change, dnaState, onStamp, compact = false, daily = false, animate = true, pinDelay = 0 }) {
   const readings = readingsOf(change);
   const many = readings.length > 1;
-  const head = compact ? 'savedHeadlineCompact' : 'savedHeadline';
+  const head = daily ? (compact ? 'savedDailyHeadlineCompact' : 'savedDailyHeadline') : compact ? 'savedHeadlineCompact' : 'savedHeadline';
+  const trim = trimToLineHeight(textStyle[head]);
+  const headTop = daily ? (compact ? D.dna.bannerBottomCompact : D.dna.bannerBottom) : compact ? C.headTopCompact : C.headTop;
+  const axisTop = daily ? D.dna.headBottom : compact ? C.axisTopCompact : C.axisTop;
+  const axisBottom = daily ? D.dna.headBottom : compact ? C.axisBottomCompact : C.axisBottom;
   return (
     <View>
-      <View style={styles.banner}>
+      <View style={[styles.banner, daily && { minHeight: D.dna.bannerHeight }]}>
         <Text variant="brandCaps" color="accent">
           My taste DNA
         </Text>
@@ -71,16 +81,18 @@ export default function FirstReading({ change, dnaState, onStamp, compact = fals
         variant={head}
         color="primary"
         accessibilityRole="header"
-        style={{ marginTop: (compact ? C.headTopCompact : C.headTop) + trimToLineHeight(textStyle[head]), marginBottom: trimToLineHeight(textStyle[head]) }}>
+        style={{ marginTop: headTop + trim, marginBottom: trim }}>
         {readingHeadline(readings)}
       </Text>
-      <AxisReadouts step={many} style={{ marginTop: compact ? C.axisTopCompact : C.axisTop, marginBottom: compact ? C.axisBottomCompact : C.axisBottom }}>
+      <AxisReadouts step={many} style={{ marginTop: axisTop, marginBottom: axisBottom }}>
         {readings.map((r) => (
           <AxisReadout key={r.axis} axis={r.axis} value={r.value} step={many} animate={animate} animateDelay={pinDelay} />
         ))}
       </AxisReadouts>
       <Text variant={compact ? 'leadCompact' : 'lead'} color="secondary">
-        {many
+        {daily
+          ? `Your first reading${many ? 's' : ''}. Over time, you’ll see which tastes you come back to.`
+          : many
           ? 'These are your first readings. As you log more cups, you’ll see which tastes you come back to.'
           : 'This is your first reading. As you log more cups, you’ll see which tastes you come back to.'}
       </Text>

@@ -79,7 +79,7 @@ Board IDs (1b, 5a, 37f …) are the design file's (`design/screens/ExtractPress-
 |---|---|---|
 | Home | `HomeTabScreen` (+ `HomeStats`, `TasteDnaCard`, `TryNextCard`, `ShelfBlock`, `BellButton`) | 1b, 4a / 4b, 23b, 25c, 37a / 37b |
 | Records | `RecordsScreen` (+ `RecordGroup`, `RecordsSearch`, `SortSheet`) · `CupRecordScreen` (2c) · `EditCupScreen` (11a) | 2a, 2b, 34a–34g, 18a–18f, 2c, 11a–11c |
-| Record a cup | `AddCoffeeOverlay` → `RecordCoffeeScreen` · `TastingNoteScreen` · `SavedScreen` (the first cup ever: `FirstCupSaved`, `SavedCupArt`; a first Taste DNA reading: `FirstReading`) | 5a, 5b, 5c, 5d, 5e, saved-ab |
+| Record a cup | `AddCoffeeOverlay` → `RecordCoffeeScreen` · `TastingNoteScreen` · `SavedScreen` (the first cup ever: `FirstCupSaved`, `SavedCupArt`; every other cup: `DailySaved`; shared: `SavedParts`, `FirstReading`) | 5a, 5b, 5c, 5d, 5e, saved-ab, saved-daily |
 | Shelf | `GearBeansScreen` (+ `BeansList`, `GearList`, tiles) · `EditBagScreen` (bag page) · `EditGearScreen` (gear page) · `FinishedBagsScreen` | 17c / 17d, 37c, 37n, 19a / 19c, 37f–37m, 3f |
 | Adding | `AddBagScreen` (+ `BagLift`, `BagCamera`, `LabelBar`, `BagForm`) · `AddGearScreen` | 38a–38c, 39a–39d, 40a–40c, 3a |
 | Taste DNA | `TasteDnaScreen` (8f) · `DnaBuiltScreen` (8g) · `DnaInfoSheet` (15b) | 8f, 21a–21e, 15b |

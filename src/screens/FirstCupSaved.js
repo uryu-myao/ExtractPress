@@ -4,9 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FirstReading, { readingsOf, SavedLesson } from '../components/FirstReading';
 import { trimToLineHeight } from '../components/HomeStats';
 import SavedCupArt from '../components/SavedCupArt';
-import Button from '../components/base/Button';
 import DashedRule from '../components/base/DashedRule';
 import Glyph from '../components/base/Glyph';
+import { RatingStars, SavedDateline, SavedFooter } from '../components/SavedParts';
 import GrainTexture from '../components/base/GrainTexture';
 import Text from '../components/base/Text';
 import { cupTitle } from '../constants/cups';
@@ -58,22 +58,6 @@ import { ScreenBackdropContext } from './ScreenFrame';
 const F = component.savedFirst;
 const C = F.card;
 
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-
-function RatingStars({ rating }) {
-  return (
-    <View style={styles.stars} accessible accessibilityLabel={`Rated ${rating} out of 5`}>
-      {[1, 2, 3, 4, 5].map((n) =>
-        n <= rating ? (
-          <Glyph key={n} name="star" token={{ size: C.stars.size, color: color.icon.rating }} filled />
-        ) : (
-          <Glyph key={n} name="star" token={C.stars.starEmpty} color={C.stars.emptyColor} />
-        )
-      )}
-    </View>
-  );
-}
-
 function PairLine({ glyph, strong, rest, compact }) {
   return (
     <View style={styles.pairLine}>
@@ -100,7 +84,6 @@ export default function FirstCupSaved({ cup, n, dna, change, onHome, onSeeRecord
   const titleTrim = trimToLineHeight(textStyle[titleVariant]);
   const headVariant = compact ? 'savedHeadlineCompact' : 'savedHeadline';
   const headTrim = trimToLineHeight(textStyle[headVariant]);
-  const logged = timeFormat.format(new Date(cup.logged_at));
 
   return (
     <View style={styles.fill}>
@@ -113,13 +96,7 @@ export default function FirstCupSaved({ cup, n, dna, change, onHome, onSeeRecord
         ]}
         showsVerticalScrollIndicator={false}
         alwaysBounceVertical={false}>
-        <View style={styles.dateline} accessible accessibilityLabel={`Cup ${n}, logged ${logged}`}>
-          <View style={styles.rule} />
-          <Text variant="brandCaps" color="accent">
-            {`Cup ${String(n).padStart(2, '0')} · Logged ${logged}`}
-          </Text>
-          <View style={styles.rule} />
-        </View>
+        <SavedDateline n={n} cup={cup} />
 
         <View style={styles.hero}>
           <SavedCupArt width={compact ? F.hero.widthCompact : F.hero.width} reading={reading} still={still} />
@@ -186,18 +163,7 @@ export default function FirstCupSaved({ cup, n, dna, change, onHome, onSeeRecord
           </SavedLesson>
         )}
       </ScrollView>
-      <View
-        style={[
-          styles.footer,
-          {
-            paddingTop: compact ? F.footer.topCompact : F.footer.top,
-            gap: compact ? F.footer.gapCompact : F.footer.gap,
-            paddingBottom: Math.max(insets.bottom, layout.screen.bottom),
-          },
-        ]}>
-        <Button label="Back to home" onPress={onHome} />
-        <Button variant="secondary" label="See this record" onPress={onSeeRecord} />
-      </View>
+      <SavedFooter compact={compact} onHome={onHome} onSeeRecord={onSeeRecord} />
     </View>
   );
 }
@@ -213,17 +179,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'space-evenly',
     paddingHorizontal: layout.gutter,
-  },
-  dateline: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: F.dateline.gap,
-  },
-  rule: {
-    width: F.dateline.rule.w,
-    height: F.dateline.rule.h,
-    backgroundColor: F.dateline.rule.color,
   },
   hero: {
     alignItems: 'center',
@@ -244,10 +199,6 @@ const styles = StyleSheet.create({
   sub: {
     marginTop: C.subTop,
   },
-  stars: {
-    flexDirection: 'row',
-    gap: C.stars.gap,
-  },
   banner: {
     minHeight: C.bannerHeight,
     justifyContent: 'center',
@@ -256,11 +207,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: C.pairGlyphGap,
-  },
-  footer: {
-    paddingHorizontal: layout.gutter,
-    backgroundColor: color.surface.raised,
-    borderTopWidth: shape.borderWidth.box,
-    borderTopColor: color.border.container,
   },
 });

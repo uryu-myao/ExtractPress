@@ -421,7 +421,7 @@ export default function ProfileTabScreen() {
               <MenuRow
                 icon="reset"
                 chevron={false}
-                label="Dev: preview first-cup Saved"
+                label="Dev: preview Saved"
                 sub="Made-up cups in memory. Records stay."
                 onPress={() => requestPush({ name: 'savedPreview' })}
               />

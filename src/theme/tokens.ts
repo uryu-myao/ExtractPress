@@ -439,6 +439,20 @@ export const textStyle = {
   savedHeadline: { fontFamily: 'Instrument Serif', fontSize: 38, fontWeight: '400', lineHeight: 40, letterSpacing: -0.5 },
   savedHeadlineCompact: { fontFamily: 'Instrument Serif', fontSize: 33, fontWeight: '400', lineHeight: 35, letterSpacing: -0.5 },
   savedName:     { fontFamily: 'Archivo', fontSize: 19, fontWeight: '700', lineHeight: 24 },
+  /**
+   * The everyday Saved (phase-2 saved-daily, 2026-12-18): savedNameCompact
+   * the cup's name on a short phone (17 / 700), savedDailyHeadline the
+   * DNA block's serif line ("What earned those stars?", "Medium
+   * sweetness.", 35 / 31 compact), savedDelta the change line ("Sweetness
+   * +0.3", 15 / 600, tabular), axisStepLarge the step word at a row's end
+   * (Instrument Serif italic 17, 16 compact: the readout's axisStep, larger).
+   */
+  savedNameCompact: { fontFamily: 'Archivo', fontSize: 17, fontWeight: '700', lineHeight: 21 },
+  savedDailyHeadline: { fontFamily: 'Instrument Serif', fontSize: 35, fontWeight: '400', lineHeight: 37, letterSpacing: -0.5 },
+  savedDailyHeadlineCompact: { fontFamily: 'Instrument Serif', fontSize: 31, fontWeight: '400', lineHeight: 33, letterSpacing: -0.5 },
+  savedDelta:    { fontFamily: 'Archivo', fontSize: 15, fontWeight: '600', lineHeight: 20, fontVariant: ['tabular-nums'] },
+  axisStepLarge: { fontFamily: 'Instrument Serif', fontSize: 17, fontWeight: '400', fontStyle: 'italic', lineHeight: 20 },
+  axisStepLargeCompact: { fontFamily: 'Instrument Serif', fontSize: 16, fontWeight: '400', fontStyle: 'italic', lineHeight: 20 },
   finePrint:     { fontFamily: 'Archivo', fontSize: 12, fontWeight: '500', lineHeight: 17 },
   finePrintStrong: { fontFamily: 'Archivo', fontSize: 12, fontWeight: '700', lineHeight: 17 },
   /**
@@ -1029,6 +1043,63 @@ export const component = {
       glow: { delay: 250, duration: 340 },
       pin: { delay: 340 },
     },
+  },
+  /**
+   * The everyday Saved, cup 2 onward (phase-2 saved-daily, 2026-12-18;
+   * daily-430 / 375 / 440.png, notes.md, saved-daily.html). Compact is
+   * savedFirst.compactHeight (a window ≤ 870 tall), as the board's
+   * container query. `tight`: a page with more on it (two or more changes,
+   * or a note), whose picture and gaps give way first; `plain`: a card with
+   * nothing under the cup's name, whose DNA block opens out. `brief`: the
+   * two states with a line under the card (no reading yet, first reading),
+   * centred with a fixed gap instead of spread.
+   */
+  savedDaily: {
+    content: { top: 12, bottom: 17, gap: 15, gapTight: 13, topCompact: 8, bottomCompact: 12, gapCompact: 10 },
+    brief: { gap: 24, gapCompact: 17 },
+    head: { gap: 14, gapTight: 10, gapCompact: 11, gapTightCompact: 8 },
+    /** The coffee-journal picture: its canvas (238 × 204) and its width per case. */
+    hero: { canvas: { w: 238, h: 204 }, width: 144, widthTight: 121, widthCompact: 115, widthTightCompact: 100, widthFirstCompact: 106, rise: 3 },
+    card: { top: 19, h: 19, bottom: 20, topCompact: 15, hCompact: 16, bottomCompact: 17 },
+    cup: { gap: 12, gapCompact: 9, thumb: 46, thumbCompact: 41, subTop: 4, starsCompact: { size: 19, gap: 2, starEmpty: { size: 19, strokeWidth: 1.7 } } },
+    /** The cup's taste and flavour tags: sentence case, a 4 × 13 key in the axis's colour. */
+    tags: {
+      top: 15,
+      topCompact: 12,
+      gap: { row: 6, col: 8 },
+      gapTight: { row: 5, col: 6 },
+      pad: { v: 5, h: 9 },
+      padTight: { v: 4, h: 7 },
+      keyGap: 7,
+      keyGapTight: 5,
+      key: { w: 4, h: 13 },
+      bg: '#F2EBE6',
+    },
+    note: { top: 13, gap: 9, glyph: { size: 16, strokeWidth: 1.75 } },
+    /** The DNA block under the dashed split: room above the split and under it, by case. */
+    dna: {
+      top: 18,
+      pad: 17,
+      topTight: 15,
+      padTight: 14,
+      topPlain: 22,
+      padPlain: 21,
+      topCompact: 15,
+      padCompact: 12,
+      topTightCompact: 12,
+      padTightCompact: 11,
+      topPlainCompact: 18,
+      padPlainCompact: 16,
+      bannerHeight: 26,
+      bannerBottom: 18,
+      bannerBottomTight: 12,
+      bannerBottomCompact: 14,
+      headBottom: 15,
+    },
+    changes: { bottom: 17, bottomTight: 12, bottomCompact: 14, gap: { row: 8, col: 10 }, keyGap: 7, previous: { w: 4, h: 14 } },
+    rows: { gap: 14, gapTight: 11, gapPlain: 17, gapCompact: 11, gapTightCompact: 9, gapPlainCompact: 14 },
+    /** The column at a row's end (step word, or the change): its width and the room before it. */
+    end: { w: 52, wCompact: 48, gap: 10 },
   },
   /**
    * SavedCupArt's drawing (design/visual/delivery/source/saved-ab): the

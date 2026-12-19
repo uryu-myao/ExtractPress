@@ -70,9 +70,17 @@ import useReduceMotion from './useReduceMotion';
  * matches, always inside AxisReadouts, which names the scale once above the
  * rows and sets them spacing.gap.readout (14) apart.
  *
+ * The step column, wider (the everyday Saved, phase-2 saved-daily,
+ * 2026-12-18): `column` { w, gap } sets its width and the room before it,
+ * `stepVariant` its text style (axisStepLarge there), and `end`, when
+ * given, stands in the column in place of the step word (the change,
+ * "+0.2" or "New", when several axes changed; '' leaves it empty).
+ * AxisReadouts takes the same `column` so the scale lines up, and `gap`
+ * for the room between rows.
+ *
  * Props: axis (a TASTE_AXES id), value 1–5 or null, tone, previous, step,
- * animate, animateDelay (ms), accessibilityLabel (default: "‹Axis›, ‹step
- * word›" or "not noted").
+ * column, stepVariant, end, animate, animateDelay (ms), accessibilityLabel
+ * (default: "‹Axis›, ‹step word›" or "not noted").
  */
 const expandEasing = Easing.bezier(...motion.expand.controlPoints);
 const GHOST = color.border.muted;
@@ -104,7 +112,7 @@ export function AxisKey({ axis, style }) {
  * after it when the rows have one), space[6] above the rows. Decorative: each
  * row reads its own step word out.
  */
-export function AxisScale({ step = false }) {
+export function AxisScale({ step = false, column }) {
   return (
     <View style={styles.scaleRow} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <View style={styles.titleGap} />
@@ -119,22 +127,34 @@ export function AxisScale({ step = false }) {
           {STEP_WORDS[STEP_WORDS.length - 1]}
         </Text>
       </View>
-      {step ? <View style={styles.stepGap} /> : null}
+      {step ? <View style={column ? { width: column.gap + column.w } : styles.stepGap} /> : null}
     </View>
   );
 }
 
 /** A card's axis rows (41b): the scale once, then the rows spacing.gap.readout (14) apart. */
-export function AxisReadouts({ step = false, style, children }) {
+export function AxisReadouts({ step = false, column, gap, style, children }) {
   return (
     <View style={style}>
-      <AxisScale step={step} />
-      <View style={styles.rows}>{children}</View>
+      <AxisScale step={step} column={column} />
+      <View style={[styles.rows, gap != null && { gap }]}>{children}</View>
     </View>
   );
 }
 
-export default function AxisReadout({ axis, value, tone = 'computed', previous = null, step = false, animate = false, animateDelay = 0, accessibilityLabel }) {
+export default function AxisReadout({
+  axis,
+  value,
+  tone = 'computed',
+  previous = null,
+  step = false,
+  column,
+  stepVariant = 'axisStep',
+  end,
+  animate = false,
+  animateDelay = 0,
+  accessibilityLabel,
+}) {
   const [width, setWidth] = useState(0);
   const entry = axisById(axis);
   const has = value != null;
@@ -180,9 +200,11 @@ export default function AxisReadout({ axis, value, tone = 'computed', previous =
           </View>
         )}
       </View>
-      {step ? (
-        <Text variant="axisStep" color="muted" numberOfLines={1} style={styles.step}>
-          {word ?? ''}
+      {step && end != null && typeof end !== 'string' ? (
+        <View style={column ? { width: column.w, marginLeft: column.gap } : styles.step}>{end}</View>
+      ) : step ? (
+        <Text variant={stepVariant} color="muted" numberOfLines={1} style={column ? { width: column.w, marginLeft: column.gap } : styles.step}>
+          {end ?? word ?? ''}
         </Text>
       ) : null}
     </View>

@@ -39,7 +39,7 @@ export const BARELY_MOVED = 'My taste DNA stays where it was — this cup barely
 /** "A", "A and B", "A, B and C". */
 const joinAnd = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
 
-const signed = (d) => `${d > 0 ? '+' : MINUS}${Math.abs(d).toFixed(1)}`;
+export const signed = (d) => `${d > 0 ? '+' : MINUS}${Math.abs(d).toFixed(1)}`;
 
 /** [{ key, name, label, a11y, size?, up? }] in registry order, plus `still` (moved under 0.05) for the sentence. */
 export function changeTags(change) {
