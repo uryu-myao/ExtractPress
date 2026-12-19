@@ -6,7 +6,8 @@ import AxisSlider, { AxisScaleKey } from '../components/base/AxisSlider';
 import Button from '../components/base/Button';
 import Glyph from '../components/base/Glyph';
 import IconButton from '../components/base/IconButton';
-import PhotoPlaceholder from '../components/base/PhotoPlaceholder';
+import ModeThumb from '../components/base/ModeThumb';
+import BagThumb from '../components/BagThumb';
 import SectionLabel from '../components/base/SectionLabel';
 import Text from '../components/base/Text';
 import NoteField from '../components/NoteField';
@@ -17,7 +18,7 @@ import { useDatabase } from '../data/DatabaseProvider';
 import { listFlavourHistory } from '../data/repository';
 import { BUNDLED_FLAVOURS, FLAVOUR_LIMIT, normalizeFlavour } from '../constants/flavours';
 import { TASTE_AXES } from '../constants/tasteAxes';
-import { color, icon, layout, shape, size, space, spacing, state } from '../theme/tokens';
+import { color, component, icon, layout, shape, size, space, spacing, state } from '../theme/tokens';
 import ScreenFrame from './ScreenFrame';
 
 /**
@@ -144,9 +145,23 @@ function Chip({ label, on, search, locked, onPress }) {
             // Bordered chip = a surface → the fill darkens (§1 Pressed).
             pressed && !locked && styles.chipPressed,
           ]}>
-          <Text variant="labelCaps" color={on ? 'accentStrong' : locked ? 'muted' : search ? 'primary' : 'secondary'}>
-            {label}
-          </Text>
+          {/* Search leads with the magnifier (Uryu, 2026-12-13), in its
+              label's colour, the mode chips' 14 and gap. */}
+          {search ? (
+            <View style={styles.searchLabel}>
+              {/* No height of its own: the label's line sets the chip's height, as in the other chips. */}
+              <View style={styles.searchGlyph}>
+                <Glyph name="search" token={icon.chipLead} color={locked ? color.text.muted : color.text.primary} />
+              </View>
+              <Text variant="labelCaps" color={locked ? 'muted' : 'primary'}>
+                {label}
+              </Text>
+            </View>
+          ) : (
+            <Text variant="labelCaps" color={on ? 'accentStrong' : 'secondary'}>
+              {label}
+            </Text>
+          )}
         </View>
       )}
     </Pressable>
@@ -240,9 +255,18 @@ export default function TastingNoteScreen({ onBack }) {
             </Text>
           </View>
         }>
-        {/* The cup being noted (5b's summary row; a component later). */}
+        {/* The cup being noted (5b's summary row; a component later). Its
+            40 thumbnail (Uryu, 2026-12-13, on device: it still showed the
+            old cup glyph): I made it with a bag, the bag (BagThumb: its
+            cutout, photo or B6's drawn bag), as the name above is the bag's;
+            otherwise the category's tile, as Records will show this cup
+            (ModeThumb). TODO(Design): 5b draws a generic photo slot. */}
         <View style={styles.summary}>
-          <PhotoPlaceholder size={size.thumbnail.summary} />
+          {mode === 'made_it' && defaults.bag ? (
+            <BagThumb bag={defaults.bag} size={size.thumbnail.summary} />
+          ) : (
+            <ModeThumb mode={mode} size={size.thumbnail.summary} />
+          )}
           <View style={styles.summaryText}>
             <Text variant="label" truncate="name">
               {cup.name}
@@ -399,6 +423,18 @@ const styles = StyleSheet.create({
   chipSearch: {
     borderWidth: shape.borderWidth.box,
     borderColor: color.border.strong,
+    // The 2 frame is 0.5 thicker a side than the options' 1.5: taken off
+    // the padding, so Search stands as tall as they do (Uryu, 2026-12-13).
+    paddingVertical: spacing.inset.control.v - (shape.borderWidth.box - shape.borderWidth.weak),
+  },
+  searchLabel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: component.modeChip.gap,
+  },
+  searchGlyph: {
+    height: 0,
+    justifyContent: 'center',
   },
   chipSearchLocked: {
     borderColor: color.border.muted,

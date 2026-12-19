@@ -783,6 +783,8 @@ export const icon = {
   clear: { size: 12, strokeWidth: 3 },
   /** the ⓘ inside a status stamp (15a, Design Round 8): 14 at 2.4, lighter than xs */
   stamp: { size: 14, strokeWidth: 2.4 },
+  /** A glyph before a chip's caps label: 5b's Search magnifier (Uryu, 2026-12-13), as the mode chips' 14 icons. */
+  chipLead: { size: 14, strokeWidth: 2.4 },
   /** 2a's mode glyph filling a 48 thumb with no photo (handoff-records §3): 22 at 2 */
   mode: { size: 22, strokeWidth: 2 },
   /**
